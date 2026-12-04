@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MIT
+// ⚠️ UN-AUDITED EXAMPLE / PLACEHOLDER — DO NOT DEPLOY TO MAINNET.
+// RWA batch certificate: mint a token per commodity batch, anchor third-party
+// inspection hash on-chain. PII stays off-chain; only hashes are stored.
+
+pragma solidity ^0.8.20;
+
+contract MizanRWAExample {
+    struct Batch {
+        bytes32 inspectionHash; // hash of off-chain inspection report
+        address producer;
+        uint256 createdAt;
+        bool exists;
+    }
+
+    mapping(uint256 => Batch) public batches;
+    uint256 public nextBatchId = 1;
+    address public admin;
+
+    event BatchMinted(uint256 indexed batchId, address indexed producer, bytes32 inspectionHash);
+
+    modifier onlyAdmin() {
+        require(msg.sender == admin, "not admin");
+        _;
+    }
+
+    constructor() {
+        admin = msg.sender;
+    }
+
+    function mintBatch(bytes32 _inspectionHash) external returns (uint256 batchId) {
+        batchId = nextBatchId++;
+        batches[batchId] = Batch({
+            inspectionHash: _inspectionHash,
+            producer: msg.sender,
+            createdAt: block.timestamp,
+            exists: true
+        });
+        emit BatchMinted(batchId, msg.sender, _inspectionHash);
+    }
+
+    function getBatch(uint256 _batchId) external view returns (Batch memory) {
+        require(batches[_batchId].exists, "no such batch");
+        return batches[_batchId];
+    }
+}

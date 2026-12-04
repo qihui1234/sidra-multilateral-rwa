@@ -1,0 +1,110 @@
+# Global Multi-Lateral B2B Exchange & On-Chain RWA Settlement Platform
+# 全球民生商品多边互易 B2B 撮合与 RWA 结算平台
+
+> SidraStart 项目公开仓库 ｜ 状态：**准备期（Prep）/ 未上线** ｜ 最近更新：2026-12-04
+> 本仓库用于让社区与审核方**验证数字交付物**。当前内容为准备期骨架，合约与 App 均为未审计的示例/占位，**不代表已上线的生产系统**。
+
+---
+
+## 1. 项目简介 / Overview
+
+**中文**：一个面向跨境民生商品的**多边互易 B2B 撮合与链上 RWA 结算平台**。实物仅作为链上 RWA 标的，由买卖双方自行交割；平台不自营库存、物流、检验与线下支付，也不持有、不经手货款。资金在买卖双方与智能合约之间直接流转。平台提供 Sidra 链上结算通道技术服务，让跨境收付款更快更省。起步品类为德州香辛料。
+
+**English**: A **multi-lateral B2B exchange and on-chain RWA settlement platform** for cross-border everyday commodities. Physical goods serve only as on-chain RWA references; delivery is carried out directly between buyer and seller. The platform does not hold inventory, handle logistics, or custody funds — value flows directly between counterparties and smart contracts. A Sidra-chain settlement channel is provided as a technical service. Starting vertical: Dezhou spices.
+
+**核心定位 / Positioning**
+- 平台角色 = 多边互易市场管理方（不是卖方 / 买方 / 库存方 / 物流方）
+- B2B = Business to Business（交易主体是商家；B2B 不排斥消费者）
+- 任意国家上架，任意国家购买 / List Anywhere, Sell Anywhere
+
+---
+
+## 2. 架构 / Architecture
+
+```
+Buyer / Seller (Web App, KYC via KYCPort)
+        │
+        ▼
+   Backend API  ── 订单 / 匹配 / 争议仲裁（链下加密库）
+        │
+        ▼
+Smart Contracts (Sidra Chain)
+   ├── RWA Certificate   批次凭证铸造 / 第三方检测哈希上链
+   ├── Escrow            合约托管（平台不持有货款）
+   └── Fee               明码标价的服务费结算
+        │
+        ▼
+  链上凭证 & 交易记录（公开可验）
+```
+
+- 链上只存哈希 / 凭证与交易记录；个人身份信息（PII）不上链，加密存于链下。
+- 结算通道币种与官方规则：待官方书面确认（见 `docs/FAQ.md`）。
+
+---
+
+## 3. 收费原则 / Fee Principles
+
+- 注册、实名、上架、基础凭证：**免费**（聚人）
+- 检测上链、优先展示、纠纷仲裁、批次凭证铸造、结算通道技术服务、节点年费：**明码标价、按服务收费**
+- **不随占款金额与时间增长**（规避 Riba 红线），不承诺固定回报或升值。
+
+---
+
+## 4. 代币与股权 / Token & Equity
+
+平台自有代币 **Mizan（MIZAN，天平通证）**，寓意《古兰经》55:7 的"天平（الميزان）"——秉公称量、不逾越法度。详见 `docs/TOKEN.md`。
+
+官方固定四分法（项目方不可更改）：
+
+| 池 | 占比 | 说明 |
+|---|---|---|
+| Sidra Holding | 16.5% | 官方留存 |
+| SDA Investment | 16.5% | 面向全体 SDA 出资人，按出资占比分配 |
+| Cash Investment | 33% | 现金投资池 |
+| Team Shares | 34% | 按认领角色获得，按里程碑释放 |
+
+个人 SDA 出资人预估份额 =（个人 SDA ÷ 项目 SDA 总额）× 16.5%。**不承诺保本、固定回报或升值。**
+
+---
+
+## 5. 里程碑与对应交付 / Milestones & Deliverables
+
+| 阶段 | 名称 | 主要数字交付物 |
+|---|---|---|
+| 1 | 研究与合规框架 | 合规框架文档、教法论证、架构设计 |
+| 2 | MVP 发展 | RWA 凭证 / 托管 / 收费合约（测试网）、API |
+| 3 | 试点启动与用户测试 | 测试网交易哈希、试点报告 |
+| 4 | 扩展基础设施与安全性 | 安全审计、监控脚本 |
+| 5 | 完整平台启动与市场推广 | 主网部署、版本发布记录 |
+
+详见 `docs/MILESTONES.md`。
+
+---
+
+## 6. 如何验证 / Verification
+
+> 当前为准备期骨架，**尚无测试网合约地址与交易哈希**。获批后按里程碑逐步填入：
+
+- 测试网合约地址与 `verify` 链接：`contracts/DEPLOYMENTS.md`（待填）
+- 部署与测试命令：`scripts/README.md`
+- 第三方检测报告上链哈希：`docs/AUDIT.md`（待填）
+- 每阶段 commit / release tag：本仓库 Git 历史
+
+---
+
+## 7. 合规 / Compliance
+
+- 教法合规论证与 Shariah 顾问意见：`docs/SHARIAH.md`（顾问对接中，书面意见待出）
+- 数据驻留与隐私策略：`docs/PRIVACY.md`
+- 免责声明 8 条：`DISCLAIMER.md`
+- 安全与漏洞披露：`SECURITY.md`
+
+---
+
+## 8. 贡献与联系 / Contributing & Contact
+
+见 `CONTRIBUTING.md`。本仓库为准备期骨架，欢迎审阅与提 issue；正式贡献指南随里程碑推进完善。
+
+---
+
+> ⚠️ 本项目为高风险加密资产项目，内容仅供信息参考，不构成投资建议。请自行研究（DYOR），可能损失全部本金。

@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: MIT
+// ⚠️ UN-AUDITED EXAMPLE / PLACEHOLDER — DO NOT DEPLOY TO MAINNET.
+// Escrow: funds flow directly between buyer, contract and seller.
+// The PLATFORM NEVER custodies user funds. Settlement currency (SDA / project
+// token / fiat) pending official written confirmation — this example does not
+// hardcode any currency assumption.
+
+pragma solidity ^0.8.20;
+
+contract MizanEscrowExample {
+    struct Deal {
+        address buyer;
+        address seller;
+        uint256 amount;
+        bool released;
+        bool exists;
+    }
+
+    mapping(uint256 => Deal) public deals;
+    uint256 public nextDealId = 1;
+
+    event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount);
+    event DealReleased(uint256 indexed dealId, address indexed seller, uint256 amount);
+
+    function createDeal(address _seller) external payable returns (uint256 dealId) {
+        require(msg.value > 0, "zero amount");
+        dealId = nextDealId++;
+        deals[dealId] = Deal({
+            buyer: msg.sender,
+            seller: _seller,
+            amount: msg.value,
+            released: false,
+            exists: true
+        });
+        emit DealCreated(dealId, msg.sender, _seller, msg.value);
+    }
+
+    // Release directly to seller; no platform fee custody path.
+    function release(uint256 _dealId) external {
+        Deal storage d = deals[_dealId];
+        require(d.exists && !d.released, "invalid deal");
+        require(msg.sender == d.buyer, "only buyer");
+        d.released = true;
+        payable(d.seller).transfer(d.amount);
+        emit DealReleased(_dealId, d.seller, d.amount);
+    }
+}
