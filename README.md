@@ -73,7 +73,7 @@ Smart Contracts (Sidra Chain)
 | 阶段 | 名称 | 主要数字交付物 |
 |---|---|---|
 | 1 | 研究与合规框架 | 合规框架文档、教法论证、架构设计 |
-| 2 | MVP 发展 | RWA 凭证 / 托管 / 收费合约（测试网）、API |
+| 2 | MVP 发展 | RWA 凭证 / 托管 / 收费合约（测试网）、API、单元测试、部署脚本、CI |
 | 3 | 试点启动与用户测试 | 测试网交易哈希、试点报告 |
 | 4 | 扩展基础设施与安全性 | 安全审计、监控脚本 |
 | 5 | 完整平台启动与市场推广 | 主网部署、版本发布记录 |
@@ -87,7 +87,8 @@ Smart Contracts (Sidra Chain)
 > 当前为准备期骨架，**尚无测试网合约地址与交易哈希**。获批后按里程碑逐步填入：
 
 - 测试网合约地址与 `verify` 链接：`contracts/DEPLOYMENTS.md`（待填）
-- 部署与测试命令：`scripts/README.md`
+- 部署与测试命令：`scripts/Deploy.s.sol`（Foundry） / `scripts/deploy-hardhat.js`（Hardhat） / `./scripts/test.sh`
+- 单元测试：`test/` 目录（里程碑 2 交付，Foundry `.t.sol`）
 - 第三方检测报告上链哈希：`docs/AUDIT.md`（待填）
 - 每阶段 commit / release tag：本仓库 Git 历史
 
