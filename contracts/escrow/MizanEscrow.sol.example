@@ -9,12 +9,12 @@ pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
-import "@openzeppelin/contracts-upgradeable/access/Ownable.sol";
-import "@openzeppelin/contracts-upgradeable/utils/Pausable.sol";
-import "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuard.sol";
-import "@openzeppelin/contracts-upgradeable/access/AccessControl.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
 
-contract MizanEscrowExample is UUPSUpgradeable, Initializable, Ownable, Pausable, ReentrancyGuard, AccessControl {
+contract MizanEscrowExample is UUPSUpgradeable, Initializable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable, AccessControlUpgradeable {
     bytes32 public constant ARBITRATOR_ROLE = keccak256("ARBITRATOR_ROLE");
     uint256 public constant DEFAULT_TIMEOUT = 30 days;
 

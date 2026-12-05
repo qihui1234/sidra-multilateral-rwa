@@ -40,16 +40,16 @@ jobs:
             git clone --depth 1 --branch v1.9.4 https://github.com/foundry-rs/forge-std.git lib/forge-std
           fi
           
-          # Verify key files exist (with verbose output) - OpenZeppelin Upgradeable v5 paths
+          # Verify key files exist (with verbose output) - OpenZeppelin Upgradeable v5 paths (XXXUpgradeable.sol)
           echo "Checking OpenZeppelin Upgradeable files..."
           for f in \
             "contracts/proxy/utils/UUPSUpgradeable.sol" \
-            "contracts/access/Ownable.sol" \
-            "contracts/utils/Pausable.sol" \
-            "contracts/utils/ReentrancyGuard.sol" \
-            "contracts/access/AccessControl.sol" \
-            "contracts/governance/TimelockController.sol" \
-            "contracts/token/ERC721/ERC721.sol" \
+            "contracts/access/OwnableUpgradeable.sol" \
+            "contracts/utils/PausableUpgradeable.sol" \
+            "contracts/utils/ReentrancyGuardUpgradeable.sol" \
+            "contracts/access/AccessControlUpgradeable.sol" \
+            "contracts/governance/TimelockControllerUpgradeable.sol" \
+            "contracts/token/ERC721/ERC721Upgradeable.sol" \
             "contracts/proxy/utils/Initializable.sol"; do
             if [ -f "lib/openzeppelin-contracts-upgradeable/$f" ]; then
               echo "  ✅ $f"
