@@ -8,6 +8,10 @@ import "forge-std/Test.sol";
 import "../../contracts/rwa-certificate/MizanRWA.sol.example";
 
 contract MizanRWATest is Test {
+    // OpenZeppelin v5 uses custom errors instead of revert strings
+    bytes4 constant AC_UNAUTHORIZED = 0xe2517d3f; // AccessControlUnauthorizedAccount(address,bytes32)
+    bytes4 constant ENFORCED_PAUSE = 0xd93c0665; // EnforcedPause()
+
     MizanRWAExample rwa;
     address producer = makeAddr("producer");
     address buyer = makeAddr("buyer");
@@ -68,7 +72,7 @@ contract MizanRWATest is Test {
 
     function testMinterRoleRequiredForMint() public {
         vm.prank(producer);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert(AC_UNAUTHORIZED);
         rwa.mintBatch(keccak256("report-1"));
     }
 
@@ -140,6 +144,7 @@ contract MizanRWATest is Test {
     function testTransferBatch_BatchTransfer() public {
         vm.prank(minter);
         uint256 batchId1 = rwa.mintBatch(keccak256("report-1"));
+        vm.prank(minter);
         uint256 batchId2 = rwa.mintBatch(keccak256("report-2"));
 
         uint256[] memory batchIds = new uint256[](2);
@@ -220,6 +225,7 @@ contract MizanRWATest is Test {
     function testBurnBatch_BatchBurn() public {
         vm.prank(minter);
         uint256 batchId1 = rwa.mintBatch(keccak256("report-1"));
+        vm.prank(minter);
         uint256 batchId2 = rwa.mintBatch(keccak256("report-2"));
 
         uint256[] memory batchIds = new uint256[](2);
@@ -239,7 +245,7 @@ contract MizanRWATest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(minter);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert(AC_UNAUTHORIZED);
         rwa.pause();
     }
 
@@ -248,7 +254,7 @@ contract MizanRWATest is Test {
         rwa.pause();
 
         vm.prank(minter);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         rwa.mintBatch(keccak256("report-1"));
     }
 
@@ -260,7 +266,7 @@ contract MizanRWATest is Test {
         rwa.pause();
 
         vm.prank(minter);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         rwa.transferBatch(batchId, buyer);
     }
 
@@ -272,7 +278,7 @@ contract MizanRWATest is Test {
         rwa.pause();
 
         vm.prank(minter);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         rwa.burnBatch(batchId);
     }
 

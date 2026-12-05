@@ -8,6 +8,10 @@ import "forge-std/Test.sol";
 import "../../contracts/fee/MizanFee.sol.example";
 
 contract MizanFeeTest is Test {
+    // OpenZeppelin v5 uses custom errors instead of revert strings
+    bytes4 constant AC_UNAUTHORIZED = 0xe2517d3f; // AccessControlUnauthorizedAccount(address,bytes32)
+    bytes4 constant ENFORCED_PAUSE = 0xd93c0665; // EnforcedPause()
+
     MizanFeeExample fee;
     address treasury = makeAddr("treasury");
     address user = makeAddr("user");
@@ -15,6 +19,7 @@ contract MizanFeeTest is Test {
     address admin = address(this);
 
     function setUp() public {
+        vm.deal(user, 100 ether);
         fee = new MizanFeeExample(treasury);
         // Grant FEE_MANAGER_ROLE to feeManager
         bytes32 FEE_MANAGER_ROLE = keccak256("FEE_MANAGER_ROLE");
@@ -53,9 +58,13 @@ contract MizanFeeTest is Test {
     }
 
     function testPay_RevertsForUnknownService() public {
+        // An out-of-range enum panics during ABI decoding inside the contract,
+        // so use a low-level call instead of expectRevert at cheatcode depth.
         vm.prank(user);
-        vm.expectRevert("unknown service");
-        fee.pay{value: 0.001 ether}(MizanFeeExample.Service(uint8(5)));
+        (bool success, ) = address(fee).call{value: 0.001 ether}(
+            abi.encodeWithSelector(MizanFeeExample.pay.selector, uint8(5))
+        );
+        assertFalse(success);
     }
 
     function testFeeDoesNotDependOnAmountOrTime() public {
@@ -74,7 +83,7 @@ contract MizanFeeTest is Test {
     // ===== Timelock governance tests =====
     function testScheduleFeeChange_OnlyFeeManager() public {
         vm.prank(user);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert(AC_UNAUTHORIZED);
         fee.scheduleFeeChange(MizanFeeExample.Service.InspectionOnChain, 0.002 ether);
     }
 
@@ -137,7 +146,7 @@ contract MizanFeeTest is Test {
         fee.scheduleFeeChange(MizanFeeExample.Service.InspectionOnChain, 0.002 ether);
 
         vm.prank(user);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert(AC_UNAUTHORIZED);
         fee.cancelFeeChange(MizanFeeExample.Service.InspectionOnChain);
     }
 
@@ -163,7 +172,7 @@ contract MizanFeeTest is Test {
     // ===== Treasury update tests =====
     function testUpdateTreasury_OnlyAdmin() public {
         vm.prank(user);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert(AC_UNAUTHORIZED);
         fee.updateTreasury(makeAddr("newTreasury"));
     }
 
@@ -177,7 +186,7 @@ contract MizanFeeTest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(user);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert(AC_UNAUTHORIZED);
         fee.pause();
     }
 
@@ -186,7 +195,7 @@ contract MizanFeeTest is Test {
         fee.pause();
 
         vm.prank(user);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
     }
 
@@ -206,7 +215,7 @@ contract MizanFeeTest is Test {
         fee.pause();
 
         vm.prank(feeManager);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         fee.scheduleFeeChange(MizanFeeExample.Service.InspectionOnChain, 0.002 ether);
     }
 

@@ -8,6 +8,10 @@ import "forge-std/Test.sol";
 import "../../contracts/escrow/MizanEscrow.sol.example";
 
 contract MizanEscrowTest is Test {
+    // OpenZeppelin v5 uses custom errors instead of revert strings
+    bytes4 constant AC_UNAUTHORIZED = 0xe2517d3f; // AccessControlUnauthorizedAccount(address,bytes32)
+    bytes4 constant ENFORCED_PAUSE = 0xd93c0665; // EnforcedPause()
+
     MizanEscrowExample escrow;
     address buyer = makeAddr("buyer");
     address seller = makeAddr("seller");
@@ -19,6 +23,8 @@ contract MizanEscrowTest is Test {
     event DealRefunded(uint256 indexed dealId, address indexed buyer, uint256 amount);
 
     function setUp() public {
+        vm.deal(buyer, 100 ether);
+        vm.deal(seller, 100 ether);
         escrow = new MizanEscrowExample();
         // Grant ARBITRATOR_ROLE to arbitrator
         bytes32 ARBITRATOR_ROLE = keccak256("ARBITRATOR_ROLE");
@@ -169,7 +175,7 @@ contract MizanEscrowTest is Test {
         escrow.dispute(1);
 
         vm.prank(buyer);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert("not arbitrator");
         escrow.arbitrate(1, true);
     }
 
@@ -308,7 +314,7 @@ contract MizanEscrowTest is Test {
     // ===== Set arbitrator tests =====
     function testSetArbitrator_OnlyAdmin() public {
         vm.prank(buyer);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert(AC_UNAUTHORIZED);
         escrow.setArbitrator(arbitrator, true);
     }
 
@@ -332,7 +338,7 @@ contract MizanEscrowTest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(buyer);
-        vm.expectRevert("AccessControl:");
+        vm.expectRevert(AC_UNAUTHORIZED);
         escrow.pause();
     }
 
@@ -341,7 +347,7 @@ contract MizanEscrowTest is Test {
         escrow.pause();
 
         vm.prank(buyer);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         escrow.createDeal{value: 1 ether}(seller);
     }
 
@@ -353,7 +359,7 @@ contract MizanEscrowTest is Test {
         escrow.pause();
 
         vm.prank(buyer);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         escrow.release(1);
     }
 
@@ -365,7 +371,7 @@ contract MizanEscrowTest is Test {
         escrow.pause();
 
         vm.prank(buyer);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         escrow.dispute(1);
     }
 
@@ -379,7 +385,7 @@ contract MizanEscrowTest is Test {
         escrow.pause();
 
         vm.prank(arbitrator);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         escrow.arbitrate(1, true);
     }
 
@@ -392,7 +398,7 @@ contract MizanEscrowTest is Test {
 
         vm.warp(block.timestamp + 30 days + 1);
         vm.prank(buyer);
-        vm.expectRevert("Pausable: paused");
+        vm.expectRevert(ENFORCED_PAUSE);
         escrow.timeoutRefund(1);
     }
 
