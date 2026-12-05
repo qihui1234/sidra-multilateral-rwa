@@ -36,7 +36,7 @@ contract MizanEscrowTest is Test {
         uint256 dealId = escrow.createDeal{value: amount}(seller);
 
         assertEq(dealId, 1);
-        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        MizanEscrowExample.Deal memory d = escrow.getDeal(1);
         assertEq(d.buyer, buyer);
         assertEq(d.seller, seller);
         assertEq(d.amount, amount);
@@ -64,7 +64,7 @@ contract MizanEscrowTest is Test {
         escrow.release(1);
 
         assertEq(seller.balance, sellerBalBefore + amount);
-        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        MizanEscrowExample.Deal memory d = escrow.getDeal(1);
         assertTrue(d.released);
     }
 
@@ -101,7 +101,7 @@ contract MizanEscrowTest is Test {
         vm.prank(buyer);
         escrow.dispute(1);
 
-        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        MizanEscrowExample.Deal memory d = escrow.getDeal(1);
         assertTrue(d.disputed);
     }
 
@@ -112,7 +112,7 @@ contract MizanEscrowTest is Test {
         vm.prank(seller);
         escrow.dispute(1);
 
-        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        MizanEscrowExample.Deal memory d = escrow.getDeal(1);
         assertTrue(d.disputed);
     }
 
@@ -185,7 +185,7 @@ contract MizanEscrowTest is Test {
         escrow.arbitrate(1, true); // buyer wins
 
         assertEq(buyer.balance, buyerBalBefore + amount);
-        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        MizanEscrowExample.Deal memory d = escrow.getDeal(1);
         assertTrue(d.refunded);
         assertFalse(d.released);
     }
@@ -202,7 +202,7 @@ contract MizanEscrowTest is Test {
         escrow.arbitrate(1, false); // seller wins
 
         assertEq(seller.balance, sellerBalBefore + amount);
-        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        MizanEscrowExample.Deal memory d = escrow.getDeal(1);
         assertTrue(d.released);
         assertFalse(d.refunded);
     }
@@ -255,7 +255,7 @@ contract MizanEscrowTest is Test {
         escrow.timeoutRefund(1);
 
         assertEq(buyer.balance, buyerBalBefore + amount);
-        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        MizanEscrowExample.Deal memory d = escrow.getDeal(1);
         assertTrue(d.refunded);
     }
 
@@ -408,7 +408,7 @@ contract MizanEscrowTest is Test {
 
         vm.prank(buyer);
         escrow.release(1);
-        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        MizanEscrowExample.Deal memory d = escrow.getDeal(1);
         assertTrue(d.released);
     }
 

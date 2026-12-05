@@ -33,6 +33,10 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
     mapping(uint256 => Deal) public deals;
     uint256 public nextDealId = 1;
 
+    function getDeal(uint256 _dealId) external view returns (Deal memory) {
+        return deals[_dealId];
+    }
+
     event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount, uint256 timeoutAt);
     event DealReleased(uint256 indexed dealId, address indexed seller, uint256 amount);
     event DealDisputed(uint256 indexed dealId, address indexed initiator);

@@ -63,7 +63,7 @@ contract MizanRWATest is Test {
     }
 
     function testAdminIsDeployer() public {
-        assertEq(rwa.admin(), admin);
+        assertEq(rwa.owner(), admin);
     }
 
     function testMinterRoleRequiredForMint() public {

@@ -55,7 +55,7 @@ contract MizanFeeTest is Test {
     function testPay_RevertsForUnknownService() public {
         vm.prank(user);
         vm.expectRevert("unknown service");
-        fee.pay{value: 0.001 ether}(MizanFeeExample.Service(5));
+        fee.pay{value: 0.001 ether}(MizanFeeExample.Service(uint8(5)));
     }
 
     function testFeeDoesNotDependOnAmountOrTime() public {
