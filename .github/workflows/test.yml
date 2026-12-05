@@ -25,6 +25,12 @@ jobs:
           version: nightly
           cache: true
 
+      - name: Install Forge dependencies
+        run: |
+          forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 --no-commit
+          forge install foundry-rs/forge-std@v1.9.4 --no-commit
+        working-directory: .
+
       - name: Run Forge tests
         run: forge test -vvv
         working-directory: .
