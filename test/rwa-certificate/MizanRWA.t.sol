@@ -309,6 +309,8 @@ contract MizanRWATest is Test {
             abi.encodeWithSelector(MizanRWAExample.initialize.selector)
         );
         MizanRWAExample proxied = MizanRWAExample(address(proxy));
+        // Proxy storage starts at zero; initialize() must set ID counters explicitly.
+        assertEq(proxied.nextBatchId(), 1);
 
         // Non-admin cannot upgrade.
         vm.prank(buyer);

@@ -2,9 +2,9 @@
  * Hardhat 部署脚本（UUPS 代理）
  * 运行：npx hardhat run scripts/deploy-hardhat.js --network sidra_testnet
  *
- * 依赖前置（当前 Hardhat 链路尚未就绪，见缺陷清单 #6）：
- *   - 合约源码为 .sol.example 后缀，Hardhat 默认不编译，需先改为 .sol
- *   - 需安装 @openzeppelin/contracts 与 @openzeppelin/contracts-upgradeable v5.0.2
+ * 依赖前置：
+ *   - npm ci（安装 @openzeppelin/contracts 与 contracts-upgradeable v5.0.2）
+ *   - 合约源码 .sol.example 由 hardhat.config.js 加载时自动镜像为 .sol
  *   - 使用 ethers v6 API
  *
  * 重要：必须通过 ERC1967Proxy 部署。合约构造函数已 _disableInitializers()，

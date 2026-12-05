@@ -66,6 +66,9 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(ARBITRATOR_ROLE, msg.sender);
         defaultTimeout = DEFAULT_TIMEOUT;
+        // Inline initializers only apply to the implementation's own storage;
+        // the proxy starts from zero, so set them explicitly here.
+        nextDealId = 1;
     }
 
     function createDeal(address _seller) external payable whenNotPaused nonReentrant returns (uint256 dealId) {

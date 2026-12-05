@@ -48,6 +48,9 @@ contract MizanRWAExample is Initializable, OwnableUpgradeable, PausableUpgradeab
         __ERC721_init("Mizan RWA Certificate", "MIZAN-RWA");
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(MINTER_ROLE, msg.sender);
+        // Inline initializers only apply to the implementation's own storage;
+        // the proxy starts from zero, so set them explicitly here.
+        nextBatchId = 1;
     }
 
     function supportsInterface(bytes4 interfaceId) public view virtual override(AccessControlUpgradeable, ERC721Upgradeable) returns (bool) {

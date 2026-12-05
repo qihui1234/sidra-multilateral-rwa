@@ -1,11 +1,17 @@
 /**
  * Hardhat 配置 — 兼容 Foundry 项目结构
  * 运行：npx hardhat test
- * 需先安装依赖：npm install --save-dev hardhat @nomicfoundation/hardhat-toolbox @openzeppelin/contracts
+ * 需先安装依赖：npm ci（含 @openzeppelin/contracts 与 contracts-upgradeable）
+ *
+ * 合约唯一源码在 contracts/**\/*.sol.example；加载本配置时会自动镜像为
+ * hardhat-contracts/**\/*.sol 供 Hardhat 编译（见 scripts/prepare-hardhat.js）。
  */
 
 require("@nomicfoundation/hardhat-toolbox");
 require("dotenv").config();
+
+// Mirror .sol.example sources into .sol for Hardhat, every time config loads.
+require("./scripts/prepare-hardhat.js").prepare();
 
 const PRIVATE_KEY = process.env.PRIVATE_KEY || "";
 const RPC_URL = process.env.RPC_URL || "";
@@ -23,8 +29,9 @@ module.exports = {
     },
   },
   paths: {
-    sources: "./contracts",
-    tests: "./test",
+    // Generated at config load by scripts/prepare-hardhat.js from contracts/**/*.sol.example
+    sources: "./hardhat-contracts",
+    tests: "./test-hardhat",
     cache: "./cache_hardhat",
     artifacts: "./artifacts",
   },

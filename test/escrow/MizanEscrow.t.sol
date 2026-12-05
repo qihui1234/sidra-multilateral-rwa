@@ -579,6 +579,21 @@ contract MizanEscrowTest is Test {
         assertTrue(proxied.hasRole(DEFAULT_ADMIN_ROLE, admin));
         assertTrue(proxied.hasRole(ARBITRATOR_ROLE, admin));
         assertEq(proxied.owner(), admin);
+        // Proxy storage starts at zero; initialize() must set ID counters explicitly.
+        assertEq(proxied.nextDealId(), 1);
+    }
+
+    function testProxyDeployment_FirstDealIdIsOne() public {
+        MizanEscrowExample impl = new MizanEscrowExample();
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl),
+            abi.encodeWithSelector(MizanEscrowExample.initialize.selector)
+        );
+        MizanEscrowExample proxied = MizanEscrowExample(address(proxy));
+        vm.deal(buyer, 1 ether);
+        vm.prank(buyer);
+        uint256 dealId = proxied.createDeal{value: 1 ether}(seller);
+        assertEq(dealId, 1);
     }
 
     // ===== updateDefaultTimeout actually changes state =====
