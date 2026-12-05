@@ -5,6 +5,7 @@
 pragma solidity ^0.8.20;
 
 import "forge-std/Test.sol";
+import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import "../../contracts/rwa-certificate/MizanRWA.sol.example";
 
 contract MizanRWATest is Test {
@@ -301,8 +302,22 @@ contract MizanRWATest is Test {
 
     // ===== UUPS upgrade authorization =====
     function testUpgradeAuth_OnlyAdmin() public {
-        // _authorizeUpgrade has onlyRole(DEFAULT_ADMIN_ROLE)
-        assertTrue(true);
+        MizanRWAExample impl = new MizanRWAExample();
+        MizanRWAExample newImpl = new MizanRWAExample();
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl),
+            abi.encodeWithSelector(MizanRWAExample.initialize.selector)
+        );
+        MizanRWAExample proxied = MizanRWAExample(address(proxy));
+
+        // Non-admin cannot upgrade.
+        vm.prank(buyer);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, DEFAULT_ADMIN_ROLE));
+        proxied.upgradeTo(address(newImpl));
+
+        // Admin can upgrade.
+        vm.prank(admin);
+        proxied.upgradeTo(address(newImpl));
     }
 
     // ===== Standard ERC721 transfer syncs batchOwner (bypass fix) =====
@@ -340,6 +355,35 @@ contract MizanRWATest is Test {
         rwa.burnBatch(batchId);
         vm.expectRevert("no such batch");
         rwa.getBatch(batchId);
+    }
+
+    // ===== batch size bounds (gas DoS guard) =====
+    function testTransferBatch_RejectsOversizedArray() public {
+        uint256[] memory ids = new uint256[](rwa.MAX_BATCH_SIZE() + 1);
+        vm.prank(minter);
+        vm.expectRevert("invalid batch size");
+        rwa.transferBatch(minter, buyer, ids);
+    }
+
+    function testTransferBatch_RejectsEmptyArray() public {
+        uint256[] memory ids = new uint256[](0);
+        vm.prank(minter);
+        vm.expectRevert("invalid batch size");
+        rwa.transferBatch(minter, buyer, ids);
+    }
+
+    function testBurnBatch_RejectsOversizedArray() public {
+        uint256[] memory ids = new uint256[](rwa.MAX_BATCH_SIZE() + 1);
+        vm.prank(minter);
+        vm.expectRevert("invalid batch size");
+        rwa.burnBatch(ids);
+    }
+
+    function testBurnBatch_RejectsEmptyArray() public {
+        uint256[] memory ids = new uint256[](0);
+        vm.prank(minter);
+        vm.expectRevert("invalid batch size");
+        rwa.burnBatch(ids);
     }
 
     function testStandardTransferFrom_BlockedWhenPaused() public {

@@ -459,16 +459,38 @@ contract MizanEscrowTest is Test {
 
     // ===== Platform never custodies funds =====
     function testNoPlatformCustody() public {
-        // 合约逻辑：release 时 payable(seller).transfer(amount)
-        // refund 时 payable(buyer).transfer(amount)
-        // 没有任何平台地址参与资金流向 — 符合"不碰钱"承诺
-        assertTrue(true);
+        uint256 amount = 1 ether;
+        uint256 sellerBefore = seller.balance;
+        vm.prank(buyer);
+        escrow.createDeal{value: amount}(seller);
+        // Pending: escrow is a pure pass-through holding the full amount.
+        assertEq(address(escrow).balance, amount);
+
+        vm.prank(buyer);
+        escrow.release(1);
+        // On release the seller gets the whole amount and escrow retains nothing.
+        assertEq(seller.balance, sellerBefore + amount);
+        assertEq(address(escrow).balance, 0);
     }
 
     // ===== UUPS upgrade authorization =====
     function testUpgradeAuth_OnlyAdmin() public {
-        // _authorizeUpgrade has onlyRole(DEFAULT_ADMIN_ROLE)
-        assertTrue(true);
+        MizanEscrowExample impl = new MizanEscrowExample();
+        MizanEscrowExample newImpl = new MizanEscrowExample();
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl),
+            abi.encodeWithSelector(MizanEscrowExample.initialize.selector)
+        );
+        MizanEscrowExample proxied = MizanEscrowExample(address(proxy));
+
+        // Non-admin cannot upgrade.
+        vm.prank(buyer);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, DEFAULT_ADMIN_ROLE));
+        proxied.upgradeTo(address(newImpl));
+
+        // Admin can upgrade.
+        vm.prank(admin);
+        proxied.upgradeTo(address(newImpl));
     }
 
     // ===== transfer -> call safety =====
@@ -557,5 +579,43 @@ contract MizanEscrowTest is Test {
         assertTrue(proxied.hasRole(DEFAULT_ADMIN_ROLE, admin));
         assertTrue(proxied.hasRole(ARBITRATOR_ROLE, admin));
         assertEq(proxied.owner(), admin);
+    }
+
+    // ===== updateDefaultTimeout actually changes state =====
+    function testUpdateDefaultTimeout_ChangesFutureDeals() public {
+        assertEq(escrow.defaultTimeout(), 30 days);
+
+        uint256 newTimeout = 7 days;
+        vm.prank(admin);
+        escrow.updateDefaultTimeout(newTimeout);
+        assertEq(escrow.defaultTimeout(), newTimeout);
+
+        // A deal created after the update uses the new timeout.
+        vm.prank(buyer);
+        uint256 dealId = escrow.createDeal{value: 1 ether}(seller);
+        assertEq(escrow.getDeal(dealId).timeoutAt, block.timestamp + newTimeout);
+    }
+
+    function testUpdateDefaultTimeout_DoesNotAffectExistingDeals() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        uint256 oldTimeoutAt = escrow.getDeal(1).timeoutAt;
+
+        vm.prank(admin);
+        escrow.updateDefaultTimeout(1 days);
+
+        assertEq(escrow.getDeal(1).timeoutAt, oldTimeoutAt);
+    }
+
+    function testUpdateDefaultTimeout_OnlyAdmin() public {
+        vm.prank(buyer);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, DEFAULT_ADMIN_ROLE));
+        escrow.updateDefaultTimeout(1 days);
+    }
+
+    function testUpdateDefaultTimeout_RejectsZero() public {
+        vm.prank(admin);
+        vm.expectRevert("timeout must be > 0");
+        escrow.updateDefaultTimeout(0);
     }
 }

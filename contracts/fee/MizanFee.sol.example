@@ -12,7 +12,6 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
-import "@openzeppelin/contracts-upgradeable/governance/TimelockControllerUpgradeable.sol";
 
 contract MizanFeeExample is Initializable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable, AccessControlUpgradeable, UUPSUpgradeable {
     bytes32 public constant FEE_MANAGER_ROLE = keccak256("FEE_MANAGER_ROLE");
@@ -93,7 +92,7 @@ contract MizanFeeExample is Initializable, OwnableUpgradeable, PausableUpgradeab
     }
 
     // Execute scheduled fee change after timelock delay
-    function executeFeeChange(Service _service) external {
+    function executeFeeChange(Service _service) external whenNotPaused {
         PendingFeeChange storage pc = pendingChanges[_service];
         require(pc.exists, "no pending change");
         require(block.timestamp >= pc.executionTime, "timelock not expired");
@@ -116,6 +115,15 @@ contract MizanFeeExample is Initializable, OwnableUpgradeable, PausableUpgradeab
         address oldTreasury = treasury;
         treasury = _newTreasury;
         emit TreasuryUpdated(oldTreasury, _newTreasury);
+    }
+
+    // Point at an external TimelockController / governance address (admin only).
+    // The contract's own 48h delay still applies to scheduled fee changes.
+    function setTimelock(address _newTimelock) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(_newTimelock != address(0), "zero address");
+        address oldTimelock = timelock;
+        timelock = _newTimelock;
+        emit TimelockUpdated(oldTimelock, _newTimelock);
     }
 
     // UUPS upgrade authorization

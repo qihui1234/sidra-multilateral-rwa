@@ -14,6 +14,8 @@ import "@openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol";
 
 contract MizanRWAExample is Initializable, OwnableUpgradeable, PausableUpgradeable, AccessControlUpgradeable, ERC721Upgradeable, UUPSUpgradeable {
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
+    // Bound batch operations so a single tx cannot be pushed past the block gas limit.
+    uint256 public constant MAX_BATCH_SIZE = 100;
 
     struct Batch {
         bytes32 inspectionHash; // hash of off-chain inspection report
@@ -79,6 +81,7 @@ contract MizanRWAExample is Initializable, OwnableUpgradeable, PausableUpgradeab
 
     // Batch transfer multiple tokens
     function transferBatch(address _from, address _to, uint256[] calldata _batchIds) external whenNotPaused {
+        require(_batchIds.length > 0 && _batchIds.length <= MAX_BATCH_SIZE, "invalid batch size");
         for (uint i = 0; i < _batchIds.length; i++) {
             uint256 batchId = _batchIds[i];
             require(batches[batchId].exists, "no such batch");
@@ -103,6 +106,7 @@ contract MizanRWAExample is Initializable, OwnableUpgradeable, PausableUpgradeab
 
     // Batch burn multiple tokens
     function burnBatch(uint256[] calldata _batchIds) external whenNotPaused {
+        require(_batchIds.length > 0 && _batchIds.length <= MAX_BATCH_SIZE, "invalid batch size");
         for (uint i = 0; i < _batchIds.length; i++) {
             uint256 batchId = _batchIds[i];
             require(batches[batchId].exists, "no such batch");

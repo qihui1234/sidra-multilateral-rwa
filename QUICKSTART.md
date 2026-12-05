@@ -158,6 +158,7 @@ foundryup
 ./install-deps.sh
 # 或手动:
 forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 --no-commit
+forge install OpenZeppelin/openzeppelin-contracts-upgradeable@v5.0.2 --no-commit
 forge install foundry-rs/forge-std@v1.9.4 --no-commit
 ```
 

@@ -10,7 +10,13 @@
 
 ## 报告漏洞 / Reporting a Vulnerability
 
-如发现安全问题，请通过仓库 issue 或项目方公布的联系方式私下报告，勿在公开 issue 中披露细节。我们会在确认后尽快回复处理方案。
+请勿在公开 issue 中披露漏洞细节。请通过以下**私密渠道**之一报告：
+
+1. **GitHub 私有漏洞报告（首选）**：打开本仓库的 **Security** 标签页 → **Report a vulnerability**，提交内容仅维护者可见。
+   - 维护者：请在仓库 `Settings → Security` 中启用 *Private vulnerability reporting* 以激活该入口。
+2. **GitHub 私信**：联系维护者 [@qihui1234](https://github.com/qihui1234)，通过 GitHub DM 发送细节。
+
+我们会在确认后尽快回复处理方案；在修复发布前请协助保密。
 
 ## 合约安全声明
 

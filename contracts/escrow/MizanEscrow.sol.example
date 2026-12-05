@@ -32,6 +32,8 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
 
     mapping(uint256 => Deal) public deals;
     uint256 public nextDealId = 1;
+    // Appended at the end of storage for UUPS layout safety.
+    uint256 public defaultTimeout;
 
     function getDeal(uint256 _dealId) external view returns (Deal memory) {
         return deals[_dealId];
@@ -49,6 +51,7 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
         _transferOwnership(msg.sender);
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(ARBITRATOR_ROLE, msg.sender);
+        defaultTimeout = DEFAULT_TIMEOUT;
         // Lock the implementation: only the proxy's initialize() may set up storage.
         // Without this, anyone can call initialize() on the implementation and hijack admin.
         _disableInitializers();
@@ -62,6 +65,7 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
         __AccessControl_init();
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(ARBITRATOR_ROLE, msg.sender);
+        defaultTimeout = DEFAULT_TIMEOUT;
     }
 
     function createDeal(address _seller) external payable whenNotPaused nonReentrant returns (uint256 dealId) {
@@ -75,7 +79,7 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
             disputed: false,
             refunded: false,
             createdAt: block.timestamp,
-            timeoutAt: block.timestamp + DEFAULT_TIMEOUT,
+            timeoutAt: block.timestamp + defaultTimeout,
             exists: true
         });
         emit DealCreated(dealId, msg.sender, _seller, msg.value, deals[dealId].timeoutAt);
@@ -146,8 +150,8 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
 
     function updateDefaultTimeout(uint256 _newTimeout) external onlyRole(DEFAULT_ADMIN_ROLE) {
         require(_newTimeout > 0, "timeout must be > 0");
-        // Note: only affects future deals
-        // For simplicity, we don't store a global default; this is a placeholder
+        // Only affects deals created after this update; existing deals keep their timeoutAt.
+        defaultTimeout = _newTimeout;
         emit DefaultTimeoutUpdated(_newTimeout);
     }
 

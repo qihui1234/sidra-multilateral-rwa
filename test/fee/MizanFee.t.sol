@@ -29,6 +29,8 @@ contract MizanFeeTest is Test {
     bytes32 constant DEFAULT_ADMIN_ROLE = 0x00;
     bytes32 constant FEE_MANAGER_ROLE = keccak256("FEE_MANAGER_ROLE");
 
+    event TimelockUpdated(address indexed oldTimelock, address indexed newTimelock);
+
     MizanFeeExample fee;
     address treasury = makeAddr("treasury");
     address user = makeAddr("user");
@@ -85,8 +87,21 @@ contract MizanFeeTest is Test {
     }
 
     function testFeeDoesNotDependOnAmountOrTime() public {
-        // Riba 红线验证：flatFee 与交易金额、占款时长无关
-        assertTrue(true);
+        // Riba 红线：同一 service 的 flatFee 固定，不随任意 value / 时间变化。
+        uint256 f = fee.flatFee(MizanFeeExample.Service.InspectionOnChain);
+
+        // 传入不同 value 时只接受精确匹配，说明 fee 与金额无关。
+        vm.prank(user);
+        vm.expectRevert("exact flat fee required");
+        fee.pay{value: f + 1}(MizanFeeExample.Service.InspectionOnChain);
+
+        // 时间推进后 fee 不变。
+        uint256 before = treasury.balance;
+        vm.warp(block.timestamp + 365 days);
+        assertEq(fee.flatFee(MizanFeeExample.Service.InspectionOnChain), f);
+        vm.prank(user);
+        fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+        assertEq(treasury.balance, before + f);
     }
 
     function testTreasuryReceivesFees() public {
@@ -238,9 +253,22 @@ contract MizanFeeTest is Test {
 
     // ===== UUPS upgrade authorization =====
     function testUpgradeAuth_OnlyAdmin() public {
-        // This is tested implicitly by the _authorizeUpgrade internal function
-        // which has onlyRole(DEFAULT_ADMIN_ROLE) modifier
-        assertTrue(true);
+        MizanFeeExample impl = new MizanFeeExample(treasury);
+        MizanFeeExample newImpl = new MizanFeeExample(treasury);
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl),
+            abi.encodeWithSelector(MizanFeeExample.initialize.selector, treasury)
+        );
+        MizanFeeExample proxied = MizanFeeExample(address(proxy));
+
+        // Non-admin cannot upgrade.
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, DEFAULT_ADMIN_ROLE));
+        proxied.upgradeTo(address(newImpl));
+
+        // Admin can upgrade.
+        vm.prank(admin);
+        proxied.upgradeTo(address(newImpl));
     }
 
     // ===== transfer -> call safety =====
@@ -288,5 +316,40 @@ contract MizanFeeTest is Test {
         MizanFeeExample proxied = MizanFeeExample(address(proxy));
         assertTrue(proxied.hasRole(DEFAULT_ADMIN_ROLE, admin));
         assertEq(proxied.treasury(), treasury);
+    }
+
+    // ===== timelock hygiene =====
+    function testExecuteFeeChange_WhilePaused_Reverts() public {
+        vm.prank(feeManager);
+        fee.scheduleFeeChange(MizanFeeExample.Service.InspectionOnChain, 0.002 ether);
+        vm.warp(block.timestamp + 48 hours + 1);
+
+        vm.prank(admin);
+        fee.pause();
+
+        vm.expectRevert(ENFORCED_PAUSE);
+        fee.executeFeeChange(MizanFeeExample.Service.InspectionOnChain);
+    }
+
+    function testSetTimelock_AdminCanSet_EmitsEvent() public {
+        address newTimelock = makeAddr("timelock");
+        vm.expectEmit(true, true, false, false);
+        emit TimelockUpdated(address(0), newTimelock);
+
+        vm.prank(admin);
+        fee.setTimelock(newTimelock);
+        assertEq(fee.timelock(), newTimelock);
+    }
+
+    function testSetTimelock_OnlyAdmin() public {
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, DEFAULT_ADMIN_ROLE));
+        fee.setTimelock(makeAddr("timelock"));
+    }
+
+    function testSetTimelock_RejectsZero() public {
+        vm.prank(admin);
+        vm.expectRevert("zero address");
+        fee.setTimelock(address(0));
     }
 }

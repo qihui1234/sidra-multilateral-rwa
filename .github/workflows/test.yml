@@ -22,7 +22,8 @@ jobs:
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
         with:
-          version: nightly
+          # Pin a stable release for reproducibility; nightly can break builds without warning.
+          version: v1.10.1
           cache: true
 
       - name: Install Forge dependencies (git clone)
