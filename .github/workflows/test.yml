@@ -1,0 +1,83 @@
+name: Unit Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Foundry Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+          cache: true
+
+      - name: Run Forge tests
+        run: forge test -vvv
+        working-directory: .
+
+      - name: Generate coverage report
+        run: forge coverage --report lcov
+        working-directory: .
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          files: ./lcov.info
+          fail_ci_if_error: false
+          verbose: true
+
+  test-hardhat:
+    name: Hardhat Tests (optional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: false  # Set to true when Hardhat config is ready
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: .
+
+      - name: Run Hardhat tests
+        run: npx hardhat test
+        working-directory: .
+
+  lint:
+    name: Solidity Lint (Solhint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Solhint
+        run: npm install -g solhint@latest
+
+      - name: Run Solhint on contracts
+        run: |
+          find contracts -name "*.sol" -o -name "*.sol.example" | xargs solhint
+        working-directory: .
