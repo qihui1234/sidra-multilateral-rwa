@@ -313,11 +313,11 @@ contract MizanRWATest is Test {
         // Non-admin cannot upgrade.
         vm.prank(buyer);
         vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, DEFAULT_ADMIN_ROLE));
-        proxied.upgradeTo(address(newImpl));
+        proxied.upgradeToAndCall(address(newImpl), "");
 
         // Admin can upgrade.
         vm.prank(admin);
-        proxied.upgradeTo(address(newImpl));
+        proxied.upgradeToAndCall(address(newImpl), "");
     }
 
     // ===== Standard ERC721 transfer syncs batchOwner (bypass fix) =====

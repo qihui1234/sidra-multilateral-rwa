@@ -264,11 +264,11 @@ contract MizanFeeTest is Test {
         // Non-admin cannot upgrade.
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, DEFAULT_ADMIN_ROLE));
-        proxied.upgradeTo(address(newImpl));
+        proxied.upgradeToAndCall(address(newImpl), "");
 
         // Admin can upgrade.
         vm.prank(admin);
-        proxied.upgradeTo(address(newImpl));
+        proxied.upgradeToAndCall(address(newImpl), "");
     }
 
     // ===== transfer -> call safety =====
