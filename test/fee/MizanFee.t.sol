@@ -11,6 +11,8 @@ contract MizanFeeTest is Test {
     // OpenZeppelin v5 uses custom errors instead of revert strings
     bytes4 constant AC_UNAUTHORIZED = 0xe2517d3f; // AccessControlUnauthorizedAccount(address,bytes32)
     bytes4 constant ENFORCED_PAUSE = 0xd93c0665; // EnforcedPause()
+    bytes32 constant DEFAULT_ADMIN_ROLE = 0x00;
+    bytes32 constant FEE_MANAGER_ROLE = keccak256("FEE_MANAGER_ROLE");
 
     MizanFeeExample fee;
     address treasury = makeAddr("treasury");
@@ -83,7 +85,7 @@ contract MizanFeeTest is Test {
     // ===== Timelock governance tests =====
     function testScheduleFeeChange_OnlyFeeManager() public {
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, fee.FEE_MANAGER_ROLE()));
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, FEE_MANAGER_ROLE));
         fee.scheduleFeeChange(MizanFeeExample.Service.InspectionOnChain, 0.002 ether);
     }
 
@@ -146,7 +148,7 @@ contract MizanFeeTest is Test {
         fee.scheduleFeeChange(MizanFeeExample.Service.InspectionOnChain, 0.002 ether);
 
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, fee.FEE_MANAGER_ROLE()));
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, FEE_MANAGER_ROLE));
         fee.cancelFeeChange(MizanFeeExample.Service.InspectionOnChain);
     }
 
@@ -172,7 +174,7 @@ contract MizanFeeTest is Test {
     // ===== Treasury update tests =====
     function testUpdateTreasury_OnlyAdmin() public {
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, fee.DEFAULT_ADMIN_ROLE()));
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, DEFAULT_ADMIN_ROLE));
         fee.updateTreasury(makeAddr("newTreasury"));
     }
 
@@ -186,7 +188,7 @@ contract MizanFeeTest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, fee.DEFAULT_ADMIN_ROLE()));
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, DEFAULT_ADMIN_ROLE));
         fee.pause();
     }
 

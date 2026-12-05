@@ -11,6 +11,8 @@ contract MizanEscrowTest is Test {
     // OpenZeppelin v5 uses custom errors instead of revert strings
     bytes4 constant AC_UNAUTHORIZED = 0xe2517d3f; // AccessControlUnauthorizedAccount(address,bytes32)
     bytes4 constant ENFORCED_PAUSE = 0xd93c0665; // EnforcedPause()
+    bytes32 constant DEFAULT_ADMIN_ROLE = 0x00;
+    bytes32 constant ARBITRATOR_ROLE = keccak256("ARBITRATOR_ROLE");
 
     MizanEscrowExample escrow;
     address buyer = makeAddr("buyer");
@@ -314,7 +316,7 @@ contract MizanEscrowTest is Test {
     // ===== Set arbitrator tests =====
     function testSetArbitrator_OnlyAdmin() public {
         vm.prank(buyer);
-        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, escrow.DEFAULT_ADMIN_ROLE()));
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, DEFAULT_ADMIN_ROLE));
         escrow.setArbitrator(arbitrator, true);
     }
 
@@ -338,7 +340,7 @@ contract MizanEscrowTest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(buyer);
-        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, escrow.DEFAULT_ADMIN_ROLE()));
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, DEFAULT_ADMIN_ROLE));
         escrow.pause();
     }
 

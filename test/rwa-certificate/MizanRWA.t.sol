@@ -11,6 +11,8 @@ contract MizanRWATest is Test {
     // OpenZeppelin v5 uses custom errors instead of revert strings
     bytes4 constant AC_UNAUTHORIZED = 0xe2517d3f; // AccessControlUnauthorizedAccount(address,bytes32)
     bytes4 constant ENFORCED_PAUSE = 0xd93c0665; // EnforcedPause()
+    bytes32 constant DEFAULT_ADMIN_ROLE = 0x00;
+    bytes32 constant MINTER_ROLE = keccak256("MINTER_ROLE");
 
     MizanRWAExample rwa;
     address producer = makeAddr("producer");
@@ -72,7 +74,7 @@ contract MizanRWATest is Test {
 
     function testMinterRoleRequiredForMint() public {
         vm.prank(producer);
-        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, producer, rwa.MINTER_ROLE()));
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, producer, MINTER_ROLE));
         rwa.mintBatch(keccak256("report-1"));
     }
 
@@ -245,7 +247,7 @@ contract MizanRWATest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(minter);
-        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, minter, rwa.DEFAULT_ADMIN_ROLE()));
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, minter, DEFAULT_ADMIN_ROLE));
         rwa.pause();
     }
 
