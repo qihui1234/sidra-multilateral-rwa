@@ -34,6 +34,11 @@ jobs:
           if [ ! -d "lib/openzeppelin-contracts-upgradeable" ]; then
             git clone --depth 1 --branch v5.0.2 https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable.git lib/openzeppelin-contracts-upgradeable
           fi
+
+          # OpenZeppelin Contracts v5.0.2 (base dependency imported by upgradeable contracts)
+          if [ ! -d "lib/openzeppelin-contracts" ]; then
+            git clone --depth 1 --branch v5.0.2 https://github.com/OpenZeppelin/openzeppelin-contracts.git lib/openzeppelin-contracts
+          fi
           
           # Forge Std v1.9.4
           if [ ! -d "lib/forge-std" ]; then
@@ -60,6 +65,11 @@ jobs:
             fi
           done
           
+          if [ ! -f "lib/openzeppelin-contracts/contracts/access/IAccessControl.sol" ]; then
+            echo "  ❌ MISSING: lib/openzeppelin-contracts/contracts/access/IAccessControl.sol"
+            exit 1
+          fi
+
           echo "Checking forge-std files..."
           if [ -f "lib/forge-std/src/Test.sol" ]; then
             echo "  ✅ src/Test.sol"
