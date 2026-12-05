@@ -30,7 +30,7 @@ contract MizanRWAExample is Initializable, OwnableUpgradeable, PausableUpgradeab
     event BatchTransferred(uint256 indexed batchId, address indexed from, address indexed to);
     event BatchBurned(uint256 indexed batchId, address indexed burner);
 
-    constructor() ERC721("Mizan RWA Certificate", "MIZAN-RWA") {
+    constructor() {
         _transferOwnership(msg.sender);
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(MINTER_ROLE, msg.sender);
