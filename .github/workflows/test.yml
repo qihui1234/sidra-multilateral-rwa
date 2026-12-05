@@ -30,9 +30,9 @@ jobs:
           set -euo pipefail
           mkdir -p lib
           
-          # OpenZeppelin Contracts v5.0.2
-          if [ ! -d "lib/openzeppelin-contracts" ]; then
-            git clone --depth 1 --branch v5.0.2 https://github.com/OpenZeppelin/openzeppelin-contracts.git lib/openzeppelin-contracts
+          # OpenZeppelin Contracts Upgradeable v5.0.2
+          if [ ! -d "lib/openzeppelin-contracts-upgradeable" ]; then
+            git clone --depth 1 --branch v5.0.2 https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable.git lib/openzeppelin-contracts-upgradeable
           fi
           
           # Forge Std v1.9.4
@@ -40,8 +40,8 @@ jobs:
             git clone --depth 1 --branch v1.9.4 https://github.com/foundry-rs/forge-std.git lib/forge-std
           fi
           
-          # Verify key files exist (with verbose output) - OpenZeppelin v5 paths
-          echo "Checking OpenZeppelin files..."
+          # Verify key files exist (with verbose output) - OpenZeppelin Upgradeable v5 paths
+          echo "Checking OpenZeppelin Upgradeable files..."
           for f in \
             "contracts/proxy/utils/UUPSUpgradeable.sol" \
             "contracts/access/Ownable.sol" \
@@ -49,12 +49,13 @@ jobs:
             "contracts/utils/ReentrancyGuard.sol" \
             "contracts/access/AccessControl.sol" \
             "contracts/governance/TimelockController.sol" \
-            "contracts/token/ERC721/ERC721.sol"; do
-            if [ -f "lib/openzeppelin-contracts/$f" ]; then
+            "contracts/token/ERC721/ERC721.sol" \
+            "contracts/proxy/utils/Initializable.sol"; do
+            if [ -f "lib/openzeppelin-contracts-upgradeable/$f" ]; then
               echo "  ✅ $f"
             else
               echo "  ❌ MISSING: $f"
-              ls -la "lib/openzeppelin-contracts/$(dirname $f)/" || true
+              ls -la "lib/openzeppelin-contracts-upgradeable/$(dirname $f)/" || true
               exit 1
             fi
           done
