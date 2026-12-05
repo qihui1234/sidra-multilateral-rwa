@@ -1,28 +1,62 @@
 // SPDX-License-Identifier: MIT
 // ⚠️ UN-AUDITED EXAMPLE / PLACEHOLDER — DO NOT DEPLOY TO MAINNET.
-// Escrow: funds flow directly between buyer, contract and seller.
+// Escrow with dispute arbitration, timeout refund, pause, and UUPS upgradeability.
 // The PLATFORM NEVER custodies user funds. Settlement currency (SDA / project
 // token / fiat) pending official written confirmation — this example does not
 // hardcode any currency assumption.
 
 pragma solidity ^0.8.20;
 
-contract MizanEscrowExample {
+import "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/access/AccessControl.sol";
+
+contract MizanEscrowExample is UUPSUpgradeable, Ownable, Pausable, ReentrancyGuard, AccessControl {
+    bytes32 public constant ARBITRATOR_ROLE = keccak256("ARBITRATOR_ROLE");
+    uint256 public constant DEFAULT_TIMEOUT = 30 days;
+
     struct Deal {
         address buyer;
         address seller;
         uint256 amount;
         bool released;
+        bool disputed;
+        bool refunded;
+        uint256 createdAt;
+        uint256 timeoutAt;
         bool exists;
     }
 
     mapping(uint256 => Deal) public deals;
     uint256 public nextDealId = 1;
 
-    event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount);
+    event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount, uint256 timeoutAt);
     event DealReleased(uint256 indexed dealId, address indexed seller, uint256 amount);
+    event DealDisputed(uint256 indexed dealId, address indexed initiator);
+    event DealArbitrated(uint256 indexed dealId, address indexed arbitrator, bool buyerWins);
+    event DealRefunded(uint256 indexed dealId, address indexed buyer, uint256 amount);
+    event ArbitratorSet(address indexed arbitrator, bool enabled);
+    event DefaultTimeoutUpdated(uint256 newTimeout);
 
-    function createDeal(address _seller) external payable returns (uint256 dealId) {
+    constructor() {
+        _transferOwnership(msg.sender);
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        _grantRole(ARBITRATOR_ROLE, msg.sender);
+    }
+
+    function initialize() external initializer {
+        __UUPSUpgradeable_init();
+        __Ownable_init(msg.sender);
+        __Pausable_init();
+        __ReentrancyGuard_init();
+        __AccessControl_init();
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        _grantRole(ARBITRATOR_ROLE, msg.sender);
+    }
+
+    function createDeal(address _seller) external payable whenNotPaused nonReentrant returns (uint256 dealId) {
         require(msg.value > 0, "zero amount");
         dealId = nextDealId++;
         deals[dealId] = Deal({
@@ -30,18 +64,89 @@ contract MizanEscrowExample {
             seller: _seller,
             amount: msg.value,
             released: false,
+            disputed: false,
+            refunded: false,
+            createdAt: block.timestamp,
+            timeoutAt: block.timestamp + DEFAULT_TIMEOUT,
             exists: true
         });
-        emit DealCreated(dealId, msg.sender, _seller, msg.value);
+        emit DealCreated(dealId, msg.sender, _seller, msg.value, deals[dealId].timeoutAt);
     }
 
-    // Release directly to seller; no platform fee custody path.
-    function release(uint256 _dealId) external {
+    // Buyer releases funds to seller
+    function release(uint256 _dealId) external whenNotPaused nonReentrant {
         Deal storage d = deals[_dealId];
-        require(d.exists && !d.released, "invalid deal");
+        require(d.exists && !d.released && !d.disputed && !d.refunded, "invalid deal state");
         require(msg.sender == d.buyer, "only buyer");
         d.released = true;
         payable(d.seller).transfer(d.amount);
         emit DealReleased(_dealId, d.seller, d.amount);
+    }
+
+    // Either party can raise a dispute before release/refund
+    function dispute(uint256 _dealId) external whenNotPaused nonReentrant {
+        Deal storage d = deals[_dealId];
+        require(d.exists && !d.released && !d.refunded && !d.disputed, "invalid deal state");
+        require(msg.sender == d.buyer || msg.sender == d.seller, "only parties");
+        d.disputed = true;
+        emit DealDisputed(_dealId, msg.sender);
+    }
+
+    // Arbitrator resolves dispute: buyerWins = true -> refund buyer; false -> release to seller
+    function arbitrate(uint256 _dealId, bool _buyerWins) external whenNotPaused nonReentrant {
+        require(hasRole(ARBITRATOR_ROLE, msg.sender), "not arbitrator");
+        Deal storage d = deals[_dealId];
+        require(d.exists && d.disputed && !d.released && !d.refunded, "not in dispute");
+        d.disputed = false;
+        if (_buyerWins) {
+            d.refunded = true;
+            payable(d.buyer).transfer(d.amount);
+            emit DealRefunded(_dealId, d.buyer, d.amount);
+        } else {
+            d.released = true;
+            payable(d.seller).transfer(d.amount);
+            emit DealReleased(_dealId, d.seller, d.amount);
+        }
+        emit DealArbitrated(_dealId, msg.sender, _buyerWins);
+    }
+
+    // Buyer can claim timeout refund after timeoutAt if not released/disputed
+    function timeoutRefund(uint256 _dealId) external whenNotPaused nonReentrant {
+        Deal storage d = deals[_dealId];
+        require(d.exists && !d.released && !d.disputed && !d.refunded, "invalid deal state");
+        require(block.timestamp >= d.timeoutAt, "timeout not reached");
+        require(msg.sender == d.buyer, "only buyer");
+        d.refunded = true;
+        payable(d.buyer).transfer(d.amount);
+        emit DealRefunded(_dealId, d.buyer, d.amount);
+    }
+
+    // Admin functions
+    function setArbitrator(address _arbitrator, bool _enabled) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        if (_enabled) {
+            _grantRole(ARBITRATOR_ROLE, _arbitrator);
+        } else {
+            _revokeRole(ARBITRATOR_ROLE, _arbitrator);
+        }
+        emit ArbitratorSet(_arbitrator, _enabled);
+    }
+
+    function updateDefaultTimeout(uint256 _newTimeout) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(_newTimeout > 0, "timeout must be > 0");
+        // Note: only affects future deals
+        // For simplicity, we don't store a global default; this is a placeholder
+        emit DefaultTimeoutUpdated(_newTimeout);
+    }
+
+    // UUPS upgrade authorization
+    function _authorizeUpgrade(address _newImplementation) internal override onlyRole(DEFAULT_ADMIN_ROLE) {}
+
+    // Pausable functions (inherited)
+    function pause() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _pause();
+    }
+
+    function unpause() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _unpause();
     }
 }

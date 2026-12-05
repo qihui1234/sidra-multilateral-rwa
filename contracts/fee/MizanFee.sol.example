@@ -2,19 +2,45 @@
 // ⚠️ UN-AUDITED EXAMPLE / PLACEHOLDER — DO NOT DEPLOY TO MAINNET.
 // Service fee: FLAT, transparent, charged per named service.
 // Riba invariant: fee MUST NOT scale with (amount occupied × time).
-// No function here computes interest; adding such logic violates Shariah rule.
+// Governed by 48-hour timelock; pause circuit breaker; UUPS upgradeable.
 
 pragma solidity ^0.8.20;
 
-contract MizanFeeExample {
+import "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/access/AccessControl.sol";
+import "@openzeppelin/contracts/governance/TimelockController.sol";
+
+contract MizanFeeExample is UUPSUpgradeable, Ownable, Pausable, AccessControl {
+    bytes32 public constant FEE_MANAGER_ROLE = keccak256("FEE_MANAGER_ROLE");
+    uint256 public constant MIN_TIMELOCK_DELAY = 48 hours;
+
     enum Service { InspectionOnChain, BatchMint, PriorityListing, DisputeArbitration, SettlementChannel }
 
-    mapping(Service => uint256) public flatFee; // fixed fee per service
+    mapping(Service => uint256) public flatFee;
     address public treasury;
+    address public timelock;
 
     event FeePaid(address indexed payer, Service service, uint256 amount);
+    event FeeScheduled(Service indexed service, uint256 newFee, uint256 executionTime);
+    event FeeExecuted(Service indexed service, uint256 newFee);
+    event FeeCancelled(Service indexed service);
+    event TreasuryUpdated(address indexed oldTreasury, address indexed newTreasury);
+    event TimelockUpdated(address indexed oldTimelock, address indexed newTimelock);
+
+    struct PendingFeeChange {
+        uint256 newFee;
+        uint256 executionTime;
+        bool exists;
+    }
+
+    mapping(Service => PendingFeeChange) public pendingChanges;
 
     constructor(address _treasury) {
+        _transferOwnership(msg.sender);
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        _grantRole(FEE_MANAGER_ROLE, msg.sender);
         treasury = _treasury;
         flatFee[Service.InspectionOnChain] = 0.001 ether;
         flatFee[Service.BatchMint] = 0.001 ether;
@@ -23,12 +49,83 @@ contract MizanFeeExample {
         flatFee[Service.SettlementChannel] = 0.001 ether;
     }
 
-    // A flat fee only — independent of any amount or time period.
-    function pay(Service _service) external payable {
+    function initialize(address _treasury) external initializer {
+        __UUPSUpgradeable_init();
+        __Ownable_init(msg.sender);
+        __Pausable_init();
+        __AccessControl_init();
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        _grantRole(FEE_MANAGER_ROLE, msg.sender);
+        treasury = _treasury;
+        flatFee[Service.InspectionOnChain] = 0.001 ether;
+        flatFee[Service.BatchMint] = 0.001 ether;
+        flatFee[Service.PriorityListing] = 0.002 ether;
+        flatFee[Service.DisputeArbitration] = 0.003 ether;
+        flatFee[Service.SettlementChannel] = 0.001 ether;
+    }
+
+    // Pay exact flat fee for a service
+    function pay(Service _service) external payable whenNotPaused {
         uint256 fee = flatFee[_service];
         require(fee > 0, "unknown service");
         require(msg.value == fee, "exact flat fee required");
         payable(treasury).transfer(fee);
         emit FeePaid(msg.sender, _service, fee);
+    }
+
+    // Schedule a fee change (only FEE_MANAGER_ROLE) — executes after 48h timelock
+    function scheduleFeeChange(Service _service, uint256 _newFee) external onlyRole(FEE_MANAGER_ROLE) {
+        require(_newFee > 0, "fee must be > 0");
+        require(!pendingChanges[_service].exists, "change already pending");
+        pendingChanges[_service] = PendingFeeChange({
+            newFee: _newFee,
+            executionTime: block.timestamp + MIN_TIMELOCK_DELAY,
+            exists: true
+        });
+        emit FeeScheduled(_service, _newFee, pendingChanges[_service].executionTime);
+    }
+
+    // Execute scheduled fee change after timelock delay
+    function executeFeeChange(Service _service) external {
+        PendingFeeChange storage pc = pendingChanges[_service];
+        require(pc.exists, "no pending change");
+        require(block.timestamp >= pc.executionTime, "timelock not expired");
+        flatFee[_service] = pc.newFee;
+        pc.exists = false;
+        emit FeeExecuted(_service, pc.newFee);
+    }
+
+    // Cancel pending fee change
+    function cancelFeeChange(Service _service) external onlyRole(FEE_MANAGER_ROLE) {
+        PendingFeeChange storage pc = pendingChanges[_service];
+        require(pc.exists, "no pending change");
+        pc.exists = false;
+        emit FeeCancelled(_service);
+    }
+
+    // Update treasury (admin only)
+    function updateTreasury(address _newTreasury) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(_newTreasury != address(0), "zero address");
+        address oldTreasury = treasury;
+        treasury = _newTreasury;
+        emit TreasuryUpdated(oldTreasury, _newTreasury);
+    }
+
+    // UUPS upgrade authorization
+    function _authorizeUpgrade(address _newImplementation) internal override onlyRole(DEFAULT_ADMIN_ROLE) {}
+
+    // Pausable functions
+    function pause() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _pause();
+    }
+
+    function unpause() external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _unpause();
+    }
+
+    // View helper
+    function getPendingFeeChange(Service _service) external view returns (uint256 newFee, uint256 executionTime, bool exists) {
+        PendingFeeChange memory pc = pendingChanges[_service];
+        return (pc.newFee, pc.executionTime, pc.exists);
     }
 }

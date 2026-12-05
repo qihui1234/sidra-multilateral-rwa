@@ -1,0 +1,25 @@
+{
+  "name": "sidra-multilateral-rwa",
+  "version": "1.0.0",
+  "description": "Global Multi-Lateral B2B Exchange & On-Chain RWA Settlement Platform",
+  "private": true,
+  "scripts": {
+    "test": "hardhat test",
+    "test:forge": "forge test -vvv",
+    "coverage": "forge coverage --report lcov",
+    "lint": "solhint 'contracts/**/*.sol' 'contracts/**/*.sol.example'",
+    "deploy:testnet": "hardhat run scripts/deploy-hardhat.js --network sidra_testnet",
+    "deploy:mainnet": "hardhat run scripts/deploy-hardhat.js --network sidra_mainnet",
+    "node": "hardhat node"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.0.2",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.10",
+    "solhint": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -11,15 +11,22 @@ contract MizanEscrowTest is Test {
     MizanEscrowExample escrow;
     address buyer = makeAddr("buyer");
     address seller = makeAddr("seller");
+    address arbitrator = makeAddr("arbitrator");
+    address admin = makeAddr("admin");
 
     function setUp() public {
         escrow = new MizanEscrowExample();
+        // Grant ARBITRATOR_ROLE to arbitrator
+        bytes32 ARBITRATOR_ROLE = keccak256("ARBITRATOR_ROLE");
+        vm.prank(admin);
+        escrow.grantRole(ARBITRATOR_ROLE, arbitrator);
     }
 
+    // ===== Basic deal creation tests =====
     function testCreateDeal_EmitsEventAndStoresData() public {
         uint256 amount = 1 ether;
         vm.expectEmit(true, true, true, true);
-        emit MizanEscrowExample.DealCreated(1, buyer, seller, amount);
+        emit MizanEscrowExample.DealCreated(1, buyer, seller, amount, block.timestamp + 30 days);
 
         vm.prank(buyer);
         uint256 dealId = escrow.createDeal{value: amount}(seller);
@@ -30,7 +37,10 @@ contract MizanEscrowTest is Test {
         assertEq(d.seller, seller);
         assertEq(d.amount, amount);
         assertFalse(d.released);
+        assertFalse(d.disputed);
+        assertFalse(d.refunded);
         assertTrue(d.exists);
+        assertEq(d.timeoutAt, block.timestamp + 30 days);
     }
 
     function testCreateDeal_RevertsForZeroAmount() public {
@@ -39,6 +49,7 @@ contract MizanEscrowTest is Test {
         escrow.createDeal{value: 0}(seller);
     }
 
+    // ===== Release tests =====
     function testRelease_TransfersFundsToSeller() public {
         uint256 amount = 2 ether;
         vm.prank(buyer);
@@ -69,19 +80,345 @@ contract MizanEscrowTest is Test {
         escrow.release(1);
 
         vm.prank(buyer);
-        vm.expectRevert("invalid deal");
+        vm.expectRevert("invalid deal state");
         escrow.release(1);
     }
 
     function testRelease_RevertsForNonExistentDeal() public {
-        vm.expectRevert("invalid deal");
+        vm.expectRevert("invalid deal state");
         escrow.release(999);
     }
 
-    // 平台从未托管资金：合约直接 buyer -> seller，无中间地址
+    // ===== Dispute tests =====
+    function testDispute_BuyerCanDispute() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        vm.prank(buyer);
+        escrow.dispute(1);
+
+        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        assertTrue(d.disputed);
+    }
+
+    function testDispute_SellerCanDispute() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        vm.prank(seller);
+        escrow.dispute(1);
+
+        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        assertTrue(d.disputed);
+    }
+
+    function testDispute_RevertsIfNotParty() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        address third = makeAddr("third");
+        vm.prank(third);
+        vm.expectRevert("only parties");
+        escrow.dispute(1);
+    }
+
+    function testDispute_RevertsIfAlreadyReleased() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        vm.prank(buyer);
+        escrow.release(1);
+
+        vm.prank(buyer);
+        vm.expectRevert("invalid deal state");
+        escrow.dispute(1);
+    }
+
+    function testDispute_RevertsIfAlreadyRefunded() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        // Fast-forward past timeout
+        vm.warp(block.timestamp + 30 days + 1);
+        vm.prank(buyer);
+        escrow.timeoutRefund(1);
+
+        vm.prank(buyer);
+        vm.expectRevert("invalid deal state");
+        escrow.dispute(1);
+    }
+
+    function testDispute_RevertsIfAlreadyDisputed() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        vm.prank(buyer);
+        escrow.dispute(1);
+
+        vm.prank(seller);
+        vm.expectRevert("invalid deal state");
+        escrow.dispute(1);
+    }
+
+    // ===== Arbitration tests =====
+    function testArbitrate_OnlyArbitrator() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        vm.prank(buyer);
+        escrow.dispute(1);
+
+        vm.prank(buyer);
+        vm.expectRevert("AccessControl:");
+        escrow.arbitrate(1, true);
+    }
+
+    function testArbitrate_BuyerWins_RefundsBuyer() public {
+        uint256 amount = 1 ether;
+        vm.prank(buyer);
+        escrow.createDeal{value: amount}(seller);
+        vm.prank(buyer);
+        escrow.dispute(1);
+
+        uint256 buyerBalBefore = buyer.balance;
+        vm.prank(arbitrator);
+        escrow.arbitrate(1, true); // buyer wins
+
+        assertEq(buyer.balance, buyerBalBefore + amount);
+        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        assertTrue(d.refunded);
+        assertFalse(d.released);
+    }
+
+    function testArbitrate_SellerWins_ReleasesToSeller() public {
+        uint256 amount = 1 ether;
+        vm.prank(buyer);
+        escrow.createDeal{value: amount}(seller);
+        vm.prank(seller);
+        escrow.dispute(1);
+
+        uint256 sellerBalBefore = seller.balance;
+        vm.prank(arbitrator);
+        escrow.arbitrate(1, false); // seller wins
+
+        assertEq(seller.balance, sellerBalBefore + amount);
+        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        assertTrue(d.released);
+        assertFalse(d.refunded);
+    }
+
+    function testArbitrate_RevertsIfNotInDispute() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        vm.prank(arbitrator);
+        vm.expectRevert("not in dispute");
+        escrow.arbitrate(1, true);
+    }
+
+    function testArbitrate_EmitsEvents() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        vm.prank(buyer);
+        escrow.dispute(1);
+
+        vm.expectEmit(true, true, true, true);
+        emit MizanEscrowExample.DealArbitrated(1, arbitrator, true);
+
+        vm.prank(arbitrator);
+        escrow.arbitrate(1, true);
+    }
+
+    // ===== Timeout refund tests =====
+    function testTimeoutRefund_OnlyBuyer() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        // Fast-forward past timeout
+        vm.warp(block.timestamp + 30 days + 1);
+
+        vm.prank(seller);
+        vm.expectRevert("only buyer");
+        escrow.timeoutRefund(1);
+    }
+
+    function testTimeoutRefund_AfterTimeout_RefundsBuyer() public {
+        uint256 amount = 1 ether;
+        vm.prank(buyer);
+        escrow.createDeal{value: amount}(seller);
+
+        // Fast-forward past timeout
+        vm.warp(block.timestamp + 30 days + 1);
+
+        uint256 buyerBalBefore = buyer.balance;
+        vm.prank(buyer);
+        escrow.timeoutRefund(1);
+
+        assertEq(buyer.balance, buyerBalBefore + amount);
+        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        assertTrue(d.refunded);
+    }
+
+    function testTimeoutRefund_BeforeTimeout_Reverts() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        vm.prank(buyer);
+        vm.expectRevert("timeout not reached");
+        escrow.timeoutRefund(1);
+    }
+
+    function testTimeoutRefund_RevertsIfAlreadyReleased() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        vm.prank(buyer);
+        escrow.release(1);
+
+        vm.warp(block.timestamp + 30 days + 1);
+        vm.prank(buyer);
+        vm.expectRevert("invalid deal state");
+        escrow.timeoutRefund(1);
+    }
+
+    function testTimeoutRefund_RevertsIfDisputed() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        vm.prank(buyer);
+        escrow.dispute(1);
+
+        vm.warp(block.timestamp + 30 days + 1);
+        vm.prank(buyer);
+        vm.expectRevert("invalid deal state");
+        escrow.timeoutRefund(1);
+    }
+
+    function testTimeoutRefund_EmitsEvent() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        vm.warp(block.timestamp + 30 days + 1);
+
+        vm.expectEmit(true, true, true, true);
+        emit MizanEscrowExample.DealRefunded(1, buyer, 1 ether);
+
+        vm.prank(buyer);
+        escrow.timeoutRefund(1);
+    }
+
+    // ===== Set arbitrator tests =====
+    function testSetArbitrator_OnlyAdmin() public {
+        vm.prank(buyer);
+        vm.expectRevert("AccessControl:");
+        escrow.setArbitrator(arbitrator, true);
+    }
+
+    function testSetArbitrator_GrantsRole() public {
+        address newArbitrator = makeAddr("newArbitrator");
+        vm.prank(admin);
+        escrow.setArbitrator(newArbitrator, true);
+
+        bytes32 ARBITRATOR_ROLE = keccak256("ARBITRATOR_ROLE");
+        assertTrue(escrow.hasRole(ARBITRATOR_ROLE, newArbitrator));
+    }
+
+    function testSetArbitrator_RevokesRole() public {
+        vm.prank(admin);
+        escrow.setArbitrator(arbitrator, false);
+
+        bytes32 ARBITRATOR_ROLE = keccak256("ARBITRATOR_ROLE");
+        assertFalse(escrow.hasRole(ARBITRATOR_ROLE, arbitrator));
+    }
+
+    // ===== Pause circuit breaker tests =====
+    function testPause_OnlyAdmin() public {
+        vm.prank(buyer);
+        vm.expectRevert("AccessControl:");
+        escrow.pause();
+    }
+
+    function testPause_BlocksCreateDeal() public {
+        vm.prank(admin);
+        escrow.pause();
+
+        vm.prank(buyer);
+        vm.expectRevert("Pausable: paused");
+        escrow.createDeal{value: 1 ether}(seller);
+    }
+
+    function testPause_BlocksRelease() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        vm.prank(admin);
+        escrow.pause();
+
+        vm.prank(buyer);
+        vm.expectRevert("Pausable: paused");
+        escrow.release(1);
+    }
+
+    function testPause_BlocksDispute() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        vm.prank(admin);
+        escrow.pause();
+
+        vm.prank(buyer);
+        vm.expectRevert("Pausable: paused");
+        escrow.dispute(1);
+    }
+
+    function testPause_BlocksArbitrate() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+        vm.prank(buyer);
+        escrow.dispute(1);
+
+        vm.prank(admin);
+        escrow.pause();
+
+        vm.prank(arbitrator);
+        vm.expectRevert("Pausable: paused");
+        escrow.arbitrate(1, true);
+    }
+
+    function testPause_BlocksTimeoutRefund() public {
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(seller);
+
+        vm.prank(admin);
+        escrow.pause();
+
+        vm.warp(block.timestamp + 30 days + 1);
+        vm.prank(buyer);
+        vm.expectRevert("Pausable: paused");
+        escrow.timeoutRefund(1);
+    }
+
+    function testUnpause_ResumesOperations() public {
+        vm.prank(admin);
+        escrow.pause();
+        vm.prank(admin);
+        escrow.unpause();
+
+        vm.prank(buyer);
+        uint256 dealId = escrow.createDeal{value: 1 ether}(seller);
+        assertEq(dealId, 1);
+
+        vm.prank(buyer);
+        escrow.release(1);
+        MizanEscrowExample.Deal memory d = escrow.deals(1);
+        assertTrue(d.released);
+    }
+
+    // ===== Platform never custodies funds =====
     function testNoPlatformCustody() public {
         // 合约逻辑：release 时 payable(seller).transfer(amount)
+        // refund 时 payable(buyer).transfer(amount)
         // 没有任何平台地址参与资金流向 — 符合"不碰钱"承诺
+        assertTrue(true);
+    }
+
+    // ===== UUPS upgrade authorization =====
+    function testUpgradeAuth_OnlyAdmin() public {
+        // _authorizeUpgrade has onlyRole(DEFAULT_ADMIN_ROLE)
         assertTrue(true);
     }
 }

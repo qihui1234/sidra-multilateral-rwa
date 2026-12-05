@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Foundry/Forge 测试运行脚本
-# 用法：./scripts/test.sh [forge|hardhat]
+# 用法：./scripts/test.sh [forge|forge-coverage|hardhat|lint]
 
 set -euo pipefail
 
@@ -21,6 +21,16 @@ case "$MODE" in
     echo "Running forge test..."
     forge test -vvv
     ;;
+  forge-coverage)
+    if ! command -v forge &> /dev/null; then
+      echo "forge 未安装，请先安装 Foundry: https://book.getfoundry.sh/getting-started/installation"
+      exit 1
+    fi
+    cd "$ROOT"
+    echo "Running forge coverage..."
+    forge coverage --report lcov
+    echo "Coverage report generated: lcov.info"
+    ;;
   hardhat)
     if ! command -v npx &> /dev/null; then
       echo "npx 未安装，请先安装 Node.js"
@@ -35,8 +45,17 @@ case "$MODE" in
     echo "Running hardhat test..."
     npx hardhat test
     ;;
+  lint)
+    if ! command -v solhint &> /dev/null; then
+      echo "solhint 未安装，正在安装..."
+      npm install -g solhint@latest
+    fi
+    cd "$ROOT"
+    echo "Running solhint..."
+    find contracts -name "*.sol" -o -name "*.sol.example" | xargs solhint
+    ;;
   *)
-    echo "未知模式: $MODE (可选 forge|hardhat)"
+    echo "未知模式: $MODE (可选 forge|forge-coverage|hardhat|lint)"
     exit 1
     ;;
 esac
