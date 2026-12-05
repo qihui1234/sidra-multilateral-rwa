@@ -263,11 +263,14 @@ contract MizanFeeTest is Test {
         fee.updateTreasury(address(rejecter));
 
         uint256 f = fee.flatFee(MizanFeeExample.Service.InspectionOnChain);
+        uint256 userBalBefore = user.balance;
         vm.prank(user);
         vm.expectRevert("ETH transfer failed");
         fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
 
-        assertEq(address(fee).balance, f);
+        // The whole call reverts: fee contract keeps nothing and the payer is refunded.
+        assertEq(address(fee).balance, 0);
+        assertEq(user.balance, userBalBefore);
     }
 
     // ===== initializer lock / proxy deployment =====
