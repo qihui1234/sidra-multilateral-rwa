@@ -25,11 +25,34 @@ jobs:
           version: nightly
           cache: true
 
-      - name: Install Forge dependencies
+      - name: Install Forge dependencies (git clone)
         run: |
-          forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 --no-commit
-          forge install foundry-rs/forge-std@v1.9.4 --no-commit
+          set -euo pipefail
+          mkdir -p lib
+          
+          # OpenZeppelin Contracts v5.0.2
+          if [ ! -d "lib/openzeppelin-contracts" ]; then
+            git clone --depth 1 --branch v5.0.2 https://github.com/OpenZeppelin/openzeppelin-contracts.git lib/openzeppelin-contracts
+          fi
+          
+          # Forge Std v1.9.4
+          if [ ! -d "lib/forge-std" ]; then
+            git clone --depth 1 --branch v1.9.4 https://github.com/foundry-rs/forge-std.git lib/forge-std
+          fi
+          
+          # Verify key files exist
+          test -f lib/openzeppelin-contracts/contracts/proxy/utils/UUPSUpgradeable.sol
+          test -f lib/openzeppelin-contracts/contracts/access/Ownable.sol
+          test -f lib/openzeppelin-contracts/contracts/security/Pausable.sol
+          test -f lib/openzeppelin-contracts/contracts/security/ReentrancyGuard.sol
+          test -f lib/openzeppelin-contracts/contracts/access/AccessControl.sol
+          test -f lib/openzeppelin-contracts/contracts/governance/TimelockController.sol
+          test -f lib/openzeppelin-contracts/contracts/token/ERC721/ERC721.sol
+          test -f lib/forge-std/src/Test.sol
+          
+          echo "✅ All dependencies cloned and verified"
         working-directory: .
+        shell: bash
 
       - name: Run Forge tests
         run: forge test -vvv
