@@ -12,7 +12,7 @@ contract MizanFeeTest is Test {
     address treasury = makeAddr("treasury");
     address user = makeAddr("user");
     address feeManager = makeAddr("feeManager");
-    address admin = makeAddr("admin");
+    address admin = address(this);
 
     function setUp() public {
         fee = new MizanFeeExample(treasury);

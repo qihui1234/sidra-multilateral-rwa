@@ -12,7 +12,7 @@ contract MizanRWATest is Test {
     address producer = makeAddr("producer");
     address buyer = makeAddr("buyer");
     address minter = makeAddr("minter");
-    address admin = makeAddr("admin");
+    address admin = address(this);
 
     function setUp() public {
         rwa = new MizanRWAExample();

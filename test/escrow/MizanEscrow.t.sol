@@ -12,7 +12,7 @@ contract MizanEscrowTest is Test {
     address buyer = makeAddr("buyer");
     address seller = makeAddr("seller");
     address arbitrator = makeAddr("arbitrator");
-    address admin = makeAddr("admin");
+    address admin = address(this);
 
     function setUp() public {
         escrow = new MizanEscrowExample();
