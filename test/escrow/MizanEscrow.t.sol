@@ -314,7 +314,7 @@ contract MizanEscrowTest is Test {
     // ===== Set arbitrator tests =====
     function testSetArbitrator_OnlyAdmin() public {
         vm.prank(buyer);
-        vm.expectRevert(AC_UNAUTHORIZED);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, escrow.DEFAULT_ADMIN_ROLE()));
         escrow.setArbitrator(arbitrator, true);
     }
 
@@ -338,7 +338,7 @@ contract MizanEscrowTest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(buyer);
-        vm.expectRevert(AC_UNAUTHORIZED);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, buyer, escrow.DEFAULT_ADMIN_ROLE()));
         escrow.pause();
     }
 

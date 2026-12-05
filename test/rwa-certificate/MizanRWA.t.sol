@@ -72,7 +72,7 @@ contract MizanRWATest is Test {
 
     function testMinterRoleRequiredForMint() public {
         vm.prank(producer);
-        vm.expectRevert(AC_UNAUTHORIZED);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, producer, rwa.MINTER_ROLE()));
         rwa.mintBatch(keccak256("report-1"));
     }
 
@@ -245,7 +245,7 @@ contract MizanRWATest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(minter);
-        vm.expectRevert(AC_UNAUTHORIZED);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, minter, rwa.DEFAULT_ADMIN_ROLE()));
         rwa.pause();
     }
 

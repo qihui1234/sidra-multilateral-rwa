@@ -83,7 +83,7 @@ contract MizanFeeTest is Test {
     // ===== Timelock governance tests =====
     function testScheduleFeeChange_OnlyFeeManager() public {
         vm.prank(user);
-        vm.expectRevert(AC_UNAUTHORIZED);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, fee.FEE_MANAGER_ROLE()));
         fee.scheduleFeeChange(MizanFeeExample.Service.InspectionOnChain, 0.002 ether);
     }
 
@@ -146,7 +146,7 @@ contract MizanFeeTest is Test {
         fee.scheduleFeeChange(MizanFeeExample.Service.InspectionOnChain, 0.002 ether);
 
         vm.prank(user);
-        vm.expectRevert(AC_UNAUTHORIZED);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, fee.FEE_MANAGER_ROLE()));
         fee.cancelFeeChange(MizanFeeExample.Service.InspectionOnChain);
     }
 
@@ -172,7 +172,7 @@ contract MizanFeeTest is Test {
     // ===== Treasury update tests =====
     function testUpdateTreasury_OnlyAdmin() public {
         vm.prank(user);
-        vm.expectRevert(AC_UNAUTHORIZED);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, fee.DEFAULT_ADMIN_ROLE()));
         fee.updateTreasury(makeAddr("newTreasury"));
     }
 
@@ -186,7 +186,7 @@ contract MizanFeeTest is Test {
     // ===== Pause circuit breaker tests =====
     function testPause_OnlyAdmin() public {
         vm.prank(user);
-        vm.expectRevert(AC_UNAUTHORIZED);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, fee.DEFAULT_ADMIN_ROLE()));
         fee.pause();
     }
 
