@@ -14,6 +14,10 @@ contract MizanRWATest is Test {
     address minter = makeAddr("minter");
     address admin = address(this);
 
+    event BatchMinted(uint256 indexed batchId, address indexed producer, bytes32 inspectionHash);
+    event BatchTransferred(uint256 indexed batchId, address indexed from, address indexed to);
+    event BatchBurned(uint256 indexed batchId, address indexed burner);
+
     function setUp() public {
         rwa = new MizanRWAExample();
         // Grant MINTER_ROLE to minter
@@ -26,7 +30,7 @@ contract MizanRWATest is Test {
     function testMintBatch_EmitsEventAndStoresData() public {
         bytes32 hash = keccak256("inspection-report-1");
         vm.expectEmit(true, true, true, true);
-        emit MizanRWAExample.BatchMinted(1, minter, hash);
+        emit BatchMinted(1, minter, hash);
 
         vm.prank(minter);
         uint256 batchId = rwa.mintBatch(hash);
@@ -103,7 +107,7 @@ contract MizanRWATest is Test {
         uint256 batchId = rwa.mintBatch(keccak256("report-1"));
 
         vm.expectEmit(true, true, true, true);
-        emit MizanRWAExample.BatchTransferred(batchId, minter, buyer);
+        emit BatchTransferred(batchId, minter, buyer);
 
         vm.prank(minter);
         rwa.transferBatch(batchId, buyer);
@@ -181,7 +185,7 @@ contract MizanRWATest is Test {
         uint256 batchId = rwa.mintBatch(keccak256("report-1"));
 
         vm.expectEmit(true, true, true, true);
-        emit MizanRWAExample.BatchBurned(batchId, minter);
+        emit BatchBurned(batchId, minter);
 
         vm.prank(minter);
         rwa.burnBatch(batchId);

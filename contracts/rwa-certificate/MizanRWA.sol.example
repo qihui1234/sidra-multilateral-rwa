@@ -46,6 +46,10 @@ contract MizanRWAExample is Initializable, OwnableUpgradeable, PausableUpgradeab
         _grantRole(MINTER_ROLE, msg.sender);
     }
 
+    function supportsInterface(bytes4 interfaceId) public view virtual override(AccessControlUpgradeable, ERC721Upgradeable) returns (bool) {
+        return super.supportsInterface(interfaceId);
+    }
+
     // Mint a new batch certificate (only MINTER_ROLE)
     function mintBatch(bytes32 _inspectionHash) external onlyRole(MINTER_ROLE) whenNotPaused returns (uint256 batchId) {
         batchId = nextBatchId++;

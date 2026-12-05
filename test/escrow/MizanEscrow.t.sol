@@ -14,6 +14,10 @@ contract MizanEscrowTest is Test {
     address arbitrator = makeAddr("arbitrator");
     address admin = address(this);
 
+    event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount, uint256 timeoutAt);
+    event DealArbitrated(uint256 indexed dealId, address indexed arbitrator, bool buyerWins);
+    event DealRefunded(uint256 indexed dealId, address indexed buyer, uint256 amount);
+
     function setUp() public {
         escrow = new MizanEscrowExample();
         // Grant ARBITRATOR_ROLE to arbitrator
@@ -26,7 +30,7 @@ contract MizanEscrowTest is Test {
     function testCreateDeal_EmitsEventAndStoresData() public {
         uint256 amount = 1 ether;
         vm.expectEmit(true, true, true, true);
-        emit MizanEscrowExample.DealCreated(1, buyer, seller, amount, block.timestamp + 30 days);
+        emit DealCreated(1, buyer, seller, amount, block.timestamp + 30 days);
 
         vm.prank(buyer);
         uint256 dealId = escrow.createDeal{value: amount}(seller);
@@ -219,7 +223,7 @@ contract MizanEscrowTest is Test {
         escrow.dispute(1);
 
         vm.expectEmit(true, true, true, true);
-        emit MizanEscrowExample.DealArbitrated(1, arbitrator, true);
+        emit DealArbitrated(1, arbitrator, true);
 
         vm.prank(arbitrator);
         escrow.arbitrate(1, true);
@@ -295,7 +299,7 @@ contract MizanEscrowTest is Test {
         vm.warp(block.timestamp + 30 days + 1);
 
         vm.expectEmit(true, true, true, true);
-        emit MizanEscrowExample.DealRefunded(1, buyer, 1 ether);
+        emit DealRefunded(1, buyer, 1 ether);
 
         vm.prank(buyer);
         escrow.timeoutRefund(1);
