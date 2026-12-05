@@ -40,13 +40,13 @@ jobs:
             git clone --depth 1 --branch v1.9.4 https://github.com/foundry-rs/forge-std.git lib/forge-std
           fi
           
-          # Verify key files exist (with verbose output)
+          # Verify key files exist (with verbose output) - OpenZeppelin v5 paths
           echo "Checking OpenZeppelin files..."
           for f in \
             "contracts/proxy/utils/UUPSUpgradeable.sol" \
             "contracts/access/Ownable.sol" \
-            "contracts/security/Pausable.sol" \
-            "contracts/security/ReentrancyGuard.sol" \
+            "contracts/utils/Pausable.sol" \
+            "contracts/utils/ReentrancyGuard.sol" \
             "contracts/access/AccessControl.sol" \
             "contracts/governance/TimelockController.sol" \
             "contracts/token/ERC721/ERC721.sol"; do
