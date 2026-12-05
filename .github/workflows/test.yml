@@ -40,15 +40,33 @@ jobs:
             git clone --depth 1 --branch v1.9.4 https://github.com/foundry-rs/forge-std.git lib/forge-std
           fi
           
-          # Verify key files exist
-          test -f lib/openzeppelin-contracts/contracts/proxy/utils/UUPSUpgradeable.sol
-          test -f lib/openzeppelin-contracts/contracts/access/Ownable.sol
-          test -f lib/openzeppelin-contracts/contracts/security/Pausable.sol
-          test -f lib/openzeppelin-contracts/contracts/security/ReentrancyGuard.sol
-          test -f lib/openzeppelin-contracts/contracts/access/AccessControl.sol
-          test -f lib/openzeppelin-contracts/contracts/governance/TimelockController.sol
-          test -f lib/openzeppelin-contracts/contracts/token/ERC721/ERC721.sol
-          test -f lib/forge-std/src/Test.sol
+          # Verify key files exist (with verbose output)
+          echo "Checking OpenZeppelin files..."
+          for f in \
+            "contracts/proxy/utils/UUPSUpgradeable.sol" \
+            "contracts/access/Ownable.sol" \
+            "contracts/security/Pausable.sol" \
+            "contracts/security/ReentrancyGuard.sol" \
+            "contracts/access/AccessControl.sol" \
+            "contracts/governance/TimelockController.sol" \
+            "contracts/token/ERC721/ERC721.sol"; do
+            if [ -f "lib/openzeppelin-contracts/$f" ]; then
+              echo "  ✅ $f"
+            else
+              echo "  ❌ MISSING: $f"
+              ls -la "lib/openzeppelin-contracts/$(dirname $f)/" || true
+              exit 1
+            fi
+          done
+          
+          echo "Checking forge-std files..."
+          if [ -f "lib/forge-std/src/Test.sol" ]; then
+            echo "  ✅ src/Test.sol"
+          else
+            echo "  ❌ MISSING: src/Test.sol"
+            ls -la lib/forge-std/src/ || true
+            exit 1
+          fi
           
           echo "✅ All dependencies cloned and verified"
         working-directory: .
