@@ -1,7 +1,8 @@
 # Global Multi-Lateral B2B Exchange & On-Chain RWA Settlement Platform
 # 全球民生商品多边互易 B2B 撮合与 RWA 结算平台
 
-> SidraStart 项目公开仓库 ｜ 状态：**准备期（Prep）/ 未上线** ｜ 最近更新：2026-12-04
+> SidraStart 项目公开仓库 ｜ 状态：**准备期（Prep）/ 仓库已上线** ｜ 最近更新：2026-12-05
+> 线上地址：https://github.com/qihui1234/sidra-multilateral-rwa （Public，分支 `main`）
 > 本仓库用于让社区与审核方**验证数字交付物**。当前内容为准备期骨架，合约与 App 均为未审计的示例/占位，**不代表已上线的生产系统**。
 
 ---

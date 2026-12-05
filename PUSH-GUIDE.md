@@ -1,15 +1,16 @@
 # SidraStart 公开仓库 · 使用与推送说明
 
-> 版本 v1.0 ｜ 2026-12-04 ｜ 对应门槛 4「交付物须经公开仓库可验证」
-> 仓库本地路径：`F:\WorkBuddy\sidra-multilateral-rwa\`
+> 版本 v2.0 ｜ 2026-12-05 ｜ 对应门槛 4「交付物须经公开仓库可验证」
+> **线上仓库：https://github.com/qihui1234/sidra-multilateral-rwa** （公开，分支 `main`）
+> 本地路径：`F:\WorkBuddy\sidra-multilateral-rwa\`（已配好 `origin`，分支已改名 `main`）
 
 ---
 
 ## 一、这是什么（先说清边界）
 
-- 当前会话**没有绑定 GitHub 账号**，我无法替你直接建线上仓库、push 代码。
-- 我已经把**完整仓库骨架**落地到本地：README（中英）、白皮书/架构/里程碑/代币/教法/隐私/FAQ 等 8 份文档、免责声明、安全与贡献规范、MIT 协议、三个合约示例（明确标注未审计）、视觉素材、一键推送脚本。
-- 你只需按第三节命令，在自己的 GitHub 账号下建仓并 push。全程不碰任何真实资产、不涉及私钥。
+- **线上仓库已建立并上传完成**（2026-12-05）：`https://github.com/qihui1234/sidra-multilateral-rwa`，Public、默认分支 `main`，共 **35 个文件、1 次提交**，内容为 2026-12-04 全部定稿交付物。
+- 上传走的是 **GitHub REST API**（本环境 `github.com` 主站与 git 传输不通，仅 `api.github.com` 可达），因此线上是**单提交的完整快照**；本地仓库保留了 8 次迭代提交历史。**两边文件内容一致，但 Git 历史不同**——见第三节。
+- 仓库内容：README（中英）、白皮书/架构/里程碑/代币/教法/隐私/FAQ 等 8 份文档、免责声明、安全与贡献规范、MIT 协议、三个合约示例（明确标注未审计）、视觉素材（主图终稿实底/透明、Logo 透明版等）。全程不碰任何真实资产、不涉及私钥。
 
 ## 二、仓库内容清单
 
@@ -40,29 +41,28 @@ sidra-multilateral-rwa/
 └── assets/                # 3 版主图 + 1 版 Logo（AI 生成，含水印）
 ```
 
-## 三、一键推送（在 Git Bash 里执行）
+## 三、线上已就绪 · 后续怎么继续推
 
-**第 1 步 · 本地初始化**（只需一次）
+**已完成，无需再执行建仓步骤。** 本地 `origin` 已配置、分支已改名 `main`。
+
+⚠️ **历史分叉提醒**：线上是 1 次提交（`2cd373f`，API 导入快照），本地是 8 次提交。直接 `git push` 会因历史不相关被拒绝。二选一：
+
+**方案 A（推荐，保留本地完整迭代历史）**——在能直连 `github.com` 的电脑上，clone 线上仓库后把本地改动搬过去，或强制推送：
 ```bash
 cd "F:/WorkBuddy/sidra-multilateral-rwa"
-git init
-git add .
-git commit -m "Initial SidraStart prep-stage repo skeleton"
+git push -u origin main --force
 ```
+> 这会用本地 8 次提交覆盖线上那 1 次快照，**文件内容不变**，但线上提交历史被替换。执行前确认无其他人在此仓库协作。
 
-**第 2 步 · 在 GitHub 网页建空仓库**
-- 打开 https://github.com/new
-- Repository name 填 `sidra-multilateral-rwa`
-- 选 Public（门槛 4 要求公开可验），**不要**勾选 README/LICENSE/.gitignore（本地已有，避免冲突）
-
-**第 3 步 · 关联并推送**
+**方案 B（保留线上历史，最省事）**——以后改文件就在 GitHub 网页编辑，或重新 clone 一份：
 ```bash
-git remote add origin https://github.com/<你的用户名>/sidra-multilateral-rwa.git
-git branch -M main
-git push -u origin main
+git clone https://github.com/qihui1234/sidra-multilateral-rwa.git
 ```
+> 之后在这份 clone 上正常 `git add / commit / push` 即可。
 
-> 把 `<你的用户名>` 换成你的 GitHub 账号名。若用 SSH，把 URL 换成 `git@github.com:<用户名>/sidra-multilateral-rwa.git`。
+**方案 C（本会话网络受限时的应急通道）**——若仍需由我代传，走 `api.github.com` 的 REST API 增量更新（本次即采用此方式），不依赖 `git push`。
+
+> 之后若切换 SSH，把 URL 换成 `git@github.com:qihui1234/sidra-multilateral-rwa.git`。
 
 ## 四、安全提醒（重要）
 
@@ -73,12 +73,12 @@ git push -u origin main
 
 ## 五、与提报的关系
 
-- 提报字段「GitHub 公开仓库」填第 3 步 push 后的 URL（如 `https://github.com/<用户名>/sidra-multilateral-rwa`）。
+- 提报字段「GitHub 公开仓库」填：**`https://github.com/qihui1234/sidra-multilateral-rwa`**（已可访问）。
 - 平台/访客点进去能看到：项目讲什么、怎么验证、合规怎么做——正好对应门槛 4 的"数字交付物可验"。
-- 当前骨架已足够支撑"仓库已建、持续更新"的状态；具体交付物随里程碑 2–5 补。
+- 当前仓库已足够支撑"仓库已建、持续更新"的状态；具体交付物随里程碑 2–5 补。
 
-## 六、下一步（你点头我再做）
+## 六、已完成 / 下一步
 
-- 去水印 + 叠加标语（MIZAN 字样、List Anywhere, Sell Anywhere）生成正式主图/Logo；
-- Logo 转真正透明底；
-- 按里程碑 2 补合约单测与部署脚本。
+已完成：正式主图（实底 v2）、主图透明底版、Logo 真透明底、全部去水印、线上仓库建立与上传。
+
+下一步（老王点头再做）：按里程碑 2 补合约单测与部署脚本；SDA 出资计划 ≥2000；Shariah 顾问书面意见（唯一红灯）。
