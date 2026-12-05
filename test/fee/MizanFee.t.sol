@@ -5,7 +5,22 @@
 pragma solidity ^0.8.20;
 
 import "forge-std/Test.sol";
+import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import "../../contracts/fee/MizanFee.sol.example";
+
+// A treasury that rejects ETH, and one whose receive() writes storage (>2300 gas).
+contract RejectTreasury {
+    receive() external payable {
+        revert("no eth");
+    }
+}
+
+contract GasHungryTreasury {
+    uint256 public deposits;
+    receive() external payable {
+        deposits += 1;
+    }
+}
 
 contract MizanFeeTest is Test {
     // OpenZeppelin v5 uses custom errors instead of revert strings
@@ -226,5 +241,49 @@ contract MizanFeeTest is Test {
         // This is tested implicitly by the _authorizeUpgrade internal function
         // which has onlyRole(DEFAULT_ADMIN_ROLE) modifier
         assertTrue(true);
+    }
+
+    // ===== transfer -> call safety =====
+    function testPay_ToGasHungryTreasury_Succeeds() public {
+        GasHungryTreasury treasuryContract = new GasHungryTreasury();
+        vm.prank(admin);
+        fee.updateTreasury(address(treasuryContract));
+
+        uint256 f = fee.flatFee(MizanFeeExample.Service.InspectionOnChain);
+        vm.prank(user);
+        fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+
+        assertEq(treasuryContract.deposits(), 1);
+        assertEq(address(treasuryContract).balance, f);
+    }
+
+    function testPay_ToRejectingTreasury_RevertsAndKeepsFunds() public {
+        RejectTreasury rejecter = new RejectTreasury();
+        vm.prank(admin);
+        fee.updateTreasury(address(rejecter));
+
+        uint256 f = fee.flatFee(MizanFeeExample.Service.InspectionOnChain);
+        vm.prank(user);
+        vm.expectRevert("ETH transfer failed");
+        fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+
+        assertEq(address(fee).balance, f);
+    }
+
+    // ===== initializer lock / proxy deployment =====
+    function testImplementationCannotBeReinitialized() public {
+        vm.expectRevert(abi.encodeWithSignature("InvalidInitialization()"));
+        fee.initialize(treasury);
+    }
+
+    function testProxyDeployment_InitializeSetsAdmin() public {
+        MizanFeeExample impl = new MizanFeeExample(treasury);
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl),
+            abi.encodeWithSelector(MizanFeeExample.initialize.selector, treasury)
+        );
+        MizanFeeExample proxied = MizanFeeExample(address(proxy));
+        assertTrue(proxied.hasRole(DEFAULT_ADMIN_ROLE, admin));
+        assertEq(proxied.treasury(), treasury);
     }
 }

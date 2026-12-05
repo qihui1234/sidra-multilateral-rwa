@@ -49,6 +49,9 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
         _transferOwnership(msg.sender);
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(ARBITRATOR_ROLE, msg.sender);
+        // Lock the implementation: only the proxy's initialize() may set up storage.
+        // Without this, anyone can call initialize() on the implementation and hijack admin.
+        _disableInitializers();
     }
 
     function initialize() external initializer {
@@ -84,7 +87,9 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
         require(d.exists && !d.released && !d.disputed && !d.refunded, "invalid deal state");
         require(msg.sender == d.buyer, "only buyer");
         d.released = true;
-        payable(d.seller).transfer(d.amount);
+        // Use call instead of transfer: contract wallets / multisigs need >2300 gas.
+        (bool success, ) = payable(d.seller).call{value: d.amount}("");
+        require(success, "ETH transfer failed");
         emit DealReleased(_dealId, d.seller, d.amount);
     }
 
@@ -105,11 +110,13 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
         d.disputed = false;
         if (_buyerWins) {
             d.refunded = true;
-            payable(d.buyer).transfer(d.amount);
+            (bool successBuyer, ) = payable(d.buyer).call{value: d.amount}("");
+            require(successBuyer, "ETH transfer failed");
             emit DealRefunded(_dealId, d.buyer, d.amount);
         } else {
             d.released = true;
-            payable(d.seller).transfer(d.amount);
+            (bool successSeller, ) = payable(d.seller).call{value: d.amount}("");
+            require(successSeller, "ETH transfer failed");
             emit DealReleased(_dealId, d.seller, d.amount);
         }
         emit DealArbitrated(_dealId, msg.sender, _buyerWins);
@@ -122,7 +129,8 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
         require(block.timestamp >= d.timeoutAt, "timeout not reached");
         require(msg.sender == d.buyer, "only buyer");
         d.refunded = true;
-        payable(d.buyer).transfer(d.amount);
+        (bool success, ) = payable(d.buyer).call{value: d.amount}("");
+        require(success, "ETH transfer failed");
         emit DealRefunded(_dealId, d.buyer, d.amount);
     }
 

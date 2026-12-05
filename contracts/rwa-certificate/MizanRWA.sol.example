@@ -34,6 +34,8 @@ contract MizanRWAExample is Initializable, OwnableUpgradeable, PausableUpgradeab
         _transferOwnership(msg.sender);
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(MINTER_ROLE, msg.sender);
+        // Lock the implementation: only the proxy's initialize() may set up storage.
+        _disableInitializers();
     }
 
     function initialize() external initializer {
@@ -135,8 +137,20 @@ contract MizanRWAExample is Initializable, OwnableUpgradeable, PausableUpgradeab
         _unpause();
     }
 
-    // ERC721 overrides for pausable transfers
+    // Single source of truth: every ownership change (mint / transfer /
+    // safeTransfer / standard ERC721 transferFrom / burn) flows through _update.
+    // Keeping batchOwner in sync here closes the bypass where a plain
+    // ERC721 transferFrom moved the NFT but left batchOwner stale.
     function _update(address to, uint256 tokenId, address auth) internal override whenNotPaused returns (address) {
-        return super._update(to, tokenId, auth);
+        address previousOwner = super._update(to, tokenId, auth);
+        if (to == address(0)) {
+            // Burn: clear the mirror and mark the batch non-existent.
+            batchOwner[tokenId] = address(0);
+            batches[tokenId].exists = false;
+        } else {
+            // Mint (previousOwner == 0) or transfer: mirror the ERC721 owner.
+            batchOwner[tokenId] = to;
+        }
+        return previousOwner;
     }
 }

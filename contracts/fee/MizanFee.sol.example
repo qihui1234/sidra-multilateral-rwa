@@ -10,10 +10,11 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/governance/TimelockControllerUpgradeable.sol";
 
-contract MizanFeeExample is Initializable, OwnableUpgradeable, PausableUpgradeable, AccessControlUpgradeable, UUPSUpgradeable {
+contract MizanFeeExample is Initializable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable, AccessControlUpgradeable, UUPSUpgradeable {
     bytes32 public constant FEE_MANAGER_ROLE = keccak256("FEE_MANAGER_ROLE");
     uint256 public constant MIN_TIMELOCK_DELAY = 48 hours;
 
@@ -48,12 +49,15 @@ contract MizanFeeExample is Initializable, OwnableUpgradeable, PausableUpgradeab
         flatFee[Service.PriorityListing] = 0.002 ether;
         flatFee[Service.DisputeArbitration] = 0.003 ether;
         flatFee[Service.SettlementChannel] = 0.001 ether;
+        // Lock the implementation: only the proxy's initialize() may set up storage.
+        _disableInitializers();
     }
 
     function initialize(address _treasury) external initializer {
         __UUPSUpgradeable_init();
         __Ownable_init(msg.sender);
         __Pausable_init();
+        __ReentrancyGuard_init();
         __AccessControl_init();
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(FEE_MANAGER_ROLE, msg.sender);
@@ -66,11 +70,13 @@ contract MizanFeeExample is Initializable, OwnableUpgradeable, PausableUpgradeab
     }
 
     // Pay exact flat fee for a service
-    function pay(Service _service) external payable whenNotPaused {
+    function pay(Service _service) external payable whenNotPaused nonReentrant {
         uint256 fee = flatFee[_service];
         require(fee > 0, "unknown service");
         require(msg.value == fee, "exact flat fee required");
-        payable(treasury).transfer(fee);
+        // Use call instead of transfer: contract wallets / multisigs need >2300 gas.
+        (bool success, ) = payable(treasury).call{value: fee}("");
+        require(success, "ETH transfer failed");
         emit FeePaid(msg.sender, _service, fee);
     }
 

@@ -304,4 +304,52 @@ contract MizanRWATest is Test {
         // _authorizeUpgrade has onlyRole(DEFAULT_ADMIN_ROLE)
         assertTrue(true);
     }
+
+    // ===== Standard ERC721 transfer syncs batchOwner (bypass fix) =====
+    function testStandardTransferFrom_SyncsBatchOwner() public {
+        vm.prank(minter);
+        uint256 batchId = rwa.mintBatch(keccak256("report-1"));
+
+        vm.prank(minter);
+        rwa.transferFrom(minter, buyer, batchId);
+
+        assertEq(rwa.ownerOf(batchId), buyer);
+        assertEq(rwa.ownerOfBatch(batchId), buyer);
+    }
+
+    function testSafeTransferFrom_SyncsBatchOwner() public {
+        vm.prank(minter);
+        uint256 batchId = rwa.mintBatch(keccak256("report-1"));
+
+        vm.prank(minter);
+        rwa.safeTransferFrom(minter, buyer, batchId);
+
+        assertEq(rwa.ownerOf(batchId), buyer);
+        assertEq(rwa.ownerOfBatch(batchId), buyer);
+    }
+
+    function testStandardTransferFrom_AfterTransfer_NewOwnerCanBurn() public {
+        vm.prank(minter);
+        uint256 batchId = rwa.mintBatch(keccak256("report-1"));
+
+        vm.prank(minter);
+        rwa.transferFrom(minter, buyer, batchId);
+
+        // New owner can burn via business logic now that batchOwner is synced
+        vm.prank(buyer);
+        rwa.burnBatch(batchId);
+        vm.expectRevert("no such batch");
+        rwa.getBatch(batchId);
+    }
+
+    function testStandardTransferFrom_BlockedWhenPaused() public {
+        vm.prank(minter);
+        uint256 batchId = rwa.mintBatch(keccak256("report-1"));
+        vm.prank(admin);
+        rwa.pause();
+
+        vm.prank(minter);
+        vm.expectRevert(ENFORCED_PAUSE);
+        rwa.transferFrom(minter, buyer, batchId);
+    }
 }

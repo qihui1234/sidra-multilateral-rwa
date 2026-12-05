@@ -5,7 +5,44 @@
 pragma solidity ^0.8.20;
 
 import "forge-std/Test.sol";
+import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import "../../contracts/escrow/MizanEscrow.sol.example";
+
+// Helpers for transfer->call safety.
+// A seller that rejects all incoming ETH (e.g. a multisig with a reverting hook).
+contract RejectETH {
+    receive() external payable {
+        revert("no eth");
+    }
+}
+
+// A contract wallet whose receive() writes storage (>2300 gas). This is exactly
+// the case where the old payable.transfer() would fail but call() succeeds.
+contract GasHungrySeller {
+    uint256 public payments;
+    receive() external payable {
+        payments += 1;
+    }
+}
+
+// A buyer that can create a deal (forwarding value) but rejects any refund.
+contract RejectingBuyer {
+    function createDeal(address _escrow, address _seller) external payable {
+        MizanEscrowExample(_escrow).createDeal{value: msg.value}(_seller);
+    }
+
+    function dispute(address _escrow, uint256 _dealId) external {
+        MizanEscrowExample(_escrow).dispute(_dealId);
+    }
+
+    function triggerTimeoutRefund(address _escrow, uint256 _dealId) external {
+        MizanEscrowExample(_escrow).timeoutRefund(_dealId);
+    }
+
+    receive() external payable {
+        revert("no eth");
+    }
+}
 
 contract MizanEscrowTest is Test {
     // OpenZeppelin v5 uses custom errors instead of revert strings
@@ -432,5 +469,93 @@ contract MizanEscrowTest is Test {
     function testUpgradeAuth_OnlyAdmin() public {
         // _authorizeUpgrade has onlyRole(DEFAULT_ADMIN_ROLE)
         assertTrue(true);
+    }
+
+    // ===== transfer -> call safety =====
+    function testRelease_ToGasHungryContractWallet_Succeeds() public {
+        GasHungrySeller sellerContract = new GasHungrySeller();
+        uint256 amount = 1 ether;
+        vm.prank(buyer);
+        escrow.createDeal{value: amount}(address(sellerContract));
+
+        vm.prank(buyer);
+        escrow.release(1);
+
+        assertEq(sellerContract.payments(), 1);
+        assertEq(address(sellerContract).balance, amount);
+        assertTrue(escrow.getDeal(1).released);
+    }
+
+    function testRelease_ToRejectingSeller_RevertsAndKeepsFunds() public {
+        RejectETH rejecter = new RejectETH();
+        uint256 amount = 1 ether;
+        vm.prank(buyer);
+        escrow.createDeal{value: amount}(address(rejecter));
+
+        vm.prank(buyer);
+        vm.expectRevert("ETH transfer failed");
+        escrow.release(1);
+
+        assertEq(address(escrow).balance, amount);
+        assertFalse(escrow.getDeal(1).released);
+    }
+
+    function testArbitrate_ToGasHungrySeller_Succeeds() public {
+        GasHungrySeller sellerContract = new GasHungrySeller();
+        vm.prank(buyer);
+        escrow.createDeal{value: 1 ether}(address(sellerContract));
+        vm.prank(buyer);
+        escrow.dispute(1);
+
+        vm.prank(arbitrator);
+        escrow.arbitrate(1, false); // seller wins
+
+        assertEq(sellerContract.payments(), 1);
+        assertTrue(escrow.getDeal(1).released);
+    }
+
+    function testArbitrate_RejectingBuyer_RevertsAndKeepsFunds() public {
+        RejectingBuyer rejectingBuyer = new RejectingBuyer();
+        vm.deal(address(rejectingBuyer), 1 ether);
+        rejectingBuyer.createDeal{value: 1 ether}(address(escrow), seller);
+        rejectingBuyer.dispute(address(escrow), 1);
+
+        vm.prank(arbitrator);
+        vm.expectRevert("ETH transfer failed");
+        escrow.arbitrate(1, true); // buyer wins -> refund to rejecting contract
+
+        assertEq(address(escrow).balance, 1 ether);
+        assertFalse(escrow.getDeal(1).refunded);
+    }
+
+    function testTimeoutRefund_ToRejectingBuyer_Reverts() public {
+        RejectingBuyer rejectingBuyer = new RejectingBuyer();
+        vm.deal(address(rejectingBuyer), 1 ether);
+        rejectingBuyer.createDeal{value: 1 ether}(address(escrow), seller);
+        vm.warp(block.timestamp + 30 days + 1);
+
+        vm.expectRevert("ETH transfer failed");
+        rejectingBuyer.triggerTimeoutRefund(address(escrow), 1);
+
+        assertEq(address(escrow).balance, 1 ether);
+        assertFalse(escrow.getDeal(1).refunded);
+    }
+
+    // ===== initializer lock / proxy deployment =====
+    function testImplementationCannotBeReinitialized() public {
+        vm.expectRevert(abi.encodeWithSignature("InvalidInitialization()"));
+        escrow.initialize();
+    }
+
+    function testProxyDeployment_InitializeGrantsAdmin() public {
+        MizanEscrowExample impl = new MizanEscrowExample();
+        ERC1967Proxy proxy = new ERC1967Proxy(
+            address(impl),
+            abi.encodeWithSelector(MizanEscrowExample.initialize.selector)
+        );
+        MizanEscrowExample proxied = MizanEscrowExample(address(proxy));
+        assertTrue(proxied.hasRole(DEFAULT_ADMIN_ROLE, admin));
+        assertTrue(proxied.hasRole(ARBITRATOR_ROLE, admin));
+        assertEq(proxied.owner(), admin);
     }
 }
