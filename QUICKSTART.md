@@ -156,8 +156,13 @@ sidra-multilateral-rwa/
 | Solidity Lint (Solhint) | `find contracts ... \| xargs solhint` |
 
 覆盖率数字由 `scripts/check-coverage.py` 直接从 `lcov.info` 解析，写入 GitHub job summary，
-并按 workflow 里的 `MIN_LINE_COVERAGE` / `MIN_BRANCH_COVERAGE` 强制下限；低于下限 CI 直接失败。
+并按 workflow 里的 `MIN_LINE_COVERAGE=90` / `MIN_BRANCH_COVERAGE=80` 强制下限；低于下限 CI 直接失败。
 这一步完全在本地完成，**不依赖 Codecov 或任何外部服务**。
+
+> 当前实测（111 个测试）：行 **99.15%**（233/235）、分支 **86.90%**（73/84）；
+> 三个业务合约分别 100% / 100% / 97.40%。
+> 早期合约用 `.sol.example` 后缀时，Foundry coverage 完全跳过合约本体，报告里只有
+> 2 个测试文件、假的「100%」——改用标准 `.sol` 后缀后才是真实数据。
 
 ### Codecov 配置（可选增强）
 
@@ -204,7 +209,7 @@ export TREASURY_ADDRESS=0xYourMultiSigAddress
 ## 里程碑 2 验收清单
 
 - [ ] 所有单元测试通过 (`forge test -vvv`)
-- [ ] 覆盖率报告由 CI 生成，且不低于 workflow 中配置的覆盖率下限
+- [ ] 覆盖率报告由 CI 生成并强制 **行 ≥90%、分支 ≥80%**（当前实测 99.15% / 86.90%）
 - [ ] Solhint 无错误 (`npm run lint`)
 - [ ] 测试网部署成功，合约验证通过
 - [ ] 部署记录写入 `contracts/DEPLOYMENTS.md`

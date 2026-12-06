@@ -13,7 +13,7 @@
 ## 交付物可验清单 / Verification Checklist
 
 - [ ] 合约部署地址（测试网）+ 交易哈希 → `contracts/DEPLOYMENTS.md`
-- [ ] **单元测试覆盖率报告** → `forge coverage --report lcov` 生成 `lcov.info`，由 `scripts/check-coverage.py` 解析并写入 CI job summary；下限在 workflow 的 `MIN_LINE_COVERAGE` / `MIN_BRANCH_COVERAGE` 中配置并强制，低于下限 CI 失败（不依赖 Codecov）
+- [ ] **单元测试覆盖率报告（行 ≥90%、分支 ≥80%，CI 强制）** → `forge coverage --report lcov` 生成 `lcov.info`，由 `scripts/check-coverage.py` 解析并写入 CI job summary；当前实测行 **99.15%**（233/235）、分支 **86.90%**（73/84），低于阈值 CI 直接失败（不依赖 Codecov）
 - [ ] **部署脚本与部署记录** → `scripts/Deploy.s.sol` + `deployments/latest.json`
 - [ ] 每阶段 commit / release tag（本仓库 Git 历史）
 - [ ] 第三方检测报告上链哈希 → `docs/AUDIT.md`

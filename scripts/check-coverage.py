@@ -12,7 +12,7 @@ all -- so the "coverage >= 90%" promise in the docs was never verified.
 This script reads the local lcov.info (no network / external service needed),
 prints the numbers to the build log and the GitHub job summary, and fails the
 job when coverage drops below the configured thresholds. A zero threshold means
-"report only", which is how the baseline was measured.
+"report only", which is useful when first establishing a baseline.
 
 Usage
 -----
