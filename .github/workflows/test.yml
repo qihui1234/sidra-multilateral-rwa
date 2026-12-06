@@ -14,6 +14,13 @@ jobs:
     name: Foundry Unit Tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Enforced locally by scripts/check-coverage.py against lcov.info, so
+      # coverage is verified even when Codecov is unavailable.
+      # 0 = report only (baseline measurement); raise to the measured baseline
+      # once the real numbers are known.
+      MIN_LINE_COVERAGE: "0"
+      MIN_BRANCH_COVERAGE: "0"
 
     steps:
       - name: Checkout repository
@@ -92,12 +99,33 @@ jobs:
         run: forge coverage --report lcov
         working-directory: .
 
+      - name: Enforce coverage threshold
+        run: |
+          python3 scripts/check-coverage.py lcov.info \
+            --min-lines "$MIN_LINE_COVERAGE" \
+            --min-branches "$MIN_BRANCH_COVERAGE" \
+            --summary "$GITHUB_STEP_SUMMARY"
+        working-directory: .
+
+      - name: Check Codecov token
+        id: codecov_token
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: |
+          if [ -n "$CODECOV_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Codecov::CODECOV_TOKEN is not configured; skipping upload. Add it under Settings > Secrets > Actions to enable coverage uploads. Coverage is still enforced locally above."
+          fi
+
       - name: Upload coverage to Codecov
+        if: steps.codecov_token.outputs.present == 'true'
         uses: codecov/codecov-action@v4
-        if: always()
         with:
+          token: ${{ secrets.CODECOV_TOKEN }}
           files: ./lcov.info
-          fail_ci_if_error: false
+          fail_ci_if_error: true
           verbose: true
 
   test-hardhat:

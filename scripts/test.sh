@@ -30,6 +30,11 @@ case "$MODE" in
     echo "Running forge coverage..."
     forge coverage --report lcov
     echo "Coverage report generated: lcov.info"
+    if command -v python3 &> /dev/null; then
+      python3 scripts/check-coverage.py lcov.info
+    else
+      echo "python3 未安装，跳过覆盖率数字解析（lcov.info 仍已生成）"
+    fi
     ;;
   hardhat)
     if ! command -v npx &> /dev/null; then
@@ -52,7 +57,7 @@ case "$MODE" in
     fi
     cd "$ROOT"
     echo "Running solhint..."
-    find contracts -name "*.sol" -o -name "*.sol.example" | xargs solhint
+    solhint 'contracts/**/*.sol' 'contracts/**/*.sol.example'
     ;;
   *)
     echo "未知模式: $MODE (可选 forge|forge-coverage|hardhat|lint)"
