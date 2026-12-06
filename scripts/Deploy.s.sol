@@ -9,9 +9,9 @@ pragma solidity ^0.8.20;
 
 import "forge-std/Script.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import "../contracts/rwa-certificate/MizanRWA.sol.example";
-import "../contracts/escrow/MizanEscrow.sol.example";
-import "../contracts/fee/MizanFee.sol.example";
+import "../contracts/rwa-certificate/MizanRWA.sol";
+import "../contracts/escrow/MizanEscrow.sol";
+import "../contracts/fee/MizanFee.sol";
 
 contract DeployScript is Script {
     address public treasury;

@@ -7,7 +7,7 @@
     "test": "hardhat test",
     "test:forge": "forge test -vvv",
     "coverage": "forge coverage --report lcov",
-    "lint": "solhint \"contracts/**/*.sol\" \"contracts/**/*.sol.example\"",
+    "lint": "solhint \"contracts/**/*.sol\"",
     "deploy:testnet": "hardhat run scripts/deploy-hardhat.js --network sidra_testnet",
     "deploy:mainnet": "hardhat run scripts/deploy-hardhat.js --network sidra_mainnet",
     "node": "hardhat node"

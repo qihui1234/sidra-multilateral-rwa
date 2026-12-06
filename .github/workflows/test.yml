@@ -165,5 +165,5 @@ jobs:
 
       - name: Run Solhint on contracts
         run: |
-          find contracts -name "*.sol" -o -name "*.sol.example" | xargs solhint
+          find contracts -name "*.sol" | xargs solhint
         working-directory: .

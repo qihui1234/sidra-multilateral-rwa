@@ -6,7 +6,7 @@ pragma solidity ^0.8.20;
 
 import "forge-std/Test.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import "../../contracts/fee/MizanFee.sol.example";
+import "../../contracts/fee/MizanFee.sol";
 
 // A treasury that rejects ETH, and one whose receive() writes storage (>2300 gas).
 contract RejectTreasury {

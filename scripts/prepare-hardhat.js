@@ -1,13 +1,15 @@
 /**
- * Prepare Solidity sources for Hardhat.
+ * Stage Solidity sources for Hardhat.
  *
- * The canonical contracts use the .sol.example extension under contracts/ so
- * that Foundry (which follows imports regardless of extension) and Solhint work.
- * Hardhat only compiles files ending in `.sol`, so this script mirrors them
- * into `hardhat-contracts/` with the proper extension before every Hardhat run.
+ * The canonical contracts are plain `.sol` files under contracts/, shared by
+ * Foundry and Solhint. Hardhat compiles from `hardhat-contracts/` instead of
+ * `contracts/` so we can inject a small import file that pulls ERC1967Proxy
+ * into the compilation set (the deploy script needs that artifact). Without
+ * the import file, Hardhat would never compile the proxy because nothing
+ * imports it from a source file.
  *
- * The single source of truth remains `contracts/`; `hardhat-contracts/` is
- * generated and git-ignored. Never edit the generated copies.
+ * `hardhat-contracts/` is regenerated on every config load and git-ignored.
+ * Never edit the generated copies.
  */
 const fs = require("fs");
 const path = require("path");
@@ -21,7 +23,7 @@ function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...walk(full));
-    else if (entry.isFile() && entry.name.endsWith(".sol.example")) out.push(full);
+    else if (entry.isFile() && entry.name.endsWith(".sol")) out.push(full);
   }
   return out;
 }
@@ -32,11 +34,11 @@ function prepare() {
 
   const files = walk(SRC);
   if (files.length === 0) {
-    throw new Error("prepare-hardhat: no .sol.example files found under contracts/");
+    throw new Error("prepare-hardhat: no .sol files found under contracts/");
   }
 
   for (const file of files) {
-    const rel = path.relative(SRC, file).replace(/\.sol\.example$/, ".sol");
+    const rel = path.relative(SRC, file);
     const dest = path.join(OUT, rel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(file, dest);
@@ -50,7 +52,7 @@ function prepare() {
     'import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";\n'
   );
 
-  console.log(`prepare-hardhat: mirrored ${files.length} contracts into hardhat-contracts/`);
+  console.log(`prepare-hardhat: staged ${files.length} contracts into hardhat-contracts/`);
   return files.length;
 }
 

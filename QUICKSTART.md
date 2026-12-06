@@ -72,13 +72,13 @@ npx hardhat run scripts/deploy-hardhat.js --network sidra_testnet
 
 ```
 sidra-multilateral-rwa/
-├── contracts/                    # 智能合约（唯一源码，.sol.example 后缀）
+├── contracts/                    # 智能合约（唯一源码，.sol 后缀）
 │   ├── escrow/
-│   │   └── MizanEscrow.sol.example      # 托管合约 (含仲裁、超时退款、暂停、UUPS)
+│   │   └── MizanEscrow.sol      # 托管合约 (含仲裁、超时退款、暂停、UUPS)
 │   ├── fee/
-│   │   └── MizanFee.sol.example         # 服务费合约 (含 48h 费率变更延迟、暂停、UUPS)
+│   │   └── MizanFee.sol         # 服务费合约 (含 48h 费率变更延迟、暂停、UUPS)
 │   └── rwa-certificate/
-│       └── MizanRWA.sol.example         # RWA 证书合约 (含转移/销毁、暂停、UUPS、ERC721)
+│       └── MizanRWA.sol         # RWA 证书合约 (含转移/销毁、暂停、UUPS、ERC721)
 ├── test/                         # Foundry 单元测试 (.t.sol)
 │   ├── escrow/MizanEscrow.t.sol
 │   ├── fee/MizanFee.t.sol
@@ -87,7 +87,7 @@ sidra-multilateral-rwa/
 ├── scripts/                      # 部署/测试/工具脚本
 │   ├── Deploy.s.sol              # Foundry 部署脚本
 │   ├── deploy-hardhat.js         # Hardhat 部署脚本
-│   ├── prepare-hardhat.js        # 把 .sol.example 镜像为 Hardhat 可编译的 .sol
+│   ├── prepare-hardhat.js        # 把合约镜像到 hardhat-contracts/ 并注入 ERC1967Proxy 编译入口
 │   ├── check-coverage.py         # 解析 lcov.info 并强制覆盖率阈值
 │   └── test.sh                   # 测试运行封装
 ├── hardhat-contracts/            # 由 prepare-hardhat.js 生成，已 gitignore

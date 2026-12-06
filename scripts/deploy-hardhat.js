@@ -4,7 +4,7 @@
  *
  * 依赖前置：
  *   - npm ci（安装 @openzeppelin/contracts 与 contracts-upgradeable v5.0.2）
- *   - 合约源码 .sol.example 由 hardhat.config.js 加载时自动镜像为 .sol
+ *   - 合约源码由 prepare-hardhat.js 镜像到 hardhat-contracts/，并注入 ERC1967Proxy 编译入口
  *   - 使用 ethers v6 API
  *
  * 重要：必须通过 ERC1967Proxy 部署。合约构造函数已 _disableInitializers()，

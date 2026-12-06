@@ -57,7 +57,7 @@ case "$MODE" in
     fi
     cd "$ROOT"
     echo "Running solhint..."
-    solhint 'contracts/**/*.sol' 'contracts/**/*.sol.example'
+    solhint 'contracts/**/*.sol'
     ;;
   *)
     echo "未知模式: $MODE (可选 forge|forge-coverage|hardhat|lint)"

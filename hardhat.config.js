@@ -3,14 +3,15 @@
  * 运行：npx hardhat test
  * 需先安装依赖：npm ci（含 @openzeppelin/contracts 与 contracts-upgradeable）
  *
- * 合约唯一源码在 contracts/**\/*.sol.example；加载本配置时会自动镜像为
- * hardhat-contracts/**\/*.sol 供 Hardhat 编译（见 scripts/prepare-hardhat.js）。
+ * 合约唯一源码是 contracts/**\/*.sol（Foundry / Solhint 共用）。Hardhat 改从
+ * hardhat-contracts/ 编译：加载配置时 scripts/prepare-hardhat.js 把合约原样复制过去，
+ * 并注入一个 import ERC1967Proxy 的入口文件，方便部署脚本拿到代理合约 artifact。
  */
 
 require("@nomicfoundation/hardhat-toolbox");
 require("dotenv").config();
 
-// Mirror .sol.example sources into .sol for Hardhat, every time config loads.
+// Stage contracts plus the ERC1967Proxy import on every config load.
 require("./scripts/prepare-hardhat.js").prepare();
 
 const PRIVATE_KEY = process.env.PRIVATE_KEY || "";
@@ -29,7 +30,7 @@ module.exports = {
     },
   },
   paths: {
-    // Generated at config load by scripts/prepare-hardhat.js from contracts/**/*.sol.example
+    // Generated at config load by scripts/prepare-hardhat.js from contracts/**/*.sol
     sources: "./hardhat-contracts",
     tests: "./test-hardhat",
     cache: "./cache_hardhat",
