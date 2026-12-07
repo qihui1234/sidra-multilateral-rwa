@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIZAN · 链上结算与信任验证基础设施</title>
+  <meta name="description" content="MIZAN — 建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施。平台不持有货款、不持有库存、不安排物流。" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0B3D2E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- ethers v6 UMD：暴露全局 window.ethers -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script src="./config.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/assets/logo-MIZAN.png" alt="MIZAN" class="logo" onerror="this.style.display='none'" />
+      <div>
+        <h1>MIZAN</h1>
+        <p class="tag">On-Chain Settlement & Trust Verification · 天平通证</p>
+      </div>
+    </div>
+    <div class="wallet">
+      <button id="connectBtn">连接钱包</button>
+      <span id="walletInfo" class="muted">未连接</span>
+    </div>
+  </header>
+
+  <main>
+    <p class="muted intro">
+      MIZAN 提供纯数字化的链上结算通道与信任存证服务。资金在参与方与智能合约之间直接流转，
+      平台不持有、不经手任何货款，也不持有库存或安排物流。
+    </p>
+
+    <section class="card">
+      <h2>链上配置</h2>
+      <div class="grid">
+        <div><label>结算托管合约（Escrow）</label><input id="escrowAddr" placeholder="0x..." /></div>
+        <div><label>链上服务合约（Fee）</label><input id="feeAddr" placeholder="0x..." /></div>
+        <div><label>金库地址（Treasury）</label><input id="treasuryAddr" placeholder="0x..." /></div>
+      </div>
+      <div class="row">
+        <button id="loadConfigBtn" class="ghost">从后端拉取部署地址</button>
+        <span id="configMsg" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>① 创建结算托管 · 参与方 A 锁定结算价值</h2>
+      <div class="grid">
+        <div><label>参与方 B 地址（Counterparty B）</label><input id="sellerAddr" placeholder="0x..." /></div>
+        <div><label>结算金额 (ETH)</label><input id="amount" type="number" step="0.0001" min="0" placeholder="0.01" /></div>
+      </div>
+      <div class="row">
+        <button id="createDealBtn">创建结算托管</button>
+        <span id="orderMsg" class="muted"></span>
+      </div>
+      <p class="muted hint">仅建立链上结算托管，不涉及任何实物、库存或物流安排；底层商业义务由参与方自行履行。</p>
+    </section>
+
+    <section class="card">
+      <h2>② 链上服务付费 · 明码标价，不随金额/时间增长</h2>
+      <div class="grid">
+        <div>
+          <label>服务类型</label>
+          <select id="service"></select>
+        </div>
+      </div>
+      <div class="row">
+        <button id="payFeeBtn">支付服务费</button>
+        <span id="feeMsg" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>③ 释放结算款 · 参与方确认后由合约放款</h2>
+      <div class="grid">
+        <div><label>结算编号（Deal ID）</label><input id="dealId" placeholder="1" /></div>
+      </div>
+      <div class="row">
+        <button id="releaseBtn">释放结算款</button>
+        <span id="releaseMsg" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>结算记录 · 链下索引</h2>
+      <div class="row">
+        <button id="refreshOrdersBtn" class="ghost">刷新</button>
+      </div>
+      <div id="orders" class="orders"><p class="muted">加载中...</p></div>
+      <p class="muted hint">此处为链下索引视图，权威状态以链上合约为准。</p>
+    </section>
+  </main>
+
+  <footer>
+    <span class="muted">未审计示例 · 仅供测试网验证 · 平台不持有货款、不持有库存、不安排物流</span>
+  </footer>
+
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

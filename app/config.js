@@ -1,0 +1,47 @@
+// MIZAN 前端配置：后端地址 + 合约 ABI（human-readable，ethers v6 直接可用）
+// 合约地址由后端 /api/config 拉取，也可在页面手动填写。
+// 定位：链上结算与信任验证基础设施；平台不持有货款、不持有库存、不安排物流。
+
+window.MIZAN_CONFIG = {
+  // 后端 API（默认同源托管时指向本地 4000 端口）
+  apiBase: "http://localhost:4000",
+
+  escrowAbi: [
+    "function createDeal(address _seller) payable returns (uint256 dealId)",
+    "function release(uint256 _dealId)",
+    "function dispute(uint256 _dealId)",
+    "function arbitrate(uint256 _dealId, bool _buyerWins)",
+    "function timeoutRefund(uint256 _dealId)",
+    "function getDeal(uint256 _dealId) view returns (tuple(address buyer, address seller, uint256 amount, bool released, bool disputed, bool refunded, uint256 createdAt, uint256 timeoutAt, bool exists))",
+    "function nextDealId() view returns (uint256)",
+    "function defaultTimeout() view returns (uint256)",
+    "event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount, uint256 timeoutAt)",
+    "event DealReleased(uint256 indexed dealId, address indexed seller, uint256 amount)",
+    "event DealRefunded(uint256 indexed dealId, address indexed buyer, uint256 amount)",
+    "event DealDisputed(uint256 indexed dealId, address indexed initiator)",
+  ],
+
+  feeAbi: [
+    "function pay(uint8 _service) payable",
+    "function flatFee(uint8 _service) view returns (uint256)",
+    "function treasury() view returns (address)",
+    "event FeePaid(address indexed payer, uint8 service, uint256 amount)",
+  ],
+
+  rwaAbi: [
+    "function mintBatch(bytes32 _inspectionHash) returns (uint256 batchId)",
+    "function getBatch(uint256 _batchId) view returns (tuple(bytes32 inspectionHash, address producer, uint256 createdAt, bool exists))",
+    "function ownerOfBatch(uint256 _batchId) view returns (address)",
+    "event BatchMinted(uint256 indexed batchId, address indexed producer, bytes32 inspectionHash)",
+  ],
+
+  // Fee 服务枚举，与合约 Service 顺序一致
+  // 措辞改为"信任存证/数字服务"，不出现实物、库存、物流
+  services: [
+    { id: 0, label: "验证结果上链存证", fee: "0.001" },
+    { id: 1, label: "批次凭证铸造（数字存证）", fee: "0.001" },
+    { id: 2, label: "优先展示（数字服务）", fee: "0.002" },
+    { id: 3, label: "争议裁决记录", fee: "0.003" },
+    { id: 4, label: "结算通道技术服务", fee: "0.001" },
+  ],
+};

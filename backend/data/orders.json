@@ -1,0 +1,28 @@
+[
+  {
+    "id": "mxbhgow43pyr1t",
+    "seller": "0x123",
+    "buyer": null,
+    "amount": "0.01",
+    "currency": "ETH",
+    "status": "created",
+    "dealId": null,
+    "txHash": null,
+    "note": "",
+    "createdAt": "2026-12-06T06:51:27.364Z",
+    "updatedAt": "2026-12-06T06:51:27.364Z"
+  },
+  {
+    "id": "mxb793o5upof1d",
+    "seller": "0x000000000000000000000000000000000000dEaD",
+    "buyer": "0x000000000000000000000000000000000000beef",
+    "amount": "0.01",
+    "currency": "ETH",
+    "status": "created",
+    "dealId": null,
+    "txHash": null,
+    "note": "smoke-test",
+    "createdAt": "2026-12-06T02:05:37.109Z",
+    "updatedAt": "2026-12-06T02:05:37.109Z"
+  }
+]

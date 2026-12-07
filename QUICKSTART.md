@@ -104,12 +104,12 @@ sidra-multilateral-rwa/
 
 ## 核心合约功能
 
-### MizanEscrow (托管)
-- `createDeal(seller)` — 买家创建交易，资金锁定在合约
-- `release(dealId)` — 买家确认收货，资金直达卖家（平台不托管）
+### MizanEscrow (结算托管)
+- `createDeal(counterparty)` — 参与方 A 创建结算托管，资金锁定在合约
+- `release(dealId)` — 参与方确认后，资金直达参与方 B（平台不托管）
 - `dispute(dealId)` — 任意一方发起争议
-- `arbitrate(dealId, buyerWins)` — 仲裁员裁决（买家胜→退款；卖家胜→放款）
-- `timeoutRefund(dealId)` — 超时后买家可申请退款
+- `arbitrate(dealId, partyAWins)` — 仲裁员裁决（A 胜→退款；B 胜→放款）
+- `timeoutRefund(dealId)` — 超时后参与方 A 可申请退款
 - `updateDefaultTimeout(newTimeout)` — 管理员调整后续交易的默认超时
 - `pause()/unpause()` — 紧急熔断
 - UUPS 可升级（通过 ERC1967Proxy 部署，实现合约已禁用初始化器）

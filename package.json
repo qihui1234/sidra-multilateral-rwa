@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "description": "Global Multi-Lateral B2B Exchange & On-Chain RWA Settlement Platform",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
   "scripts": {
     "test": "hardhat test",
     "test:forge": "forge test -vvv",

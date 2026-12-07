@@ -16,4 +16,4 @@
 1. 将 `deployments/latest.json` 内容复制到此表
 2. 在区块浏览器验证合约源码（Flatten 后提交）
 3. 验证链接格式：`https://explorer.sidra-chain.com/address/<ADDRESS>#code`
-4. 在 `docs/AUDIT.md` 记录第三方检测报告哈希
+4. 在 `docs/AUDIT.md` 记录第三方验证结果哈希存证

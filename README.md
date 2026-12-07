@@ -1,7 +1,8 @@
-# Global Multi-Lateral B2B Exchange & On-Chain RWA Settlement Platform
-# 全球民生商品多边互易 B2B 撮合与 RWA 结算平台
+# On-Chain Trade Settlement & Trust Verification Infrastructure
+# 链上贸易结算与信任验证数字基础设施
 
-> SidraStart 项目公开仓库 ｜ 状态：**准备期（Prep）/ 仓库已上线** ｜ 最近更新：2026-12-05
+> SidraStart 项目公开仓库 ｜ 状态：**准备期（Prep）/ 仓库已上线** ｜ 最近更新：2026-12-07
+> 申请提案见 `docs/SIDRA-START-APPLICATION.md`（按 SidraStart 申请表字段准备，定位为纯数字化基础设施）。
 > 线上地址：https://github.com/qihui1234/sidra-multilateral-rwa （Public，分支 `main`）
 > 本仓库用于让社区与审核方**验证数字交付物**。当前内容为准备期骨架，合约与 App 均为未审计的示例/占位，**不代表已上线的生产系统**。
 
@@ -9,14 +10,14 @@
 
 ## 1. 项目简介 / Overview
 
-**中文**：一个面向跨境民生商品的**多边互易 B2B 撮合与链上 RWA 结算平台**。实物仅作为链上 RWA 标的，由买卖双方自行交割；平台不自营库存、物流、检验与线下支付，也不持有、不经手货款。资金在买卖双方与智能合约之间直接流转。平台提供 Sidra 链上结算通道技术服务，让跨境收付款更快更省。起步品类为德州香辛料。
+**中文**：一个建在 Sidra Chain 上的**纯数字化链上结算与信任验证基础设施**。提供三项可验证的数字服务：①链上结算通道（合约托管，资金在参与方与合约间直接流转，平台不持有、不经手货款）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。平台不售货、不持有库存、不安排物流、不开展任何线下业务；底层商业义务由参与方自行履行，MIZAN 只提供可验证的数字结算与信任层。全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。
 
-**English**: A **multi-lateral B2B exchange and on-chain RWA settlement platform** for cross-border everyday commodities. Physical goods serve only as on-chain RWA references; delivery is carried out directly between buyer and seller. The platform does not hold inventory, handle logistics, or custody funds — value flows directly between counterparties and smart contracts. A Sidra-chain settlement channel is provided as a technical service. Starting vertical: Dezhou spices.
+**English**: A **fully digital on-chain settlement and trust-verification infrastructure** built on Sidra Chain. Three verifiable digital services: (1) an on-chain settlement channel where value flows directly between counterparties and smart contracts — the platform never holds or custodies funds; (2) a trust attestation registry anchoring third-party verification hashes and batch credentials on-chain while personal data stays encrypted off-chain; (3) a transparent service layer with fixed, published fees independent of amount or duration. The platform does not sell products, hold inventory, arrange logistics, or conduct any offline business. All deliverables are digital assets — smart contracts, APIs, on-chain records — publicly verifiable in the open-source repository and on-chain explorer.
 
 **核心定位 / Positioning**
-- 平台角色 = 多边互易市场管理方（不是卖方 / 买方 / 库存方 / 物流方）
-- B2B = Business to Business（交易主体是商家；B2B 不排斥消费者）
-- 任意国家上架，任意国家购买 / List Anywhere, Sell Anywhere
+- 平台角色 = 链上结算与信任验证基础设施提供方（不是卖方 / 买方 / 库存方 / 物流方）
+- 纯数字化：交付物全部是公开代码库可验的数字资产，无实体产品/库存/线下业务科目
+- 任意国家的参与方均可接入 / Open to counterparties anywhere
 
 ---
 
@@ -26,20 +27,21 @@
 Buyer / Seller (Web App, KYC via KYCPort)
         │
         ▼
-   Backend API  ── 订单 / 匹配 / 争议仲裁（链下加密库）
+   Backend API  ── 结算记录索引 / 争议裁决记录（链下加密库）
         │
         ▼
 Smart Contracts (Sidra Chain)
-   ├── RWA Certificate   批次凭证铸造 / 第三方检测哈希上链
-   ├── Escrow            合约托管（平台不持有货款）
-   └── Fee               明码标价的服务费结算
+   ├── RWA Attestation   批次凭证铸造 / 第三方验证哈希上链存证
+   ├── Escrow            结算托管（平台不持有货款）
+   └── Fee               明码标价的数字服务结算
         │
         ▼
   链上凭证 & 交易记录（公开可验）
 ```
 
 - 链上只存哈希 / 凭证与交易记录；个人身份信息（PII）不上链，加密存于链下。
-- 结算通道币种与官方规则：待官方书面确认（见 `docs/FAQ.md`）。
+- 权威状态以链上合约为准，链下索引仅供查询。
+- 结算通道币种与官方规则：申请阶段不预设、不写死，成为平台项目后按官方口径对接。
 
 ---
 
@@ -73,9 +75,9 @@ Smart Contracts (Sidra Chain)
 | 阶段 | 名称 | 主要数字交付物 |
 |---|---|---|
 | 1 | 研究与合规框架 | 合规框架文档、教法论证、架构设计 |
-| 2 | MVP 发展 | RWA 凭证 / 托管 / 收费合约（测试网）、API、单元测试、部署脚本、CI |
-| 3 | 试点启动与用户测试 | 测试网交易哈希、试点报告 |
-| 4 | 扩展基础设施与安全性 | 安全审计、监控脚本 |
+| 2 | MVP 数字基础设施 | 存证 / 结算 / 服务合约（测试网）、API、单元测试、部署脚本、CI |
+| 3 | 试点启动与验证测试 | 测试网交易哈希、链上存证样本、试点报告 |
+| 4 | 基础设施扩展与安全 | 安全审计、监控脚本 |
 | 5 | 完整平台启动与市场推广 | 主网部署、版本发布记录 |
 
 详见 `docs/MILESTONES.md`。
@@ -89,7 +91,7 @@ Smart Contracts (Sidra Chain)
 - 测试网合约地址与 `verify` 链接：`contracts/DEPLOYMENTS.md`（待填）
 - 部署与测试命令：`scripts/Deploy.s.sol`（Foundry） / `scripts/deploy-hardhat.js`（Hardhat） / `./scripts/test.sh`
 - 单元测试：`test/` 目录（里程碑 2 交付，Foundry `.t.sol`）
-- 第三方检测报告上链哈希：`docs/AUDIT.md`（待填）
+- 第三方验证结果上链哈希存证：`docs/AUDIT.md`（待填）
 - 每阶段 commit / release tag：本仓库 Git 历史
 
 ---
