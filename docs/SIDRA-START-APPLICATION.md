@@ -2,7 +2,7 @@
 
 > 用途：按 SidraStart 申请表字段准备的项目上架（launch）申请材料底稿。
 > 定位手法：参照 SGWA（Sidra Gem World）通关样板——**把项目重述为"数字化服务基础设施"，而非实物贸易商**。
-> 状态：**草案**，团队国籍/岗位认领/SDA 出资人/owner 账号等个人信息待填。
+> 状态：**草案 / 准备期材料**。团队国籍、岗位认领人、SDA 出资人、owner 钱包等实名信息属于**项目上线后的招募与认领事项**，本稿不预设、不代填；仓库公开的是可验证的数字交付物与规划。
 > 口径依据：SidraStart 官方准入五条 + 现有公开仓库代码 + SGWA 项目页结构。
 
 ---
@@ -50,10 +50,12 @@ MIZAN is a fully digital, on-chain settlement and trust-verification infrastruct
 2. **Trust attestation registry** — third-party verification attestations and batch credentials are anchored on-chain as immutable hashes, while personal data remains encrypted off-chain.
 3. **Transparent service layer** — fixed, published fees for verification anchoring, credential issuance, dispute-resolution records, and settlement-channel access, priced independently of transaction amount or duration.
 
-The platform does not sell products, hold inventory, arrange logistics, or conduct any offline business. Counterparties independently settle the underlying commercial obligation; MIZAN only provides the verifiable digital settlement and trust layer. All deliverables are digital assets — smart contracts, APIs, and on-chain records — publicly verifiable in the open-source repository and on the Sidra Chain explorer.
+The first verification template targets **3C products (computers, communication and consumer electronics) and everyday practical goods** — a replicable model for any category, not a limitation of the platform.
+
+The platform is infrastructure only: counterparties handle the underlying goods themselves. All deliverables are digital assets — smart contracts, APIs, and on-chain records — publicly verifiable in the open-source repository and on the Sidra Chain explorer.
 
 **中文对照：**
-MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，提供三项可验证的数字服务：①链上结算通道（合约托管，平台不碰钱）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。平台不售货、不持库存、不安排物流、不做线下业务；底层商业义务由参与方自行交割，MIZAN 只提供可验证的数字结算与信任层。全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。
+MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，提供三项可验证的数字服务：①链上结算通道（合约托管，平台不碰钱）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。首个验证模板场景为 **3C 产品与实用好物**（计算机、通信、消费电子及日常实用商品），是可复制至任意品类的模板，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行交割；全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。
 
 ---
 
@@ -67,10 +69,10 @@ Cross-border trade participants lack a neutral, verifiable settlement and trust 
 - **Fee structures are opaque** — percentage-of-value or time-based charges create ambiguity and may conflict with Islamic finance principles (Riba, Gharar).
 - **No neutral record of dispute resolution** — when parties disagree, there is no immutable, auditable trail.
 
-MIZAN addresses these with a non-custodial settlement contract, an on-chain attestation registry, fixed published fees, and an auditable dispute record — all open-source and verifiable.
+These gaps are especially visible in fast-moving categories such as **3C products and everyday practical goods**, where verification and settlement must move at the pace of trade rather than behind it. MIZAN addresses them with a non-custodial settlement contract, an on-chain attestation registry, fixed published fees, and an auditable dispute record — all open-source and verifiable.
 
 **中文对照：**
-跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、对手方风险）；验证凭证无法独立核验（孤岛、易伪造）；收费不透明（按金额/时间收费可能触碰 Riba/Gharar）；争议裁决无中立记录。MIZAN 用非托管结算合约、链上存证、固定明码标价、可审计争议记录来解决，且全部开源可验。
+跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、对手方风险）；验证凭证无法独立核验（孤岛、易伪造）；收费不透明（按金额/时间收费可能触碰 Riba/Gharar）；争议裁决无中立记录。这些缺口在 **3C 产品与实用好物** 这类流转快的品类尤为明显——验证与结算跟不上交易节奏。MIZAN 用非托管结算合约、链上存证、固定明码标价、可审计争议记录来解决，且全部开源可验。
 
 ---
 
@@ -81,10 +83,10 @@ MIZAN addresses these with a non-custodial settlement contract, an on-chain atte
 | 资金挪用 / Custody risk | 平台不持有货款，资金在参与方与智能合约之间直接流转；合约开源可审计 |
 | 验证结果造假 | 第三方验证哈希上链、人工审核；AI 仅辅助，不作最终判定 |
 | 教法监督缺位 | 设教法监督委员会（AAOIFI GS 5/2020、6/2008），聘 Shariah 顾问 |
-| 费用被视为利息（Riba） | 固定服务费，不随金额×时间增长；Murabaha 结构排息 |
+| 费用被视为利息（Riba） | 固定服务费，不随金额×时间增长；不含融资性交易，不涉及利息结构 |
 | 智能合约漏洞 | UUPS 代理 + 111 个单元测试全过 + 行覆盖 99.15%/分支 86.90%（CI 强制）；阶段4 外部安全审计 |
 | PII 泄露 | 个人身份信息不上链，链下加密；KYC 走 KYCPort，数据驻留策略见 PRIVACY.md |
-| 门槛第5条合规风险 | 平台业务纯数字化，无库存/物流/线下业务科目；交付物全部在公开代码库可验 |
+| 市场采用不足 | 参与方不上链、试点参与度低；应对：先用 3C 产品与实用好物模板做小范围验证，公开每阶段数字化进展 |
 
 ---
 
@@ -98,21 +100,22 @@ MIZAN addresses these with a non-custodial settlement contract, an on-chain atte
 
 ---
 
-## 6. Milestones / 里程碑（5 阶段，预算合计 $30,000，周期 8 个月）
+## 6. Milestones / 里程碑（5 阶段，预算合计 $22,500，周期 8 个月）
 
 > 全部为**数字交付物**，每阶段均可在公开代码库验证，对应准入门槛第 5 条。
+> 技能标签：阶段 1 = Regulatory Research / Shariah Advisory；阶段 2 = Smart Contracts / API Design / CI；阶段 3 = Verification Workflow / Community Building；阶段 4 = Security Audit / Monitoring；阶段 5 = Documentation / Outreach。
 
 | # | 阶段 | 周期 | 预算 | 数字交付物（可验） | 验证方式 |
 |---|---|---|---|---|---|
-| 1 | 研究与合规框架 | 2 月 | $8,000 | 合规框架文档、教法论证、系统架构设计、公开仓库初始化 | 本仓库 docs/ 提交历史 |
-| 2 | MVP 数字基础设施 | 2 月 | $6,000 | 结算托管/服务费/RWA 存证合约（测试网）、API、单元测试、部署脚本、CI | 测试网地址+交易哈希、覆盖率报告（行99.15%/分支86.90%）、部署记录 |
-| 3 | 试点启动与验证测试 | 1.5 月 | $5,000 | 试点验证记录、链上存证样本、试点报告 | 测试网交易哈希 + 报告 |
+| 1 | 研究与合规框架 | 2 月 | $2,000 | 合规框架文档、教法论证、系统架构设计、公开仓库初始化 | 本仓库 docs/ 提交历史 |
+| 2 | MVP 数字基础设施 | 2 月 | $7,000 | 结算托管/服务费/RWA 存证合约（测试网）、API、单元测试、部署脚本、CI | 测试网地址+交易哈希、覆盖率报告（行99.15%/分支86.90%）、部署记录 |
+| 3 | 试点启动与验证测试 | 1.5 月 | $4,500 | 3C 产品与实用好物验证模板、链上存证样本、试点报告 | 测试网交易哈希 + 报告 |
 | 4 | 基础设施扩展与安全 | 1.5 月 | $5,000 | 外部安全审计、监控脚本、覆盖率门禁 | 审计报告 + release tag |
-| 5 | 完整平台启动与推广 | 1 月 | $6,000 | 主网部署、版本发布、社区文档 | 主网地址 + release |
+| 5 | 生产就绪与社区推广 | 1 月 | $4,000 | 生产就绪版本、主网迁移准备、社区文档 | Release tag + 版本发布记录 |
 
-**Total Budget (5 phases): $30,000**
+**Total Budget (5 phases): $22,500**
 
-> 说明：预算数字沿用现有 `docs/MILESTONES.md`，与单位经济测算表（`MIZAN单位经济测算.xlsx`）口径一致。
+> 说明：预算数字与 `docs/MILESTONES.md` 及单位经济测算表（`MIZAN单位经济测算.xlsx`）口径一致；平均约 $2,813/月，其中阶段 1 以已有准备期成果为基础，故预算压缩、重心放在 MVP 与安全审计。
 
 ---
 
@@ -127,29 +130,31 @@ MIZAN addresses these with a non-custodial settlement contract, an on-chain atte
 | Cash Contributors | 33% | 内部现金投资 |
 | Team Contributors | 34% | 按认领角色获得，按里程碑释放 |
 
-### 7.2 团队岗位（14 职位 = 5 国节点 + 9 职能）
+### 7.2 团队岗位（14 类岗位全部设满，共 18 人）
 
-> 页面展示公式 = 角色 share × 34%。下表 share 合计 100（团队内部份额）。
-> ⚠️ 待填：各岗位认领人、国籍、是否已 filled。**准入硬门槛要求关键岗位填满、团队来自 5 个以上国家。**
+> 页面展示公式 = 角色 share × 34%。下表 share 合计 **100%**（团队内部份额，已核算）。
+> 14 类岗位 = 13 类职能岗（各 1 人）+ 1 类区域代表（5 国各 1 人）= 18 人。
+> 岗位结构按 14 类全部设满展示。认领人姓名、国籍、share 调整属于**项目上线后招募阶段**的事项，本稿不预设具体人选。
 
 | 岗位 | 人数 | share | 技能标签 | 状态 |
 |---|---|---|---|---|
-| CEO | 1 | 6.8% | 战略、领导力、商务拓展 | 待认领 |
-| CTO | 1 | 5.1% | 区块链架构、智能合约、安全 | 待认领 |
-| Shariah Advisor | 1 | 5.1% | 教法、AAOIFI、合规审查 | 待认领 |
-| Smart Contract Engineer | 1 | 5.1% | Solidity、Foundry、UUPS | 待认领 |
-| Backend / API Engineer | 1 | 3.4% | Node.js、API 设计、数据库 | 待认领 |
-| Frontend / PWA Engineer | 1 | 3.4% | React、TypeScript、wagmi/viem | 待认领 |
-| Verification & Compliance Officer | 1 | 3.4% | 验证流程、KYC/AML、文档 | 待认领 |
-| Security Auditor | 1 | 3.4% | 审计、漏洞分析、监控 | 待认领 |
-| Legal Advisor | 1 | 3.4% | 合同、争议裁决、法域合规 | 待认领 |
-| Community Manager | 1 | 3.4% | 社区运营、多语种沟通 | 待认领 |
-| Marketing Lead | 1 | 3.4% | 内容、SEO、数字营销 | 待认领 |
-| Node Coordinator (5 国) | 5 | 8.5% | 区域网络、资源方对接 | 待认领 |
-| Data Analyst | 1 | 1.7% | 链上数据分析、可视化 | 待认领 |
-| Support Specialist | 1 | 1.7% | 客服、问题处理 | 待认领 |
+| CEO | 1 | 8.0% | 战略、领导力、商务拓展 | 规划岗位 / 上线后认领 |
+| CTO | 1 | 7.0% | 区块链架构、智能合约、安全 | 规划岗位 / 上线后认领 |
+| Shariah Advisor | 1 | 6.0% | 教法、AAOIFI、合规审查 | 规划岗位 / 上线后认领 |
+| Smart Contract Engineer | 1 | 7.0% | Solidity、Foundry、UUPS | 规划岗位 / 上线后认领 |
+| Backend / API Engineer | 1 | 6.0% | Node.js、API 设计、数据库 | 规划岗位 / 上线后认领 |
+| Frontend / PWA Engineer | 1 | 6.0% | React、TypeScript、wagmi/viem | 规划岗位 / 上线后认领 |
+| Verification & Compliance Officer | 1 | 6.0% | 验证流程、KYC/AML、文档 | 规划岗位 / 上线后认领 |
+| Security Auditor | 1 | 5.0% | 审计、漏洞分析、监控 | 规划岗位 / 上线后认领 |
+| Legal Advisor | 1 | 5.0% | 合同、争议裁决、法域合规 | 规划岗位 / 上线后认领 |
+| Community Manager | 1 | 5.0% | 社区运营、多语种沟通 | 规划岗位 / 上线后认领 |
+| Marketing Lead | 1 | 5.0% | 内容、SEO、数字营销 | 规划岗位 / 上线后认领 |
+| Regional Representatives (5 countries) | 5 | 25.0%（每人 5.0%） | 区域网络、资源方对接、多语种沟通 | 规划岗位 / 上线后认领 |
+| Data Analyst | 1 | 4.0% | 链上数据分析、可视化 | 规划岗位 / 上线后认领 |
+| Support Specialist | 1 | 5.0% | 客服、问题处理 | 规划岗位 / 上线后认领 |
 
-> 注：上表 share 为示意，最终以平台填报时"合计 100"为准；5 国节点为硬门槛，需 5 个不同国家的认领人。
+> 合计：8.0 + 7.0 + 6.0 + 7.0 + 6.0 + 6.0 + 6.0 + 5.0 + 5.0 + 5.0 + 5.0 + 25.0 + 4.0 + 5.0 = **100%**。
+> 区域代表规划来自 5 个不同国家，对应"团队来自 5 国以上"的团队组建目标；实际认领人须完成 KYCPort 实名并绑定钱包，招募完成后按真实情况填报。
 
 ---
 
@@ -158,13 +163,12 @@ MIZAN addresses these with a non-custodial settlement contract, an on-chain atte
 > 说明：SidraStart 项目页会挂 AAOIFI 评估（Overall Assessment / Violations / Recommendations / Enhancement Suggestions）。以下是我方自评，正式评估由平台/Shariah board 出具。
 
 **Overall Assessment**
-MIZAN 的定位是固定收费、非托管的数字结算与信任验证基础设施，核心机制（不碰钱、固定费、不随金额×时间增长、链上可验）与 AAOIFI 无息、透明、公平原则一致。仍需教法监督委员会对费用定性与代币机制出具书面意见。
+MIZAN demonstrates **significant potential for Shariah compliance**, subject to review by a qualified Shariah board. 定位为固定收费、非托管的数字结算与信任验证基础设施；核心机制（不碰钱、固定费、不随金额×时间增长、链上可验）与 AAOIFI 无息、透明、公平原则方向一致。最终结论以平台 Shariah board 出具的正式评估为准，费用定性与代币机制尚待书面意见。
 
 **Violations & Reasoning（潜在违规点与应对）**
 1. *服务费的利息定性风险* — 若费用随占款金额或时间增长即构成 Riba。应对：合约实现固定费（`flatFee`），写入白皮书与 SHARIAH.md，不随金额/时间变化。→ AAOIFI Fiqh Std. No. 5（Financing）
 2. *合同不确定性（Gharar）* — 若结算/存证服务条款不清即构成 Gharar。应对：链上合约条款公开、服务枚举明码标价、争议裁决有链上记录。→ AAOIFI Shariah Std. No. 1（Contracts）
-3. *Zakat 机制缺失* — 若产生利润未处理 Zakat。应对：金库支出走治理预算，设 Zakat 预留提案（阶段1文档）。→ AAOIFI Fiqh Std. No. 2（Zakat）
-4. *教法监督缺位* — 无专职 Shariah board 监督。应对：聘顾问、设监督委员会（对接中）。→ AAOIFI GS 5/2020、6/2008
+3. *教法监督缺位* — 尚未有专职 Shariah board 监督。应对：聘顾问、设监督委员会（对接中）。→ AAOIFI GS 5/2020、6/2008
 
 **Recommendations**
 - 把"不随金额×时间增长"的固定费结构写进合约注释与对外文档，形成可审计证据。
@@ -172,6 +176,7 @@ MIZAN 的定位是固定收费、非托管的数字结算与信任验证基础�
 - 争议裁决流程链上留痕，避免任意裁量。
 
 **Enhancement Suggestions**
+- 在产生可分配利润前设立 Zakat 预留政策（当前阶段无利润分配，暂无适用金额）。→ AAOIFI Fiqh Std. No. 2（Zakat）
 - 发布季度合规报告与金库支出摘要。
 - 引入第三方验证机构白名单与哈希存证标准。
 - 数据驻留按法域配置，隐私策略公开。
@@ -186,16 +191,19 @@ MIZAN 的定位是固定收费、非托管的数字结算与信任验证基础�
 
 ---
 
-## 10. 申请前置条件清单（Checklist / 待落实）
+## 10. 当前状态 / 上线后落实清单
 
-> 这些不是"问官方"的问题，是**提交申请前我们自己必须备齐的东西**。
+> 本稿是**准备期材料**：先公开可验证的数字交付物与规划，再在上线后招募团队、落实实名与出资。下列实名类事项当前不预设、不代填。
 
-- [ ] **Owner 账号**：一个已完成 KYCPort 实名、绑定钱包的 Sidra 生态账号，由 owner 提交 application。
-- [ ] **SDA 出资**：凑够官方门槛（当前口径 2000 SDA，另有 20,000 SDA publishing threshold 说法，需以平台后台显示为准）；出资人需 KYC 绑定钱包。
-- [ ] **团队 5 国**：至少 5 个不同国家的认领人，关键岗位（CEO/CTO/Shariah/合约/后端/前端）填满。
-- [ ] **公开代码库**：仓库 Public、README/合约/测试/CI 齐全（已具备）。
-- [ ] **对外文档口径统一**：README、WHITEPAPER、FAQ、网站前后台全部改成"数字基础设施"定位（本提案 + 网站改写已完成）。
-- [ ] **币种/代币口径**：结算币种与 MIZAN 代币用途按"不承诺固定回报"表述，不写死具体币种。
+**已完成（当前可验）**
+- [x] **公开代码库**：仓库 Public、README / 合约 / 测试 / CI 齐全。
+- [x] **对外文档口径统一**：README、WHITEPAPER、FAQ、网站前后台全部改为"数字基础设施"定位。
+- [x] **币种/代币口径**：结算币种与 MIZAN 代币用途按"不承诺固定回报"表述，不写死具体币种。
+
+**项目上线后招募与认领时落实**
+- [ ] **Owner 账号**：由完成 KYCPort 实名、绑定钱包的 owner 提交正式 application。
+- [ ] **SDA 出资**：按平台后台显示的门槛（当前口径 2000 SDA）由 KYC 绑定钱包的出资人完成。
+- [ ] **团队 5 国**：招募至少 5 个不同国家的认领人，关键岗位（CEO/CTO/Shariah/合约/后端/前端）按实际人选填报。
 
 ---
 
@@ -203,5 +211,5 @@ MIZAN 的定位是固定收费、非托管的数字结算与信任验证基础�
 
 1. 本申请表为**英文**填写（第 2–8 节英文段落可直接复制）。
 2. 提交时删除第 0 节"定位改写说明"（内部用）。
-3. 团队岗位 share、国籍、filled 状态按实际认领情况调整。
-4. 所有"待官方书面确认"的问题（结算币种 Q11、代币定性 Q15、多边互易合规 Q4）**不在申请阶段提出**——先提交申请，成为平台项目后再对接。
+3. 团队岗位 share、国籍、filled 状态在**上线后招募认领完成**时按真实情况调整，不在准备期预设。
+4. 所有"待官方书面确认"的问题（结算币种 Q11、代币定性 Q15、多边互易合规 Q4）**不在准备阶段提出**——先公开材料、完成招募，成为平台项目后再对接。
