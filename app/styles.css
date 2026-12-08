@@ -119,3 +119,42 @@ button.ghost { background: transparent; color: var(--gold); border: 1px solid va
 }
 
 footer { text-align: center; padding: 26px; color: var(--muted); font-size: 12px; }
+
+/* ---- 钱包选择弹窗 -------------------------------------------------------- */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 18px;
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  width: 100%; max-width: 420px;
+  background: linear-gradient(180deg, rgba(15, 81, 56, 0.98), rgba(13, 31, 24, 0.98));
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+.modal-card h3 { margin: 0 0 8px; font-size: 18px; color: var(--gold-2); }
+.wallet-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.wallet-choice {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; text-align: left;
+  background: rgba(8, 22, 17, 0.75); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; font-size: 14px;
+}
+.wallet-choice:hover { border-color: var(--gold); background: rgba(8, 22, 17, 0.95); }
+.wicon { width: 28px; height: 28px; border-radius: 7px; object-fit: contain; }
+.wicon-ph {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: rgba(212, 175, 55, 0.12); color: var(--gold);
+  display: grid; place-items: center; font-size: 16px;
+}
+.wname { flex: 1; }
+.badge {
+  margin-left: 8px; padding: 2px 8px; border-radius: 20px;
+  background: rgba(212, 175, 55, 0.16); color: var(--gold-2);
+  font-size: 11px; font-weight: 500; white-space: nowrap;
+}
+.wallet-tips { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.wallet-tips a { color: var(--gold); font-size: 14px; text-decoration: underline; }

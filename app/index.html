@@ -98,6 +98,16 @@
     <span class="muted">未审计示例 · 仅供测试网验证 · 平台不持有货款、不持有库存、不安排物流</span>
   </footer>
 
+  <!-- 钱包选择弹窗（EIP-6963 发现，TP 钱包与小狐狸优先） -->
+  <div id="walletModal" class="modal" hidden>
+    <div class="modal-card">
+      <h3>选择钱包</h3>
+      <p class="muted">检测到的 EVM 钱包（TP 钱包、小狐狸等均可直连 Sidra Chain；比特币主网钱包不支持）。</p>
+      <div id="walletList" class="wallet-list"></div>
+      <div class="row"><button id="closeWalletModal" class="ghost">取消</button></div>
+    </div>
+  </div>
+
   <script src="./app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {

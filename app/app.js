@@ -14,7 +14,16 @@ let fee = null;
 let rwa = null;
 
 const $ = (id) => document.getElementById(id);
-const apiBase = () => (cfg.apiBase || "").replace(/\/$/, "");
+// API 基址优先级：URL 参数 ?api=... > 配置里的 apiBase > 同源（空串）。
+// 默认同源：后端 server.js 同时托管前端与 API，手机/局域网访问不需要写死 localhost。
+function apiBase() {
+  let base = cfg.apiBase || "";
+  try {
+    const fromUrl = new URLSearchParams(location.search).get("api");
+    if (fromUrl) base = fromUrl;
+  } catch (_) { /* file:// 等场景忽略 */ }
+  return base.replace(/\/$/, "");
+}
 
 function setMsg(el, text, kind) {
   el.className = kind || "muted";
@@ -25,18 +34,100 @@ function shortHash(h) {
   return h ? h.slice(0, 10) + "..." : "";
 }
 
-// ---- 钱包 ----------------------------------------------------------------
-async function connect() {
-  if (!window.ethereum) {
-    alert("未检测到浏览器钱包（如 MetaMask），请先安装并刷新页面。");
+// ---- 钱包发现（EIP-6963）--------------------------------------------------
+// Sidra 用户主流钱包：TP 钱包（TokenPocket）与小狐狸（MetaMask），发现后优先列出并标注。
+// 两者都是 EVM 钱包，可直连 Sidra Chain（无需选链）；比特币主网钱包不支持。
+const walletProviders = new Map(); // uuid -> { info, provider }
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// 识别 Sidra 常用钱包，返回 'tp' | 'metamask' | ''
+function walletTag(info) {
+  const s = ((info.name || "") + " " + (info.rdns || "")).toLowerCase();
+  if (s.includes("tokenpocket") || s.includes("tp wallet") || s.includes("tpwallet")) return "tp";
+  if (s.includes("metamask") || s.includes("小狐狸")) return "metamask";
+  return "";
+}
+
+function onWalletAnnounced(e) {
+  const d = e.detail;
+  if (!d || !d.info || !d.provider) return;
+  walletProviders.set(d.info.uuid, d);
+  renderWalletList();
+}
+
+// 页面加载即注册，钱包 announce 时收集；再主动 request 一次触发钱包响应。
+window.addEventListener("eip6963:announceProvider", onWalletAnnounced);
+function requestWallets() {
+  try { window.dispatchEvent(new CustomEvent("eip6963:requestProvider")); } catch (_) {}
+}
+
+// ---- 连接钱包弹窗 --------------------------------------------------------
+function openWalletModal() {
+  $("walletModal").hidden = false;
+  renderWalletList();
+  requestWallets();
+}
+function closeWalletModal() {
+  $("walletModal").hidden = true;
+}
+
+function renderWalletList() {
+  const host = $("walletList");
+  if (!host) return;
+  const entries = Array.from(walletProviders.values());
+
+  // 兜底：不支持 EIP-6963 的钱包，用传统注入接口 window.ethereum
+  if (window.ethereum && !entries.some((d) => d.provider === window.ethereum)) {
+    entries.push({ info: { uuid: "__injected__", name: "浏览器默认钱包", rdns: "" }, provider: window.ethereum });
+  }
+
+  if (!entries.length) {
+    host.innerHTML = `
+      <p class="muted">未检测到已安装的 EVM 钱包。Sidra 用户常用下面两款，安装后刷新页面：</p>
+      <div class="wallet-tips">
+        <a href="https://www.tokenpocket.pro/" target="_blank" rel="noopener">安装 TP 钱包（TokenPocket）</a>
+        <a href="https://metamask.io/" target="_blank" rel="noopener">安装小狐狸钱包（MetaMask）</a>
+      </div>`;
     return;
   }
+
+  // 排序：TP 钱包 > 小狐狸 > 其他
+  const rank = (d) => (walletTag(d.info) === "tp" ? 0 : walletTag(d.info) === "metamask" ? 1 : 2);
+  entries.sort((a, b) => rank(a) - rank(b));
+
+  host.innerHTML = entries.map((d) => {
+    const tag = walletTag(d.info);
+    const badge = tag === "tp" ? '<span class="badge">Sidra 常用 · TP</span>'
+      : tag === "metamask" ? '<span class="badge">Sidra 常用 · 小狐狸</span>' : "";
+    const icon = d.info.icon
+      ? `<img src="${escapeHtml(d.info.icon)}" alt="" class="wicon" />`
+      : '<span class="wicon-ph">◈</span>';
+    return `<button class="wallet-choice" data-uuid="${escapeHtml(d.info.uuid)}">
+      ${icon}<span class="wname">${escapeHtml(d.info.name)}${badge}</span>
+    </button>`;
+  }).join("");
+
+  host.querySelectorAll(".wallet-choice").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const d = walletProviders.get(btn.dataset.uuid) ||
+        (btn.dataset.uuid === "__injected__"
+          ? { info: { name: "浏览器默认钱包" }, provider: window.ethereum } : null);
+      closeWalletModal();
+      if (d) connectWith(d.provider, d.info.name);
+    });
+  });
+}
+
+async function connectWith(walletProvider, label) {
   try {
-    provider = new ethers.BrowserProvider(window.ethereum);
+    provider = new ethers.BrowserProvider(walletProvider);
     await provider.send("eth_requestAccounts", []);
     signer = await provider.getSigner();
     account = await signer.getAddress();
-    setMsg($("walletInfo"), account.slice(0, 6) + "..." + account.slice(-4), "ok");
+    setMsg($("walletInfo"), (label ? label + " · " : "") + account.slice(0, 6) + "..." + account.slice(-4), "ok");
     bindContracts();
   } catch (e) {
     setMsg($("walletInfo"), "连接失败：" + (e.shortMessage || e.message), "err");
@@ -192,7 +283,11 @@ function initServices() {
 
 window.addEventListener("DOMContentLoaded", () => {
   initServices();
-  $("connectBtn").addEventListener("click", connect);
+  $("connectBtn").addEventListener("click", openWalletModal);
+  $("closeWalletModal").addEventListener("click", closeWalletModal);
+  $("walletModal").addEventListener("click", (e) => { if (e.target === $("walletModal")) closeWalletModal(); });
+  requestWallets();
+  setTimeout(requestWallets, 500); // 部分钱包延迟 announce，补一次
   $("loadConfigBtn").addEventListener("click", loadConfig);
   $("createDealBtn").addEventListener("click", createDeal);
   $("payFeeBtn").addEventListener("click", payFee);

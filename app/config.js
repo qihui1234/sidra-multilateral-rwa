@@ -3,8 +3,9 @@
 // 定位：链上结算与信任验证基础设施；平台不持有货款、不持有库存、不安排物流。
 
 window.MIZAN_CONFIG = {
-  // 后端 API（默认同源托管时指向本地 4000 端口）
-  apiBase: "http://localhost:4000",
+  // 后端 API：默认同源（页面与 API 由同一服务托管时用相对路径，手机/局域网访问均可用）。
+  // 若前端单独托管，可在地址栏加 ?api=http://<后端地址>:4000 覆盖，无需改代码。
+  apiBase: "",
 
   escrowAbi: [
     "function createDeal(address _seller) payable returns (uint256 dealId)",
