@@ -30,6 +30,42 @@ function setMsg(el, text, kind) {
   el.textContent = text;
 }
 
+// ---- 栏目路由（APP 骨架）-------------------------------------------------
+// 用 hash 切换栏目，手机刷新/前进后退都能保持当前栏目。
+const VIEWS = ["overview", "settlement", "attestation", "dispute", "token", "network", "settings"];
+
+function switchView(name) {
+  if (!VIEWS.includes(name)) name = "overview";
+  document.querySelectorAll(".view").forEach((v) => {
+    v.hidden = v.dataset.view !== name;
+  });
+  document.querySelectorAll(".nav-item").forEach((a) => {
+    a.classList.toggle("active", a.dataset.view === name);
+  });
+  try { history.replaceState(null, "", "#/" + name); } catch (_) { location.hash = name; }
+  window.scrollTo(0, 0);
+}
+
+function initRouter() {
+  const fromHash = (location.hash || "").replace(/^#\/?/, "");
+  switchView(fromHash);
+  window.addEventListener("hashchange", () => {
+    switchView((location.hash || "").replace(/^#\/?/, ""));
+  });
+  document.querySelectorAll(".nav-item").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView(a.dataset.view);
+    });
+  });
+}
+
+// 更新总览统计卡片
+function setStat(id, text) {
+  const el = $(id);
+  if (el) el.textContent = text;
+}
+
 function shortHash(h) {
   return h ? h.slice(0, 10) + "..." : "";
 }
@@ -128,6 +164,7 @@ async function connectWith(walletProvider, label) {
     signer = await provider.getSigner();
     account = await signer.getAddress();
     setMsg($("walletInfo"), (label ? label + " · " : "") + account.slice(0, 6) + "..." + account.slice(-4), "ok");
+    setStat("statWallet", account.slice(0, 6) + "..." + account.slice(-4));
     bindContracts();
   } catch (e) {
     setMsg($("walletInfo"), "连接失败：" + (e.shortMessage || e.message), "err");
@@ -152,6 +189,7 @@ async function loadConfig() {
     if (data.treasury) $("treasuryAddr").value = data.treasury;
     bindContracts();
     setMsg($("configMsg"), "已加载部署地址（chainId " + data.chainId + "）", "ok");
+    setStat("statConfig", "已配置");
   } catch (e) {
     setMsg($("configMsg"), "拉取失败：" + e.message, "err");
   }
@@ -252,6 +290,7 @@ async function refreshOrders() {
     const res = await fetch(apiBase() + "/api/orders");
     const data = await res.json();
     const list = data.orders || [];
+    setStat("statOrders", String(list.length) + " 笔");
     if (!list.length) {
       host.innerHTML = '<p class="muted">暂无结算记录</p>';
       return;
@@ -283,6 +322,8 @@ function initServices() {
 
 window.addEventListener("DOMContentLoaded", () => {
   initServices();
+  initRouter();
+  setStat("apiBaseLabel", apiBase() ? apiBase() : "同源");
   $("connectBtn").addEventListener("click", openWalletModal);
   $("closeWalletModal").addEventListener("click", closeWalletModal);
   $("walletModal").addEventListener("click", (e) => { if (e.target === $("walletModal")) closeWalletModal(); });
