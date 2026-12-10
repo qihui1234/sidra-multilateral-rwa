@@ -1,0 +1,325 @@
+# SidraStart 申请——逐项填表内容清单（中英对照版）
+# SidraStart Application — Item-by-Item Fill-in Content Checklist (Bilingual)
+
+> **内部工作文档，不推送公开仓库。/ Internal working document — do NOT push to the public repository.**
+> 用法：打开 SidraStart 申请表单，从第一部分第一项开始，照本清单顺序往下填。标「可直接抄 / Copy as-is」的英文段落可整段复制进输入框，底下的中文对照只供你理解，不要一起贴进去。
+> Usage: Open the SidraStart application form and fill in top-to-bottom following this checklist. English blocks marked "Copy as-is" can be pasted directly; the Chinese translation underneath is for your understanding only — do NOT paste it into the form.
+> 依据 / Sources: `sidrastart.com/about` 官方要求 + 真实上线项目页 ForestLand（FLND）字段结构 + 我方提案 `docs/SIDRA-START-APPLICATION.md` 定稿。
+
+---
+
+## 〇、五个硬性门槛 → 分别靠哪些字段满足
+## 0. The Five Hard Eligibility Requirements → Which Fields Satisfy Each
+
+先说清一件事：**五个门槛不是表单里的五个输入框**，它们是审核条件，分散在表单各字段里。
+First, one clarification: **the five requirements are not five input boxes** — they are review criteria spread across different form fields.
+
+| 官方门槛 / Official requirement | 表单里靠什么满足 / Satisfied by | 当前能不能填 / Can fill now? |
+|---|---|---|
+| **1. Sharia Compliant**（须经 Shariah board 验证 / must be verified by the Sharia board） | 第九部分 AAOIFI 自评板块 + 平台后续 board 审核 / Section 9 AAOIFI self-assessment + platform board review | ✅ 自评成稿已备 / draft ready |
+| **2. Minimum 2000 SDA**（截止日前凑够 / 2000 SDA before deadline） | 表单无输入框——出资人用 KYC 钱包出资，平台后台自动统计 / no input field — contributors pay via KYC wallets, platform counts automatically | ⏳ 上线后招募 / post-launch |
+| **3. Team from 5+ Countries** | 第八部分 `Regional Representatives (5 countries)` 一行 + 认领人国籍 / Section 8 row + members' nationalities | ⚠️ 结构可填、国籍待招 / structure ready |
+| **4. Complete Team Structure**（关键岗位全填满 / all key positions filled） | 第八部分 14 类岗位全填满 / Section 8, all 14 roles filled | ⚠️ 结构可填、filled 待招 / structure ready |
+| **5. Digital Verification**（纯数字、公开仓库可验 / digital-only, verifiable in public repo） | 第二/三/五/六部分数字口径 + 第十部分仓库链接 / Sections 2/3/5/6 digital positioning + Section 10 repo link | ✅ 全部成稿已备 / all drafts ready |
+
+> 一句话 / In short: **门槛 1、5 现在就能全填；门槛 2、3、4 的"结构"现在能填，"实名"要等人到位。** 下面按表单顺序逐项给内容。
+> Requirements 1 and 5 can be filled now; for 2/3/4 the structure can be filled now, real names must wait until recruitment.
+
+---
+
+## 一、Project Name / 项目名称
+
+**填什么 / What to fill:** 项目主标题（一个输入框）/ project title (one input box)
+
+**填这段（可直接抄）/ Copy as-is:**
+```
+MIZAN — On-Chain Trade Settlement & Trust Verification Infrastructure
+```
+**中文对照 / Translation:** MIZAN — 链上贸易结算与信任验证数字基础设施
+
+> 不要用"多边互易 B2B 撮合平台"——"撮合/B2B"会被读成实物贸易中介，卡门槛 5。
+> Do not use "multilateral B2B exchange" — "exchange/B2B" reads as a physical trade intermediary and fails requirement 5.
+
+---
+
+## 二、Description / 项目描述　【满足门槛 5 / Requirement 5】
+
+**填什么 / What to fill:** 一段项目介绍正文（FLND 是一整段散文）/ one paragraph of project overview (prose, as on FLND)
+
+**填这段（可直接抄）/ Copy as-is:**
+```
+MIZAN is a fully digital, on-chain settlement and trust-verification infrastructure built on Sidra Chain. It provides three verifiable digital services to network participants:
+
+1. On-chain settlement channel — a smart-contract escrow that locks and releases value directly between counterparties and contracts. The platform never holds, custodies, or touches funds.
+2. Trust attestation registry — third-party verification attestations and batch credentials are anchored on-chain as immutable hashes, while personal data remains encrypted off-chain.
+3. Transparent service layer — fixed, published fees for verification anchoring, credential issuance, dispute-resolution records, and settlement-channel access, priced independently of transaction amount or duration.
+
+The first verification template targets 3C products (computers, communication and consumer electronics) and everyday practical goods — a replicable model for any category, not a limitation of the platform.
+
+The platform is infrastructure only: counterparties handle the underlying goods themselves. All deliverables are digital assets — smart contracts, APIs, and on-chain records — publicly verifiable in the open-source repository and on the Sidra Chain explorer.
+```
+
+**中文对照 / Translation:**
+> MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，向网络参与方提供三项可验证的数字服务：①链上结算通道——智能合约托管，价值直接在参与方与合约之间锁定和释放，平台从不持有、保管或经手资金；②信任存证登记——第三方验证结果与批次凭证以不可篡改哈希上链，个人数据链下加密；③透明服务层——验证锚定、凭证签发、争议裁决记录、结算通道接入均固定明码标价，不随交易金额或时长变化。首个验证模板面向 3C 产品（计算机、通信与消费电子）与日常实用好物——这是可复制到任意品类的模式，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行处理；全部交付物均为数字资产——智能合约、API、链上记录——可在公开代码库与 Sidra Chain 区块浏览器验证。
+
+**关键口径 / Key positioning:** 三项数字服务一字不动；3C 场景句必须有；结尾用 "infrastructure only" 收。
+Keep the three services verbatim; keep the 3C sentence; close with "infrastructure only."
+
+---
+
+## 三、Problem / 要解决的问题　【满足门槛 5 / Requirement 5】
+
+**填什么 / What to fill:** 一段问题陈述正文 / one paragraph of problem statement
+
+**填这段（可直接抄）/ Copy as-is:**
+```
+Cross-border trade participants lack a neutral, verifiable settlement and trust layer:
+- Funds are custodied by intermediaries — slow, costly, and exposed to counterparty risk.
+- Verification claims are not independently verifiable — certificates and attestations are siloed, forgeable, or inaccessible to the counterparty.
+- Fee structures are opaque — percentage-of-value or time-based charges create ambiguity and may conflict with Islamic finance principles (Riba, Gharar).
+- No neutral record of dispute resolution — when parties disagree, there is no immutable, auditable trail.
+
+These gaps are especially visible in fast-moving categories such as 3C products and everyday practical goods, where verification and settlement must move at the pace of trade rather than behind it. MIZAN addresses them with a non-custodial settlement contract, an on-chain attestation registry, fixed published fees, and an auditable dispute record — all open-source and verifiable.
+```
+
+**中文对照 / Translation:**
+> 跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、有对手方风险）；验证声明无法独立核验（凭证孤岛、易伪造、对手方拿不到）；收费结构不透明（按价值百分比或按时收费带来模糊地带，可能触碰伊斯兰金融原则 Riba/Gharar）；争议裁决没有中立记录（双方分歧时没有不可篡改、可审计的轨迹）。这些缺口在 3C 产品与日常实用好物这类流转快的品类中尤为明显——验证与结算必须跟上交易节奏而不是落后。MIZAN 用非托管结算合约、链上存证登记、固定明码标价、可审计争议记录来解决——全部开源可验。
+
+---
+
+## 四、Risks / 风险　【满足门槛 5 / Requirement 5】
+
+**填什么 / What to fill:** 一段风险与应对正文（FLND 是散文段落，不是表格）/ one prose paragraph on risks & mitigations (not a table, as on FLND)
+
+**填这段（可直接抄）/ Copy as-is:**
+```
+As a fully digital settlement and trust infrastructure, MIZAN faces risks around custody, verification integrity, Shariah oversight, fee characterization, smart-contract security, data privacy and market adoption. Custody risk is mitigated because the platform never holds funds — value moves directly between counterparties and smart contracts, which are open-source and auditable. Verification fraud is mitigated by anchoring third-party attestations on-chain with human review; AI is assistive only. Shariah oversight will be addressed by appointing a qualified advisor and establishing a supervisory committee (AAOIFI GS 5/2020, 6/2008). The risk that fees are characterized as Riba is mitigated by fixed, published fees that do not scale with amount or time. Smart-contract risk is mitigated by a UUPS proxy design, 111 passing unit tests, 99.15% line and 86.90% branch coverage enforced in CI, and a planned external audit in phase 4. PII leakage is mitigated by keeping personal data off-chain and encrypted, with KYC handled through KYCPort. Market adoption risk is mitigated by validating first with a small-scale 3C products and everyday practical goods template and publishing digital progress each phase.
+```
+
+**中文对照 / Translation:**
+> 作为纯数字化的结算与信任基础设施，MIZAN 面临托管、验证真实性、教法监督、费用定性、智能合约安全、数据隐私与市场采用七类风险。托管风险：平台从不持有资金，价值直接在参与方与智能合约间流转，合约开源可审计。验证造假：第三方验证结果上链锚定并辅以人工审核，AI 仅作辅助。教法监督：聘请合格顾问并设监督委员会（AAOIFI GS 5/2020、6/2008）。费用被定性为 Riba：采用固定明码标价，不随金额或时间增长。合约漏洞：UUPS 代理设计 + 111 个单元测试全过 + CI 强制行覆盖 99.15%/分支 86.90% + 阶段 4 外部审计。隐私泄露：个人数据不上链且加密，KYC 走 KYCPort。市场采用不足：先用 3C 产品与日常实用好物模板做小范围验证，每阶段公开数字化进展。
+
+---
+
+## 五、Unique Value Proposition / 独特价值主张　【满足门槛 5 / Requirement 5】
+
+**填什么 / What to fill:** 一段价值主张正文 / one paragraph of value proposition
+
+**填这段（可直接抄）/ Copy as-is:**
+```
+MIZAN is non-custodial by design — funds move directly between counterparties and contracts, with zero custody by the platform. It provides a verifiable trust layer where third-party verification and batch credentials are anchored on-chain as immutable hashes. Its fixed, transparent pricing does not scale with amount or time, avoiding interest-based structures. It is open and neutral infrastructure — no inventory, no competition with users, with all contracts and APIs open-source. It is Sidra-native and KYC-ready, built on Sidra Chain with KYCPort identity integration.
+```
+
+**中文对照 / Translation:**
+> MIZAN 天生非托管——资金在参与方与合约间直接流转，平台零托管。它提供可验证的信任层：第三方验证与批次凭证以不可篡改哈希上链。固定透明定价不随金额或时间增长，规避利息结构。它是开放中立的基础设施——无库存、不与用户竞争，合约与 API 全部开源。它原生于 Sidra、KYC 就绪：基于 Sidra Chain 构建并接入 KYCPort 身份层。
+
+> 备选 / Alternative: 若表单允许列表，可拆五条 / if the form allows a list, split into five: Non-custodial by design / Verifiable trust layer / Riba-free fixed pricing / Open & neutral infrastructure / Sidra-native & KYC-ready.
+
+---
+
+## 六、Milestones / 里程碑　【满足门槛 5 / Requirement 5】
+
+**填什么 / What to fill:** 5 个阶段，每阶段四个输入框：**标题 / 预算 / 描述 / 周期（X months）**，另加 3 个技能标签（照 FLND 格式）/ 5 phases, each with four fields: title / budget / description / duration (X months), plus 3 skill tags (FLND format).
+
+### 阶段 1 / Phase 1
+- **标题 / Title:** `Research & Compliance Framework`
+- **预算 / Budget:** `$2,000`
+- **周期 / Duration:** `2 months`
+- **描述（可直接抄）/ Description — Copy as-is:**
+```
+Conduct regulatory research, prepare the Shariah compliance framework and system architecture, and initialize the public repository.
+```
+- **中文对照 / Translation:** 开展监管研究，编制教法合规框架与系统架构，初始化公开代码库。
+- **技能标签 / Skill tags:** `Regulatory Research` · `Shariah Advisory` · `Documentation`（监管研究 · 教法顾问 · 文档）
+
+### 阶段 2 / Phase 2
+- **标题 / Title:** `MVP Digital Infrastructure`
+- **预算 / Budget:** `$7,000`
+- **周期 / Duration:** `2 months`
+- **描述（可直接抄）/ Description — Copy as-is:**
+```
+Build the escrow, fee and RWA attestation contracts on testnet, together with the API, unit tests, deployment scripts and CI pipeline.
+```
+- **中文对照 / Translation:** 在测试网构建托管、收费与 RWA 存证合约，以及 API、单元测试、部署脚本与 CI 流水线。
+- **技能标签 / Skill tags:** `Smart Contracts` · `API Design` · `CI/CD`（智能合约 · API 设计 · CI/CD）
+
+### 阶段 3 / Phase 3
+- **标题 / Title:** `Pilot Launch & Verification Testing`
+- **预算 / Budget:** `$4,500`
+- **周期 / Duration:** `1.5 months`
+- **描述（可直接抄）/ Description — Copy as-is:**
+```
+Run a pilot using the 3C products and everyday practical goods verification template, anchor sample attestations on-chain, and publish a pilot report.
+```
+- **中文对照 / Translation:** 用 3C 产品与日常实用好物验证模板开展试点，将样本验证结果上链锚定，发布试点报告。
+- **技能标签 / Skill tags:** `Verification Workflow` · `Community Building` · `Data Analysis`（验证流程 · 社区建设 · 数据分析）
+
+### 阶段 4 / Phase 4
+- **标题 / Title:** `Infrastructure Expansion & Security`
+- **预算 / Budget:** `$5,000`
+- **周期 / Duration:** `1.5 months`
+- **描述（可直接抄）/ Description — Copy as-is:**
+```
+Complete an external security audit, add monitoring scripts, and enforce coverage gates in CI.
+```
+- **中文对照 / Translation:** 完成外部安全审计，增加监控脚本，在 CI 中强制覆盖率门禁。
+- **技能标签 / Skill tags:** `Security Audit` · `Monitoring` · `Quality Assurance`（安全审计 · 监控 · 质量保证）
+
+### 阶段 5 / Phase 5
+- **标题 / Title:** `Production Readiness & Community Outreach`
+- **预算 / Budget:** `$4,000`
+- **周期 / Duration:** `1 month`
+- **描述（可直接抄）/ Description — Copy as-is:**
+```
+Deliver a production-ready release, prepare mainnet migration, and publish community documentation.
+```
+- **中文对照 / Translation:** 交付生产就绪版本，准备主网迁移，发布社区文档。
+- **技能标签 / Skill tags:** `Documentation` · `Outreach` · `Project Management`（文档 · 推广 · 项目管理）
+
+**Total Budget (5 phases) / 总预算（5 阶段）：** `$22,500`
+
+> 预算三处必须一致：本清单 / `docs/MILESTONES.md` / `docs/MIZAN单位经济测算.xlsx`。
+> Budget must match in three places: this checklist / MILESTONES.md / the workbook.
+
+---
+
+## 七、Team — 四分法　【固定值，照抄 / Fixed values, copy as-is】
+
+**填什么 / What to fill:** 四个池的百分比，官方固定 / four pool percentages, fixed by the platform
+
+```
+Sidra Holding        16.5%
+SDA Contributors     16.5%
+Cash Contributors    33%
+Team Contributors    34%
+```
+**中文对照 / Translation:** Sidra Holding 16.5% · SDA 出资人 16.5% · 现金出资人 33% · 团队 34%
+
+---
+
+## 八、Team Roles / 团队岗位　【满足门槛 3、4 / Requirements 3 & 4】
+
+**填什么 / What to fill:** 每个岗位四个字段——**岗位名 / 人数 filled / share% / 3 个技能标签**。共 14 类岗位、18 人，share 合计 100%。
+Each role has four fields — role name / number filled / share% / 3 skill tags. 14 role categories, 18 people, total share 100%.
+
+> ⚠️ **现在能填的是岗位结构**（名称、人数、share、技能标签）。**filled 状态与认领人姓名国籍**要等上线后招募到位才能改成 `Full`——表单若强制填人，先按规划岗填结构，别编人名。
+> Fill the structure now; filled status and real names wait for recruitment. If the form forces names, fill structure only — do not invent names.
+
+| 岗位名（英文，填这个）/ Role name (English) | 人数 / No. | share | 技能标签（英文）/ Skill tags (English) |
+|---|---|---|---|
+| `CEO` | 1 | 8.0% | `Strategy Planning` · `Leadership` · `Business Development`（战略规划 · 领导力 · 商务拓展） |
+| `CTO` | 1 | 7.0% | `Blockchain Architecture` · `Smart Contracts` · `Security`（区块链架构 · 智能合约 · 安全） |
+| `Shariah Advisor` | 1 | 6.0% | `Islamic Finance` · `AAOIFI Standards` · `Compliance Review`（伊斯兰金融 · AAOIFI 标准 · 合规审查） |
+| `Smart Contract Engineer` | 1 | 7.0% | `Solidity` · `Foundry` · `UUPS Proxies` |
+| `Backend / API Engineer` | 1 | 6.0% | `Node.js` · `API Design` · `Databases`（API 设计 · 数据库） |
+| `Frontend / PWA Engineer` | 1 | 6.0% | `React` · `TypeScript` · `wagmi/viem` |
+| `Verification & Compliance Officer` | 1 | 6.0% | `Verification Workflow` · `KYC/AML` · `Documentation`（验证流程 · KYC/AML · 文档） |
+| `Security Auditor` | 1 | 5.0% | `Auditing` · `Vulnerability Analysis` · `Monitoring`（审计 · 漏洞分析 · 监控） |
+| `Legal Advisor` | 1 | 5.0% | `Contract Drafting` · `Dispute Resolution` · `Jurisdictional Compliance`（合同起草 · 争议裁决 · 法域合规） |
+| `Community Manager` | 1 | 5.0% | `Community Engagement` · `Multilingual Communication` · `Content Creation`（社区运营 · 多语种沟通 · 内容创作） |
+| `Marketing Lead` | 1 | 5.0% | `Content` · `SEO` · `Digital Marketing`（内容 · SEO · 数字营销） |
+| `Regional Representatives (5 countries)` ←**门槛 3 / Req. 3** | 5 | 25.0%（每人 each 5.0%） | `Regional Networks` · `Resource Coordination` · `Multilingual Communication`（区域网络 · 资源方对接 · 多语种沟通） |
+| `Data Analyst` | 1 | 4.0% | `On-chain Analytics` · `Data Visualization`（链上分析 · 数据可视化） |
+| `Support Specialist` | 1 | 5.0% | `Customer Support` · `Issue Resolution`（客服 · 问题处理） |
+
+**合计校验 / Share check:** 8+7+6+7+6+6+6+5+5+5+5+25+4+5 = **100%**
+
+> 门槛 3（5 国）靠 `Regional Representatives (5 countries)` 这一行的 5 个名额体现。招募时 5 个名额必须来自 5 个不同国家并完成 KYCPort 实名。
+> Requirement 3 is met by the 5 slots in that one row. At recruitment, the 5 must come from 5 different countries and complete KYCPort verification.
+
+---
+
+## 九、AAOIFI Standards Compliance / 教法合规自评　【满足门槛 1 / Requirement 1】
+
+**填什么 / What to fill:** 四个子板块 / four sub-sections
+
+### Overall Assessment / 总体评估（可直接抄 / Copy as-is）
+```
+MIZAN demonstrates significant potential for Shariah compliance, subject to review by a qualified Shariah board. Positioned as fixed-fee, non-custodial digital settlement and trust-verification infrastructure, its core mechanisms — no custody of funds, fixed fees, no scaling with amount or time, and on-chain verifiability — align in direction with AAOIFI principles of interest-freedom, transparency and fairness. Final determination rests with the platform's Shariah board.
+```
+**中文对照 / Translation:** MIZAN 展现出符合教法的显著潜力（significant potential），最终须经合格 Shariah board 审核。其定位为固定收费、非托管的数字结算与信任验证基础设施，核心机制——不碰钱、固定费、不随金额或时间增长、链上可验——在方向上与 AAOIFI 无息、透明、公平原则一致。最终结论由平台 Shariah board 出具。
+
+### Violations & Reasoning / 潜在违规点与理由（可直接抄，三条 / Copy as-is, three items）
+```
+1. Potential characterization of service fees as Riba. Reasoning: fees that scale with the amount or duration of funds held may constitute interest. Mitigation: the contract implements a flat fee, documented in the whitepaper and SHARIAH.md, independent of amount and time. Reference: AAOIFI Fiqh Standard No. 5 (Financing).
+
+2. Contractual uncertainty (Gharar). Reasoning: unclear settlement or attestation terms create ambiguity. Mitigation: on-chain contract terms are public, services are enumerated with published prices, and dispute resolutions are recorded on-chain. Reference: AAOIFI Shariah Standard No. 1 (Contracts).
+
+3. Absence of dedicated Shariah supervision. Reasoning: without a supervisory board, ongoing compliance review is limited. Mitigation: appoint a qualified advisor and establish a supervisory committee. Reference: AAOIFI GS 5/2020 and 6/2008.
+```
+**中文对照 / Translation:** ①服务费可能被定性为 Riba——若费用随占款金额或时长增长即构成利息；应对：合约实现固定费（flatFee），写入白皮书与 SHARIAH.md，不随金额/时间变化。②合同不确定性 Gharar——结算/存证条款不清带来模糊；应对：链上合约条款公开、服务明码标价、争议裁决链上留痕。③教法监督缺位——无监督委员会则持续合规审查受限；应对：聘顾问、设监督委员会。
+
+### Recommendations / 建议（可直接抄 / Copy as-is）
+```
+- Document the fixed-fee structure (not scaling with amount or time) in contract comments and public materials as auditable evidence.
+- Establish a Shariah supervisory committee and obtain written opinions on the fee structure and token mechanism.
+- Keep dispute-resolution proceedings on-chain to avoid arbitrary discretion.
+```
+**中文对照 / Translation:** 将"不随金额×时间增长"的固定费结构写入合约注释与对外文档，形成可审计证据；设立 Shariah 监督委员会，就费用结构与代币机制出具书面意见；争议裁决流程链上留痕，避免任意裁量。
+
+### Enhancement Suggestions / 改进建议（可直接抄 / Copy as-is）
+```
+- Set a Zakat reserve policy before any distributable profit arises (currently no profit distribution, so no applicable amount). Reference: AAOIFI Fiqh Standard No. 2 (Zakat).
+- Publish quarterly compliance reports and treasury expenditure summaries.
+- Introduce a whitelist of third-party verification providers and a hash-attestation standard.
+- Configure data residency by jurisdiction and publish the privacy policy.
+```
+**中文对照 / Translation:** 在产生可分配利润前设立 Zakat 预留政策（当前无利润分配，暂无适用金额）；发布季度合规报告与金库支出摘要；引入第三方验证机构白名单与哈希存证标准；数据驻留按法域配置并公开隐私策略。
+
+**语气红线 / Wording red lines:** 必须是 `significant potential ... subject to review`，不能写"完全符合"；不要出现 Murabaha；不承诺分红或升值。
+Use "significant potential ... subject to review," never "fully compliant"; no Murabaha; no dividend or appreciation promises.
+
+---
+
+## 十、Reports / 补充信息　【满足门槛 5 / Requirement 5】
+
+**公开仓库链接 / Public repo link（可直接抄 / Copy as-is）:**
+```
+https://github.com/qihui1234/sidra-multilateral-rwa
+```
+
+**标签 / Tags（5 个，可直接抄 / Copy as-is）:**
+```
+On-Chain Settlement · Trust Verification · Digital Infrastructure · Islamic Finance · B2B Services
+```
+**中文对照 / Translation:** 链上结算 · 信任验证 · 数字基础设施 · 伊斯兰金融 · B2B 服务
+
+> 不要填实物/库存/物流类标签。FLND 的 Investor Report Analysis、GSO Standards Compliance 两块是平台生成的，我们不用填——测算表留作底稿。
+> Do not use physical/inventory/logistics tags. FLND's Investor Report Analysis and GSO Standards Compliance are platform-generated — we do not fill them; the unit-economics workbook is our backup material.
+
+---
+
+## 十一、门槛 2 / 3 / 4 的实名部分（上线后招募到位再填）
+## 11. Real-name Parts of Requirements 2 / 3 / 4 (fill after recruitment)
+
+| 门槛 / Requirement | 要填什么 / What to fill | 现在状态 / Status now |
+|---|---|---|
+| **2. 2000 SDA** | 出资人用完成 KYCPort 实名、绑定钱包的账号出资；平台后台统计总额，表单无单独输入框 / contributors pay via KYC-verified wallets; platform counts automatically, no separate input field | ⏳ 待招募出资人 / awaiting contributors |
+| **3. 5 国团队 / 5 countries** | 5 名 Regional Representatives 的姓名、国籍、KYC 钱包地址 / names, nationalities, KYC wallet addresses of 5 reps | ⏳ 待招募认领 / awaiting recruitment |
+| **4. 岗位填满 / all roles filled** | 14 类岗位共 18 人的认领人，filled 状态从 0/N 改成 `Full`；share 按实际认领调整 / 18 people across 14 roles, change filled to `Full`, adjust shares | ⏳ 待招募认领 / awaiting recruitment |
+
+**提交申请本身需要 / To submit the application itself:** 一个完成 KYCPort 实名、绑定钱包的 owner 账号，由 owner 提交 application / an owner account with KYCPort verification and bound wallet submits the application.
+
+---
+
+## 十二、提交前最后核对（逐条打勾）
+## 12. Final Pre-submission Checklist (tick each)
+
+- [ ] 第一部分：项目名用数字基础设施标题 / Section 1: digital-infrastructure title
+- [ ] 第二部分：Description 三项数字服务 + 3C 场景句齐全 / Section 2: three services + 3C sentence
+- [ ] 第三部分：Problem 四条缺口 + 3C 句齐全 / Section 3: four gaps + 3C sentence
+- [ ] 第四部分：Risks 是散文段落，七类风险都有 / Section 4: prose paragraph, all seven risks
+- [ ] 第五部分：UVP 是散文段落 / Section 5: prose paragraph
+- [ ] 第六部分：5 阶段齐全，预算合计 **$22,500**，每阶段 3 个技能标签 / Section 6: 5 phases, **$22,500**, 3 tags each
+- [ ] 第七部分：四分法 16.5/16.5/33/34 / Section 7: four pools
+- [ ] 第八部分：14 类岗位、18 人、share 合计 **100%** / Section 8: 14 roles, 18 people, **100%**
+- [ ] 第九部分：AAOIFI 四板块齐全，语气是 `significant potential` / Section 9: four sub-sections, "significant potential"
+- [ ] 第十部分：仓库链接 + 5 个数字类标签 / Section 10: repo link + 5 digital tags
+- [ ] 全文不出现"库存/发货/物流/线下业务/股东/分红/保本/升值承诺"/ No "inventory / shipping / logistics / offline business / shareholder / dividend / guaranteed return / appreciation promise"
+- [ ] 全文不写死结算币种 / No fixed settlement currency
+- [ ] 若提交的是提案派生稿，删除第 0 节内部说明 / If derived from the proposal, delete Section 0 internal notes
+
+---
+
+*整理日期 / Compiled: 2026-12-07。字段结构参照 ForestLand Network 公开项目页；内容取自 MIZAN 申请提案定稿（线上 commit `fac91fa`）。*
+*Field structure referenced from the public ForestLand Network project page; content from the MIZAN application proposal final draft (online commit `fac91fa`).*

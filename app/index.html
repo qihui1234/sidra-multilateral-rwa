@@ -3,61 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MIZAN · 链上结算与信任验证基础设施</title>
-  <meta name="description" content="MIZAN — 建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施。平台不持有货款、不持有库存、不安排物流。" />
+  <title data-i18n="doc.title">MIZAN · 链上结算与信任验证基础设施</title>
+  <meta name="description" data-i18n-attr="doc.desc" content="MIZAN — 建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施。平台不持有货款、不持有库存、不安排物流。" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0B3D2E" />
   <link rel="stylesheet" href="./styles.css" />
   <!-- ethers v6 UMD：暴露全局 window.ethers -->
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <script src="./config.js"></script>
+  <!-- 多语言字典（必须在 app.js 之前，暴露 window.MIZAN_I18N） -->
+  <script src="./i18n.js"></script>
 </head>
 <body>
   <header>
     <div class="brand">
-      <img src="/assets/brand-mizan.png" alt="MIZAN 天平通证 · 链上结算与信任验证基础设施" class="logo" />
+      <img src="/assets/brand-mizan.png" data-i18n-title="brand.alt" alt="MIZAN 天平通证 · 链上结算与信任验证基础设施" class="logo" />
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">MIZAN</div>
+      <div class="brand-tag" data-i18n="brand.tag">天平通证 · TOWARD FAIR TRADE</div>
     </div>
     <div class="wallet">
-      <button id="connectBtn">连接钱包</button>
-      <span id="walletInfo" class="muted">未连接</span>
-      <button id="menuBtn" class="icon-btn" aria-label="展开栏目" aria-expanded="false">☰</button>
+      <select id="langSelect" class="lang-select" data-lang-select data-i18n-title="hdr.lang" title="语言" aria-label="语言">
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+      </select>
+      <button id="connectBtn" class="connect-square" data-i18n-title="hdr.connect.title" title="连接钱包"><span data-i18n="hdr.connect.a">连接</span><span data-i18n="hdr.connect.b">钱包</span></button>
+      <span id="walletInfo" class="muted" data-i18n="hdr.notconnected">未连接</span>
+      <button id="menuBtn" class="icon-btn" data-i18n-aria="hdr.menu" aria-label="展开栏目" aria-expanded="false">☰</button>
     </div>
   </header>
 
   <div class="shell">
     <!-- 侧边导航：APP 分支骨架 -->
-    <nav id="sidebar" class="sidebar" aria-label="主导航">
-      <p class="nav-group">概览</p>
+    <nav id="sidebar" class="sidebar" data-i18n-aria="nav.g.overview" aria-label="主导航">
+      <p class="nav-group" data-i18n="nav.g.overview">概览</p>
       <a href="#/overview" class="nav-item active" data-view="overview">
-        <span class="nav-ico">⌂</span><span>总览</span>
+        <span class="nav-ico">⌂</span><span data-i18n="nav.overview">总览</span>
       </a>
 
-      <p class="nav-group">核心服务</p>
+      <p class="nav-group" data-i18n="nav.g.core">核心服务</p>
       <a href="#/settlement" class="nav-item" data-view="settlement">
-        <span class="nav-ico">⇄</span><span>结算托管</span><span class="nav-state">可用</span>
+        <span class="nav-ico">⇄</span><span data-i18n="nav.settlement">结算托管</span><span class="nav-state" data-i18n="nav.state.ready">可用</span>
       </a>
       <a href="#/attestation" class="nav-item" data-view="attestation">
-        <span class="nav-ico">◈</span><span>信任存证</span><span class="nav-soon">待接入</span>
+        <span class="nav-ico">◈</span><span data-i18n="nav.attestation">信任存证</span><span class="nav-soon" data-i18n="nav.state.soon">待接入</span>
       </a>
       <a href="#/dispute" class="nav-item" data-view="dispute">
-        <span class="nav-ico">⚖</span><span>争议与仲裁</span><span class="nav-soon">待接入</span>
+        <span class="nav-ico">⚖</span><span data-i18n="nav.dispute">争议与仲裁</span><span class="nav-soon" data-i18n="nav.state.soon">待接入</span>
       </a>
 
-      <p class="nav-group">生态与治理</p>
+      <p class="nav-group" data-i18n="nav.g.eco">生态与治理</p>
       <a href="#/token" class="nav-item" data-view="token">
-        <span class="nav-ico">◇</span><span>MIZAN 代币</span><span class="nav-soon">规划中</span>
+        <span class="nav-ico">◇</span><span data-i18n="nav.token">MIZAN 代币</span><span class="nav-soon" data-i18n="nav.state.planned">规划中</span>
       </a>
       <a href="#/network" class="nav-item" data-view="network">
-        <span class="nav-ico">◎</span><span>网络与节点</span><span class="nav-soon">规划中</span>
+        <span class="nav-ico">◎</span><span data-i18n="nav.network">网络与节点</span><span class="nav-soon" data-i18n="nav.state.planned">规划中</span>
       </a>
 
-      <p class="nav-group">系统</p>
+      <p class="nav-group" data-i18n="nav.g.sys">系统</p>
       <a href="#/settings" class="nav-item" data-view="settings">
-        <span class="nav-ico">⚙</span><span>设置</span><span class="nav-soon">规划中</span>
+        <span class="nav-ico">⚙</span><span data-i18n="nav.settings">设置</span><span class="nav-soon" data-i18n="nav.state.planned">规划中</span>
       </a>
 
       <div class="sidebar-foot">
-        <span class="muted">纯数字基础设施 · 内容持续填充中</span>
+        <span class="muted" data-i18n="nav.foot">纯数字基础设施 · 内容持续填充中</span>
       </div>
     </nav>
 
@@ -65,27 +78,27 @@
       <main>
         <!-- ==================== 总览 ==================== -->
         <section class="view" data-view="overview">
-          <p class="muted intro">
+          <p class="muted intro" data-i18n="ov.intro">
             MIZAN 提供纯数字化的链上结算通道与信任存证服务。资金在参与方与智能合约之间直接流转，
             平台不持有、不经手任何货款，也不持有库存或安排物流。
           </p>
           <div class="stat-grid">
-            <div class="stat"><div class="stat-k">当前栏目</div><div class="stat-v">8 个</div><div class="stat-s">1 可用 · 7 待填充</div></div>
-            <div class="stat"><div class="stat-k">钱包</div><div class="stat-v" id="statWallet">未连接</div><div class="stat-s">TP / 小狐狸等 EVM 钱包</div></div>
-            <div class="stat"><div class="stat-k">结算记录</div><div class="stat-v" id="statOrders">—</div><div class="stat-s">链下索引 · 链上为准</div></div>
-            <div class="stat"><div class="stat-k">合约配置</div><div class="stat-v" id="statConfig">待拉取</div><div class="stat-s">Escrow / Fee / Treasury</div></div>
+            <div class="stat"><div class="stat-k" data-i18n="ov.k.current">当前栏目</div><div class="stat-v" data-i18n="ov.v.count">8 个</div><div class="stat-s" data-i18n="ov.s.count">1 可用 · 7 待填充</div></div>
+            <div class="stat"><div class="stat-k" data-i18n="ov.k.wallet">钱包</div><div class="stat-v" id="statWallet" data-i18n="hdr.notconnected">未连接</div><div class="stat-s" data-i18n="ov.s.wallet">TP / 小狐狸等 EVM 钱包</div></div>
+            <div class="stat"><div class="stat-k" data-i18n="ov.k.orders">结算记录</div><div class="stat-v" id="statOrders">—</div><div class="stat-s" data-i18n="ov.s.orders">链下索引 · 链上为准</div></div>
+            <div class="stat"><div class="stat-k" data-i18n="ov.k.config">合约配置</div><div class="stat-v" id="statConfig" data-i18n="ov.v.config">待拉取</div><div class="stat-s" data-i18n="ov.s.config">Escrow / Fee / Treasury</div></div>
           </div>
           <div class="card">
-            <h2>快速入口</h2>
+            <h2 data-i18n="ov.quick.title">快速入口</h2>
             <div class="quick-grid">
-              <a href="#/settlement" class="quick"><b>⇄ 结算托管</b><span>创建托管 · 付费 · 释放</span></a>
-              <a href="#/attestation" class="quick"><b>◈ 信任存证</b><span>批次凭证 · 哈希存证</span></a>
-              <a href="#/dispute" class="quick"><b>⚖ 争议仲裁</b><span>可审计争议记录</span></a>
+              <a href="#/settlement" class="quick"><b data-i18n="ov.quick.settle.b">⇄ 结算托管</b><span data-i18n="ov.quick.settle.s">创建托管 · 付费 · 释放</span></a>
+              <a href="#/attestation" class="quick"><b data-i18n="ov.quick.attest.b">◈ 信任存证</b><span data-i18n="ov.quick.attest.s">批次凭证 · 哈希存证</span></a>
+              <a href="#/dispute" class="quick"><b data-i18n="ov.quick.dispute.b">⚖ 争议仲裁</b><span data-i18n="ov.quick.dispute.s">可审计争议记录</span></a>
             </div>
           </div>
           <div class="card">
-            <h2>这个骨架是什么</h2>
-            <p class="muted" style="line-height:1.8;margin:0">
+            <h2 data-i18n="ov.skel.title">这个骨架是什么</h2>
+            <p class="muted" style="line-height:1.8;margin:0" data-i18n="ov.skel.desc">
               左侧栏目是 APP 的完整框架：已做好的功能放在对应栏目里，还没做的地方先留占位。
               后续按发展进度往各栏目填内容即可，不用推倒重来。所有栏目都保持"纯数字基础设施"口径——
               不售货、不持库存、不安排物流。
@@ -96,63 +109,63 @@
         <!-- ==================== 结算托管（现有功能原样归位） ==================== -->
         <section class="view" data-view="settlement" hidden>
           <section class="card">
-            <h2>链上配置</h2>
+            <h2 data-i18n="st.config.title">链上配置</h2>
             <div class="grid">
-              <div><label>结算托管合约（Escrow）</label><input id="escrowAddr" placeholder="0x..." /></div>
-              <div><label>链上服务合约（Fee）</label><input id="feeAddr" placeholder="0x..." /></div>
-              <div><label>金库地址（Treasury）</label><input id="treasuryAddr" placeholder="0x..." /></div>
+              <div><label data-i18n="st.escrow">结算托管合约（Escrow）</label><input id="escrowAddr" data-i18n-placeholder="st.ph.addr" placeholder="0x..." /></div>
+              <div><label data-i18n="st.fee">链上服务合约（Fee）</label><input id="feeAddr" data-i18n-placeholder="st.ph.addr" placeholder="0x..." /></div>
+              <div><label data-i18n="st.treasury">金库地址（Treasury）</label><input id="treasuryAddr" data-i18n-placeholder="st.ph.addr" placeholder="0x..." /></div>
             </div>
             <div class="row">
-              <button id="loadConfigBtn" class="ghost">从后端拉取部署地址</button>
+              <button id="loadConfigBtn" class="ghost" data-i18n="st.load">从后端拉取部署地址</button>
               <span id="configMsg" class="muted"></span>
             </div>
           </section>
 
           <section class="card">
-            <h2>① 创建结算托管 · 参与方 A 锁定结算价值</h2>
+            <h2 data-i18n="st.create.title">① 创建结算托管 · 参与方 A 锁定结算价值</h2>
             <div class="grid">
-              <div><label>参与方 B 地址（Counterparty B）</label><input id="sellerAddr" placeholder="0x..." /></div>
-              <div><label>结算金额 (ETH)</label><input id="amount" type="number" step="0.0001" min="0" placeholder="0.01" /></div>
+              <div><label data-i18n="st.counterparty">参与方 B 地址（Counterparty B）</label><input id="sellerAddr" data-i18n-placeholder="st.ph.addr" placeholder="0x..." /></div>
+              <div><label data-i18n="st.amount">结算金额 (ETH)</label><input id="amount" type="number" step="0.0001" min="0" placeholder="0.01" /></div>
             </div>
             <div class="row">
-              <button id="createDealBtn">创建结算托管</button>
+              <button id="createDealBtn" data-i18n="st.create.btn">创建结算托管</button>
               <span id="orderMsg" class="muted"></span>
             </div>
-            <p class="muted hint">仅建立链上结算托管，不涉及任何实物、库存或物流安排；底层商业义务由参与方自行履行。</p>
+            <p class="muted hint" data-i18n="st.create.hint">仅建立链上结算托管，不涉及任何实物、库存或物流安排；底层商业义务由参与方自行履行。</p>
           </section>
 
           <section class="card">
-            <h2>② 链上服务付费 · 明码标价，不随金额/时间增长</h2>
+            <h2 data-i18n="st.fee.title">② 链上服务付费 · 明码标价，不随金额/时间增长</h2>
             <div class="grid">
               <div>
-                <label>服务类型</label>
+                <label data-i18n="st.service">服务类型</label>
                 <select id="service"></select>
               </div>
             </div>
             <div class="row">
-              <button id="payFeeBtn">支付服务费</button>
+              <button id="payFeeBtn" data-i18n="st.pay">支付服务费</button>
               <span id="feeMsg" class="muted"></span>
             </div>
           </section>
 
           <section class="card">
-            <h2>③ 释放结算款 · 参与方确认后由合约放款</h2>
+            <h2 data-i18n="st.release.title">③ 释放结算款 · 参与方确认后由合约放款</h2>
             <div class="grid">
-              <div><label>结算编号（Deal ID）</label><input id="dealId" placeholder="1" /></div>
+              <div><label data-i18n="st.dealid">结算编号（Deal ID）</label><input id="dealId" placeholder="1" /></div>
             </div>
             <div class="row">
-              <button id="releaseBtn">释放结算款</button>
+              <button id="releaseBtn" data-i18n="st.release.btn">释放结算款</button>
               <span id="releaseMsg" class="muted"></span>
             </div>
           </section>
 
           <section class="card">
-            <h2>结算记录 · 链下索引</h2>
+            <h2 data-i18n="st.orders.title">结算记录 · 链下索引</h2>
             <div class="row">
-              <button id="refreshOrdersBtn" class="ghost">刷新</button>
+              <button id="refreshOrdersBtn" class="ghost" data-i18n="st.refresh">刷新</button>
             </div>
-            <div id="orders" class="orders"><p class="muted">加载中...</p></div>
-            <p class="muted hint">此处为链下索引视图，权威状态以链上合约为准。</p>
+            <div id="orders" class="orders"><p class="muted" data-i18n="st.loading">加载中...</p></div>
+            <p class="muted hint" data-i18n="st.orders.hint">此处为链下索引视图，权威状态以链上合约为准。</p>
           </section>
         </section>
 
@@ -160,14 +173,14 @@
         <section class="view" data-view="attestation" hidden>
           <div class="placeholder-hero">
             <div class="ph-ico">◈</div>
-            <h2>信任存证</h2>
-            <span class="ph-tag">框架已就位 · 内容待接入</span>
-            <p class="muted">第三方验证结果与批次凭证以哈希形式上链，隐私数据链下加密。对应合约 <code>mintBatch</code> / <code>getBatch</code> 已就绪，界面待接入。</p>
+            <h2 data-i18n="att.title">信任存证</h2>
+            <span class="ph-tag" data-i18n="ph.ready">框架已就位 · 内容待接入</span>
+            <p class="muted" data-i18n-html="att.desc">第三方验证结果与批次凭证以哈希形式上链，隐私数据链下加密。对应合约 <code>mintBatch</code> / <code>getBatch</code> 已就绪，界面待接入。</p>
           </div>
           <div class="placeholder-list">
-            <div class="ph-item"><b>批次凭证铸造</b><span class="muted">mintBatch(inspectionHash) → batchId</span></div>
-            <div class="ph-item"><b>存证查询</b><span class="muted">getBatch(batchId) 校验哈希与归属</span></div>
-            <div class="ph-item"><b>验证机构白名单</b><span class="muted">规划中 · 权限与准入</span></div>
+            <div class="ph-item"><b data-i18n="att.i1.b">批次凭证铸造</b><span class="muted" data-i18n="att.i1.s">mintBatch(inspectionHash) → batchId</span></div>
+            <div class="ph-item"><b data-i18n="att.i2.b">存证查询</b><span class="muted" data-i18n="att.i2.s">getBatch(batchId) 校验哈希与归属</span></div>
+            <div class="ph-item"><b data-i18n="att.i3.b">验证机构白名单</b><span class="muted" data-i18n="att.i3.s">规划中 · 权限与准入</span></div>
           </div>
         </section>
 
@@ -175,14 +188,14 @@
         <section class="view" data-view="dispute" hidden>
           <div class="placeholder-hero">
             <div class="ph-ico">⚖</div>
-            <h2>争议与仲裁</h2>
-            <span class="ph-tag">框架已就位 · 内容待接入</span>
-            <p class="muted">争议发起与裁决记录全部上链，形成可审计的中立记录。对应合约函数 <code>dispute</code> / <code>arbitrate</code> / <code>timeoutRefund</code> 已就绪。</p>
+            <h2 data-i18n="disp.title">争议与仲裁</h2>
+            <span class="ph-tag" data-i18n="ph.ready">框架已就位 · 内容待接入</span>
+            <p class="muted" data-i18n-html="disp.desc">争议发起与裁决记录全部上链，形成可审计的中立记录。对应合约函数 <code>dispute</code> / <code>arbitrate</code> / <code>timeoutRefund</code> 已就绪。</p>
           </div>
           <div class="placeholder-list">
-            <div class="ph-item"><b>发起争议</b><span class="muted">dispute(dealId) · 冻结放款</span></div>
-            <div class="ph-item"><b>仲裁裁决</b><span class="muted">arbitrate(dealId, buyerWins)</span></div>
-            <div class="ph-item"><b>超时退款</b><span class="muted">timeoutRefund(dealId)</span></div>
+            <div class="ph-item"><b data-i18n="disp.i1.b">发起争议</b><span class="muted" data-i18n="disp.i1.s">dispute(dealId) · 冻结放款</span></div>
+            <div class="ph-item"><b data-i18n="disp.i2.b">仲裁裁决</b><span class="muted" data-i18n="disp.i2.s">arbitrate(dealId, buyerWins)</span></div>
+            <div class="ph-item"><b data-i18n="disp.i3.b">超时退款</b><span class="muted" data-i18n="disp.i3.s">timeoutRefund(dealId)</span></div>
           </div>
         </section>
 
@@ -190,14 +203,14 @@
         <section class="view" data-view="token" hidden>
           <div class="placeholder-hero">
             <div class="ph-ico">◇</div>
-            <h2>MIZAN 代币</h2>
-            <span class="ph-tag">规划中 · 本期不落地</span>
-            <p class="muted">定位为效用代币：总量固定，按角色与贡献分配，用于接入门槛与生态权益。不承诺固定回报、保本或升值，亦无股东分红。</p>
+            <h2 data-i18n="tok.title">MIZAN 代币</h2>
+            <span class="ph-tag" data-i18n="ph.planned">规划中 · 本期不落地</span>
+            <p class="muted" data-i18n="tok.desc">定位为效用代币：总量固定，按角色与贡献分配，用于接入门槛与生态权益。不承诺固定回报、保本或升值，亦无股东分红。</p>
           </div>
           <div class="placeholder-list">
-            <div class="ph-item"><b>代币经济</b><span class="muted">总量与分配 · 待设计</span></div>
-            <div class="ph-item"><b>持币门槛</b><span class="muted">接入效用 · 待设计</span></div>
-            <div class="ph-item"><b>余额查询</b><span class="muted">合约地址待部署后填入</span></div>
+            <div class="ph-item"><b data-i18n="tok.i1.b">代币经济</b><span class="muted" data-i18n="tok.i1.s">总量与分配 · 待设计</span></div>
+            <div class="ph-item"><b data-i18n="tok.i2.b">持币门槛</b><span class="muted" data-i18n="tok.i2.s">接入效用 · 待设计</span></div>
+            <div class="ph-item"><b data-i18n="tok.i3.b">余额查询</b><span class="muted" data-i18n="tok.i3.s">合约地址待部署后填入</span></div>
           </div>
         </section>
 
@@ -205,14 +218,14 @@
         <section class="view" data-view="network" hidden>
           <div class="placeholder-hero">
             <div class="ph-ico">◎</div>
-            <h2>网络与节点</h2>
-            <span class="ph-tag">规划中 · 待测试网地址</span>
-            <p class="muted">连接 Sidra 测试网 / 主网，展示当前 chainId 并提供一键切换。待 Sidra 测试网 RPC 与合约地址到位后接入。</p>
+            <h2 data-i18n="net.title">网络与节点</h2>
+            <span class="ph-tag" data-i18n="ph.net">规划中 · 待测试网地址</span>
+            <p class="muted" data-i18n="net.desc">连接 Sidra 测试网 / 主网，展示当前 chainId 并提供一键切换。待 Sidra 测试网 RPC 与合约地址到位后接入。</p>
           </div>
           <div class="placeholder-list">
-            <div class="ph-item"><b>网络切换</b><span class="muted">wallet_switchEthereumChain · 待配置</span></div>
-            <div class="ph-item"><b>区域代表 / 节点</b><span class="muted">5 国团队 · 上线后招募认领</span></div>
-            <div class="ph-item"><b>区块浏览器</b><span class="muted">验证链接 · 待部署</span></div>
+            <div class="ph-item"><b data-i18n="net.i1.b">网络切换</b><span class="muted" data-i18n="net.i1.s">wallet_switchEthereumChain · 待配置</span></div>
+            <div class="ph-item"><b data-i18n="net.i2.b">区域代表 / 节点</b><span class="muted" data-i18n="net.i2.s">5 国团队 · 上线后招募认领</span></div>
+            <div class="ph-item"><b data-i18n="net.i3.b">区块浏览器</b><span class="muted" data-i18n="net.i3.s">验证链接 · 待部署</span></div>
           </div>
         </section>
 
@@ -220,14 +233,27 @@
         <section class="view" data-view="settings" hidden>
           <div class="placeholder-hero">
             <div class="ph-ico">⚙</div>
-            <h2>设置</h2>
-            <span class="ph-tag">框架已就位 · 内容待接入</span>
-            <p class="muted">API 基址、语言切换、主题偏好、版本信息等系统项，后续逐项填充。当前 API 基址：<code id="apiBaseLabel">同源</code>。</p>
+            <h2 data-i18n="set.title">设置</h2>
+            <span class="ph-tag" data-i18n="ph.ready">框架已就位 · 内容待接入</span>
+            <p class="muted" data-i18n-html="set.desc">API 基址、语言切换、主题偏好、版本信息等系统项，后续逐项填充。当前 API 基址：<code id="apiBaseLabel">同源</code>。</p>
           </div>
           <div class="placeholder-list">
-            <div class="ph-item"><b>API 基址</b><span class="muted">同源 / ?api= 覆盖</span></div>
-            <div class="ph-item"><b>语言切换</b><span class="muted">规划中</span></div>
-            <div class="ph-item"><b>版本与免责声明</b><span class="muted">规划中</span></div>
+            <div class="ph-item"><b data-i18n="set.i1.b">API 基址</b><span class="muted" data-i18n="set.i1.s">同源 / ?api= 覆盖</span></div>
+            <div class="ph-item"><b data-i18n="set.i2.b">语言切换</b><span class="muted" data-i18n="set.i2.s">5 语种 · 页脚或此处切换</span></div>
+            <div class="ph-item"><b data-i18n="set.i3.b">版本与免责声明</b><span class="muted" data-i18n="set.i3.s">规划中</span></div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <h3 data-i18n="set.lang.title">界面语言 / Language</h3>
+            <div class="row">
+              <select id="langSelect2" class="lang-select wide" data-lang-select aria-label="Language">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+              </select>
+              <span id="draftBadge" class="draft-badge" hidden></span>
+            </div>
           </div>
         </section>
       </main>
@@ -235,16 +261,24 @@
   </div>
 
   <footer>
-    <span class="muted">未审计示例 · 仅供测试网验证 · 平台不持有货款、不持有库存、不安排物流</span>
+    <span class="muted" data-i18n="foot.text">未审计示例 · 仅供测试网验证 · 平台不持有货款、不持有库存、不安排物流</span>
+    <div class="foot-langs" aria-label="Language">
+      <button type="button" class="lang-chip" data-lang="zh">中文</button>
+      <button type="button" class="lang-chip" data-lang="en">EN</button>
+      <button type="button" class="lang-chip" data-lang="ar">العربية</button>
+      <button type="button" class="lang-chip" data-lang="fr">FR</button>
+      <button type="button" class="lang-chip" data-lang="de">DE</button>
+    </div>
+    <span class="muted draft-note" id="footDraft" data-i18n="foot.draft" hidden>阿语 / 法语 / 德语为机器翻译草稿，待人工校对</span>
   </footer>
 
   <!-- 钱包选择弹窗（EIP-6963 发现，TP 钱包与小狐狸优先） -->
   <div id="walletModal" class="modal" hidden>
     <div class="modal-card">
-      <h3>选择钱包</h3>
-      <p class="muted">检测到的 EVM 钱包（TP 钱包、小狐狸等均可直连 Sidra Chain；比特币主网钱包不支持）。</p>
+      <h3 data-i18n="modal.title">选择钱包</h3>
+      <p class="muted" data-i18n="modal.desc">下方为检测到的钱包，点「连接」即可授权。TP 钱包 / 小狐狸 / OKX 都是 EVM 钱包，可直连 Sidra Chain；比特币主网钱包不支持。手机若用普通浏览器打开而没检测到钱包，请改用 TP / 小狐狸 / OKX App 内置的浏览器打开本页。</p>
       <div id="walletList" class="wallet-list"></div>
-      <div class="row"><button id="closeWalletModal" class="ghost">取消</button></div>
+      <div class="row"><button id="closeWalletModal" class="ghost" data-i18n="modal.cancel">取消</button></div>
     </div>
   </div>
 

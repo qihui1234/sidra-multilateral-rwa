@@ -35,7 +35,7 @@ header {
   z-index: 10;
 }
 
-.brand { display: flex; align-items: center; }
+.brand { display: flex; align-items: center; flex: 0 0 auto; }
 .logo {
   display: block;
   width: auto;
@@ -43,13 +43,34 @@ header {
   object-fit: contain;
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
 }
-.wallet { display: flex; align-items: center; gap: 12px; }
+/* 中间品牌文字：填补 logo 与连接钱包之间的空白 */
+.brand-text { flex: 1 1 auto; text-align: center; padding: 0 12px; min-width: 0; }
+.brand-name {
+  margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 8px;
+  color: var(--gold); line-height: 1.1; white-space: nowrap;
+}
+.brand-tag {
+  margin: 6px 0 0; font-size: 12px; letter-spacing: 2px;
+  color: var(--text); white-space: nowrap;
+}
+/* 连接钱包：方形按钮，上「连接」下「钱包」 */
+.connect-square {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 62px; height: 62px; padding: 0; line-height: 1.25;
+  font-size: 14px; letter-spacing: 1px; white-space: nowrap; flex: 0 0 auto;
+}
+.wallet { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
 
 @media (max-width: 640px) {
   header { padding: 10px 14px; gap: 8px; }
-  .logo { height: 64px; flex: 0 0 auto; }
+  .logo { height: 56px; flex: 0 0 auto; }
+  .brand-text { padding: 0 4px; }
+  .brand-name { font-size: 17px; letter-spacing: 3px; }
+  .brand-tag { font-size: 9px; letter-spacing: 0; margin-top: 3px; }
   .wallet { gap: 8px; flex: 0 0 auto; }
+  .connect-square { width: 52px; height: 52px; font-size: 12px; }
   .wallet button { white-space: nowrap; padding: 8px 12px; font-size: 13px; }
+  .wallet button.connect-square { padding: 0; }
   #walletInfo { display: none; }
 }
 
@@ -333,6 +354,7 @@ footer { text-align: center; padding: 26px; color: var(--muted); font-size: 12px
   display: grid; place-items: center; font-size: 16px;
 }
 .wname { flex: 1; }
+.wconnect { color: var(--gold); font-weight: 700; font-size: 13px; flex: 0 0 auto; }
 .badge {
   margin-left: 8px; padding: 2px 8px; border-radius: 20px;
   background: rgba(212, 175, 55, 0.16); color: var(--gold-2);
@@ -340,3 +362,51 @@ footer { text-align: center; padding: 26px; color: var(--muted); font-size: 12px
 }
 .wallet-tips { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
 .wallet-tips a { color: var(--gold); font-size: 14px; text-decoration: underline; }
+
+/* ---- 多语言（i18n）------------------------------------------------------ */
+.lang-select {
+  appearance: none; -webkit-appearance: none;
+  background: rgba(8, 22, 17, 0.75); color: var(--gold);
+  border: 1px solid var(--border); border-radius: 9px;
+  padding: 8px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+  flex: 0 0 auto; max-width: 92px;
+}
+.lang-select.wide { max-width: 220px; min-width: 180px; padding: 10px 12px; font-size: 14px; }
+/* 状态类统计值文字较长（如 Not connected），缩小避免换行拥挤 */
+.stat-v #statWallet, .stat-v #statConfig { font-size: 18px; }
+.lang-select option { background: #0b1f18; color: var(--text); }
+.foot-langs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lang-chip {
+  background: transparent; color: var(--muted); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 500;
+}
+.lang-chip:hover { color: var(--gold); border-color: var(--gold); }
+.draft-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  background: rgba(212, 175, 55, 0.12); color: var(--gold-2);
+  border: 1px dashed var(--gold); font-size: 12px;
+}
+.draft-note { display: block; margin-top: 10px; opacity: 0.75; font-style: italic; }
+[hidden] { display: none !important; }
+
+/* 阿拉伯语 RTL：基础镜像（导航换边、文字右对齐、箭头翻转） */
+html[dir="rtl"] body { direction: rtl; text-align: right; }
+/* direction:rtl 已让 flex 主轴起点变右侧，侧栏自然落到右边，无需 row-reverse */
+html[dir="rtl"] .sidebar { text-align: right; }
+html[dir="rtl"] .nav-item,
+html[dir="rtl"] .quick,
+html[dir="rtl"] .ph-item,
+html[dir="rtl"] .order,
+html[dir="rtl"] .row { direction: rtl; }
+html[dir="rtl"] .brand-text { text-align: center; }
+html[dir="rtl"] .stat-k,
+html[dir="rtl"] .stat-s { text-align: right; }
+html[dir="rtl"] .wconnect { transform: scaleX(-1); }
+html[dir="rtl"] .quick-grid,
+html[dir="rtl"] .stat-grid { direction: rtl; }
+html[dir="rtl"] .foot-langs { direction: ltr; }
+
+@media (max-width: 640px) {
+  .lang-select { max-width: 76px; padding: 7px 6px; font-size: 12px; }
+  .foot-langs { gap: 6px; }
+}
