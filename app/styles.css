@@ -370,6 +370,9 @@ footer { text-align: center; padding: 26px; color: var(--muted); font-size: 12px
   border: 1px solid var(--border); border-radius: 9px;
   padding: 8px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
   flex: 0 0 auto; max-width: 92px;
+  /* 避开右上角文字，稍稍向上再向右挪一点 */
+  margin-top: -2px;
+  margin-left: 8px;
 }
 .lang-select.wide { max-width: 220px; min-width: 180px; padding: 10px 12px; font-size: 14px; }
 /* 状态类统计值文字较长（如 Not connected），缩小避免换行拥挤 */
