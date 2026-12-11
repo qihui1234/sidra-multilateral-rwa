@@ -416,6 +416,14 @@ footer { text-align: center; padding: 26px; color: var(--muted); font-size: 12px
   border: 1px dashed var(--gold); font-size: 12px;
 }
 .draft-note { display: block; margin-top: 10px; opacity: 0.75; font-style: italic; }
+/* ---- 正式条款正文（隐私保护条款 / 用户须知）------------------------ */
+.policy-body { line-height: 1.85; font-size: 14px; }
+.policy-body h3 {
+  margin: 20px 0 8px; font-size: 15px; font-weight: 700;
+  color: var(--gold); letter-spacing: .02em;
+}
+.policy-body h3:first-child { margin-top: 4px; }
+.policy-body p { margin: 0 0 10px; }
 [hidden] { display: none !important; }
 
 /* 阿拉伯语 RTL：基础镜像（导航换边、文字右对齐、箭头翻转） */
