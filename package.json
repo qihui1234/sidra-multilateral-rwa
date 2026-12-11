@@ -13,6 +13,7 @@
     "test:forge": "forge test -vvv",
     "coverage": "forge coverage --report lcov",
     "lint": "solhint \"contracts/**/*.sol\"",
+    "check:frontend": "node scripts/check-frontend.js",
     "deploy:testnet": "hardhat run scripts/deploy-hardhat.js --network sidra_testnet",
     "deploy:mainnet": "hardhat run scripts/deploy-hardhat.js --network sidra_mainnet",
     "node": "hardhat node"

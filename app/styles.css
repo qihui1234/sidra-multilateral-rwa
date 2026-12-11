@@ -416,6 +416,18 @@ footer { text-align: center; padding: 26px; color: var(--muted); font-size: 12px
   border: 1px dashed var(--gold); font-size: 12px;
 }
 .draft-note { display: block; margin-top: 10px; opacity: 0.75; font-style: italic; }
+/* ---- 存证 / 仲裁查询结果框 ----------------------------------------- */
+.result-box {
+  margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: 10px; background: rgba(8, 22, 17, 0.5);
+}
+.result-box .kv {
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0;
+  border-bottom: 1px dashed var(--border); font-size: 13px;
+}
+.result-box .kv:last-child { border-bottom: 0; }
+.result-box .kv span { color: var(--muted); min-width: 88px; }
+.result-box .kv b { color: var(--text); font-weight: 500; word-break: break-all; }
 /* ---- 正式条款正文（隐私保护条款 / 用户须知）------------------------ */
 .policy-body { line-height: 1.85; font-size: 14px; }
 .policy-body h3 {

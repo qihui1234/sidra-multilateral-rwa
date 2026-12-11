@@ -185,8 +185,10 @@ async function connectWith(walletProvider, label) {
 function bindContracts() {
   const escrowAddr = $("escrowAddr").value.trim();
   const feeAddr = $("feeAddr").value.trim();
+  const rwaAddr = $("rwaAddr") ? $("rwaAddr").value.trim() : "";
   escrow = escrowAddr && signer ? new ethers.Contract(escrowAddr, cfg.escrowAbi, signer) : null;
   fee = feeAddr && signer ? new ethers.Contract(feeAddr, cfg.feeAbi, signer) : null;
+  rwa = rwaAddr && signer ? new ethers.Contract(rwaAddr, cfg.rwaAbi, signer) : null;
 }
 
 // ---- 配置 ----------------------------------------------------------------
@@ -197,6 +199,7 @@ async function loadConfig() {
     if (!res.ok || data.ok === false) throw new Error(data.error || t("msg.fetchfail"));
     if (data.escrow) $("escrowAddr").value = data.escrow;
     if (data.fee) $("feeAddr").value = data.fee;
+    if (data.rwa && $("rwaAddr")) $("rwaAddr").value = data.rwa;
     if (data.treasury) $("treasuryAddr").value = data.treasury;
     bindContracts();
     setMsg($("configMsg"), t("msg.configloaded", { x: data.chainId }), "ok");
@@ -281,6 +284,145 @@ async function release() {
     setMsg(el, t("msg.released", { x: shortHash(tx.hash) }), "ok");
   } catch (e) {
     setMsg(el, t("msg.releasefail") + (e.shortMessage || e.message), "err");
+  }
+}
+
+// ---- 信任存证：链上哈希铸造与查询 ----------------------------------------
+async function loadRwa() {
+  try {
+    const res = await fetch(apiBase() + "/api/config");
+    const data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(data.error || t("msg.fetchfail"));
+    if (!data.rwa) throw new Error(t("att.noaddr"));
+    $("rwaAddr").value = data.rwa;
+    bindContracts();
+    setMsg($("rwaMsg"), t("att.loaded"), "ok");
+  } catch (e) {
+    setMsg($("rwaMsg"), t("msg.fetchfail") + e.message, "err");
+  }
+}
+
+async function mintBatch() {
+  const el = $("mintMsg");
+  try {
+    if (!signer) return alert(t("alert.connectfirst"));
+    bindContracts();
+    if (!rwa) return alert(t("alert.norwa"));
+    const hash = $("inspectHash").value.trim();
+    if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) return alert(t("alert.badhash"));
+
+    // 权限预判：没有 MINTER_ROLE 直接给出明确提示，不让用户盲签
+    const role = await rwa.MINTER_ROLE();
+    const allowed = await rwa.hasRole(role, account);
+    if (!allowed) return setMsg(el, t("att.nominter"), "err");
+
+    setMsg(el, t("msg.sending"), "muted");
+    const tx = await rwa.mintBatch(hash);
+    setMsg(el, t("msg.txsubmitted") + shortHash(tx.hash), "muted");
+    const receipt = await tx.wait();
+    let batchId = null;
+    for (const lg of receipt.logs) {
+      try {
+        const parsed = rwa.interface.parseLog(lg);
+        if (parsed && parsed.name === "BatchMinted") {
+          batchId = parsed.args.batchId.toString();
+          break;
+        }
+      } catch (_) { /* 非本合约日志，忽略 */ }
+    }
+    setMsg(el, t("att.minted", { x: batchId ?? "?" }) + " " + shortHash(tx.hash), "ok");
+    if (batchId) $("batchId").value = batchId;
+  } catch (e) {
+    setMsg(el, t("att.mintfail") + (e.shortMessage || e.message), "err");
+  }
+}
+
+async function queryBatch() {
+  const el = $("batchMsg");
+  const box = $("batchResult");
+  box.hidden = true;
+  try {
+    bindContracts();
+    if (!rwa) return alert(t("alert.norwa"));
+    const id = $("batchId").value.trim();
+    if (!id || !/^\d+$/.test(id)) return alert(t("alert.noid"));
+    const b = await rwa.getBatch(id);
+    const owner = await rwa.ownerOfBatch(id);
+    box.innerHTML = [
+      ["att.f.batchid", id],
+      ["att.f.hash", b.inspectionHash],
+      ["att.f.producer", b.producer],
+      ["att.f.owner", owner],
+      ["att.f.created", new Date(Number(b.createdAt) * 1000).toLocaleString()],
+    ].map(([k, v]) => '<div class="kv"><span>' + t(k) + "</span><b>" + escapeHtml(String(v)) + "</b></div>").join("");
+    box.hidden = false;
+    setMsg(el, t("att.queried"), "ok");
+  } catch (e) {
+    setMsg(el, t("att.queryfail") + (e.shortMessage || e.message), "err");
+  }
+}
+
+// ---- 争议与仲裁：链上状态查询与操作 --------------------------------------
+function dealState(b) {
+  if (!b.exists) return t("disp.st.none");
+  if (b.refunded) return t("disp.st.refunded");
+  if (b.released) return t("disp.st.released");
+  if (b.disputed) return t("disp.st.disputed");
+  return t("disp.st.pending");
+}
+
+async function queryDeal() {
+  const el = $("qDealMsg");
+  const box = $("dealResult");
+  box.hidden = true;
+  try {
+    bindContracts();
+    if (!escrow) return alert(t("alert.noescrow"));
+    const id = $("qDealId").value.trim();
+    if (!id || !/^\d+$/.test(id)) return alert(t("alert.noid"));
+    const d = await escrow.getDeal(id);
+    box.innerHTML = [
+      ["disp.f.id", id],
+      ["disp.f.state", dealState(d)],
+      ["disp.f.buyer", d.buyer],
+      ["disp.f.seller", d.seller],
+      ["st.amount", ethers.formatEther(d.amount) + " ETH"],
+      ["disp.f.timeout", d.timeoutAt > 0n ? new Date(Number(d.timeoutAt) * 1000).toLocaleString() : "-"],
+    ].map(([k, v]) => '<div class="kv"><span>' + t(k) + "</span><b>" + escapeHtml(String(v)) + "</b></div>").join("");
+    box.hidden = false;
+    setMsg(el, t("disp.queried"), "ok");
+  } catch (e) {
+    setMsg(el, t("disp.queryfail") + (e.shortMessage || e.message), "err");
+  }
+}
+
+async function escrowAction(kind) {
+  const el = $("dispMsg");
+  try {
+    if (!signer) return alert(t("alert.connectfirst"));
+    bindContracts();
+    if (!escrow) return alert(t("alert.noescrow"));
+    const id = $("actDealId").value.trim();
+    if (!id || !/^\d+$/.test(id)) return alert(t("alert.noid"));
+
+    if (kind === "arbitrate") {
+      const role = await escrow.ARBITRATOR_ROLE();
+      const allowed = await escrow.hasRole(role, account);
+      if (!allowed) return setMsg(el, t("disp.noarb"), "err");
+    }
+
+    let tx;
+    if (kind === "dispute") tx = await escrow.dispute(id);
+    else if (kind === "arbitrate") tx = await escrow.arbitrate(id, $("award").value === "true");
+    else tx = await escrow.timeoutRefund(id);
+
+    setMsg(el, t("msg.txsubmitted") + shortHash(tx.hash), "muted");
+    await tx.wait();
+    setMsg(el, t("disp.done", { x: shortHash(tx.hash) }), "ok");
+    $("qDealId").value = id;
+    queryDeal();
+  } catch (e) {
+    setMsg(el, t("disp.fail") + (e.shortMessage || e.message), "err");
   }
 }
 
@@ -407,6 +549,13 @@ window.addEventListener("DOMContentLoaded", () => {
   $("payFeeBtn").addEventListener("click", payFee);
   $("releaseBtn").addEventListener("click", release);
   $("refreshOrdersBtn").addEventListener("click", refreshOrders);
+  $("loadRwaBtn").addEventListener("click", loadRwa);
+  $("mintBatchBtn").addEventListener("click", mintBatch);
+  $("queryBatchBtn").addEventListener("click", queryBatch);
+  $("queryDealBtn").addEventListener("click", queryDeal);
+  $("raiseDisputeBtn").addEventListener("click", () => escrowAction("dispute"));
+  $("arbitrateBtn").addEventListener("click", () => escrowAction("arbitrate"));
+  $("timeoutRefundBtn").addEventListener("click", () => escrowAction("timeoutRefund"));
   $("mineSaveBtn").addEventListener("click", saveMine);
   $("mineClearBtn").addEventListener("click", clearMine);
   loadMine();

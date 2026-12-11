@@ -1,6 +1,6 @@
 # App / 前端
 
-> PWA 前端：链上结算与信任验证数字基础设施的操作界面。KYC 跳转 KYCPort（只认 kycport.com）。
+> PWA 前端：链上结算与信任验证数字基础设施的操作界面。KYC 身份层为阶段二规划，当前版本不采集实名信息。
 > 定位：平台不售货、不持有库存、不安排物流；界面只呈现结算托管、链上服务付费、结算款释放与存证记录查询。
 
 ## 品牌标识
@@ -16,7 +16,7 @@
 - 比特币主网钱包不支持（Sidra Chain 为 EVM 链）。手机普通浏览器若要直接唤起钱包 App 授权，需后续引入 WalletConnect（申请演示阶段暂不引入）。
 
 ## 多语言（i18n）
-- 五语种：**中文 / English / العربية / Français / Deutsch**。字典在 `i18n.js`（暴露 `window.MIZAN_I18N`），提供 `t(key, vars)` 插值、`applyI18n()`、语言持久化（localStorage）、`<html lang dir>` 同步。88 个文案 key 五语种一一对应。
+- 五语种：**中文 / English / العربية / Français / Deutsch**。字典在 `i18n.js`（暴露 `window.MIZAN_I18N`），提供 `t(key, vars)` 插值、`applyI18n()`、语言持久化（localStorage）、`<html lang dir>` 同步。文案 key 五语种一一对应（含正式条款与存证/仲裁文案）。
 - 切换入口三处：header 语言下拉、设置页下拉、页脚语言 chip；切换后静态文案与动态消息（钱包弹窗、状态提示、错误消息、服务类型）全部重绘。
 - **英语为提案定稿口径**（合规关键句如"不承诺回报/保本/升值""不持库存/物流"逐句对齐提案）。
 - **阿语 / 法语 / 德语为机器翻译草稿**，界面有 draft 标记与页脚提示，待母语人工校对后再对外正式使用。合规关键句虽已核对，仍建议审校。
@@ -32,8 +32,8 @@
 |---|---|---|---|
 | 总览 | `#/overview` | 可用 | 项目定位、统计卡片、快速入口 |
 | 结算托管 | `#/settlement` | 可用 | 链上配置、创建托管、服务付费、释放、结算记录 |
-| 信任存证 | `#/attestation` | 待接入 | mintBatch / getBatch 界面占位 |
-| 争议与仲裁 | `#/dispute` | 待接入 | dispute / arbitrate / timeoutRefund 界面占位 |
+| 信任存证 | `#/attestation` | 可用 | 存证合约配置、哈希上链铸凭证、getBatch 查询（铸造需 MINTER_ROLE） |
+| 争议与仲裁 | `#/dispute` | 可用 | 结算状态查询、发起争议、仲裁裁决、超时退款（裁决需 ARBITRATOR_ROLE） |
 | MIZAN 代币 | `#/token` | 规划中 | 效用代币定位占位（不承诺回报/升值） |
 | 网络与节点 | `#/network` | 规划中 | 网络切换、区块浏览器、区域代表占位 |
 | 设置 | `#/settings` | 规划中 | API 基址、语言、版本信息占位 |
@@ -46,6 +46,8 @@
 - 链上服务付费（Fee.pay，固定明码标价）
 - 释放结算款（Escrow.release）
 - 结算记录查询（链下索引，权威状态以链上为准）
+- 信任存证（RWA.mintBatch 铸造批次凭证 / RWA.getBatch 查询哈希与归属）
+- 争议与仲裁（Escrow.dispute / arbitrate / timeoutRefund，含角色权限预判）
 
 ## 口径
 平台不持有货款、不持有库存、不安排物流、不开展线下业务；底层商业义务由参与方自行履行。标语："开放接入、公平结算 / Open access, fair settlement"。

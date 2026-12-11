@@ -16,6 +16,8 @@ window.MIZAN_CONFIG = {
     "function getDeal(uint256 _dealId) view returns (tuple(address buyer, address seller, uint256 amount, bool released, bool disputed, bool refunded, uint256 createdAt, uint256 timeoutAt, bool exists))",
     "function nextDealId() view returns (uint256)",
     "function defaultTimeout() view returns (uint256)",
+    "function hasRole(bytes32 role, address account) view returns (bool)",
+    "function ARBITRATOR_ROLE() view returns (bytes32)",
     "event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount, uint256 timeoutAt)",
     "event DealReleased(uint256 indexed dealId, address indexed seller, uint256 amount)",
     "event DealRefunded(uint256 indexed dealId, address indexed buyer, uint256 amount)",
@@ -33,6 +35,9 @@ window.MIZAN_CONFIG = {
     "function mintBatch(bytes32 _inspectionHash) returns (uint256 batchId)",
     "function getBatch(uint256 _batchId) view returns (tuple(bytes32 inspectionHash, address producer, uint256 createdAt, bool exists))",
     "function ownerOfBatch(uint256 _batchId) view returns (address)",
+    "function nextBatchId() view returns (uint256)",
+    "function hasRole(bytes32 role, address account) view returns (bool)",
+    "function MINTER_ROLE() view returns (bytes32)",
     "event BatchMinted(uint256 indexed batchId, address indexed producer, bytes32 inspectionHash)",
   ],
 

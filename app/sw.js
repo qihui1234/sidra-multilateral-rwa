@@ -1,13 +1,16 @@
 // MIZAN PWA Service Worker - 简单的 cache-first 离线壳
-const CACHE_NAME = 'mizan-v1';
+const CACHE_NAME = 'mizan-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/config.js',
+  '/i18n.js',
   '/app.js',
   '/styles.css',
+  '/manifest.json',
   '/assets/logo-MIZAN.png',
-  '/assets/logo-MIZAN-透明.png'
+  '/assets/logo-MIZAN-透明.png',
+  '/assets/brand-mizan.png'
 ];
 
 self.addEventListener('install', (event) => {

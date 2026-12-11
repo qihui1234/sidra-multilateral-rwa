@@ -43,6 +43,19 @@ Smart Contracts (Sidra Chain)
 - 权威状态以链上合约为准，链下索引仅供查询。
 - 结算通道币种与官方规则：申请阶段不预设、不写死，成为平台项目后按官方口径对接。
 
+### 当前演示入口与迁移目标 / Current demo entry vs. migration target
+
+> 仓库内存在两套技术栈，请勿混淆——它们是「现在能跑的演示」与「下一阶段的迁移目标」的关系，不是重复建设。
+
+| 层次 | 当前演示入口（可运行） | 下一阶段迁移目标（骨架 / 未接线） |
+|---|---|---|
+| 前端 | `app/`（原生 JS + ethers.js v6，同源托管，当前实际演示的 APP） | `apps/web/`（React + wagmi/viem + Vite + Tailwind，尚未接线） |
+| 后端 | `backend/`（Express，`/api/config` + `/api/orders`，JSON 订单簿） | `services/api/`（TypeScript BFF，预留 `/api/disputes`、`/api/batches`） |
+
+- **审核方请先看 `app/` + `backend/`**：这是当前唯一能跑通 createDeal → payFee → release 主线的组合，启动方式见 `QUICKSTART.md` 与 `start-backend.bat`。
+- `apps/web/` 与 `services/api/` 是同一套业务的工程化升级方向，保留代码以展示路线图，但**当前不作为演示入口，也不代表已交付功能**。
+- 迁移完成后会更新本表并把演示入口切到 `apps/web/`，届时 `app/` 归档为参考实现。
+
 ---
 
 ## 3. 收费原则 / Fee Principles

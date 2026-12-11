@@ -50,10 +50,10 @@
         <span class="nav-ico">⇄</span><span data-i18n="nav.settlement">结算托管</span><span class="nav-state" data-i18n="nav.state.ready">可用</span>
       </a>
       <a href="#/attestation" class="nav-item" data-view="attestation">
-        <span class="nav-ico">◈</span><span data-i18n="nav.attestation">信任存证</span><span class="nav-soon" data-i18n="nav.state.soon">待接入</span>
+        <span class="nav-ico">◈</span><span data-i18n="nav.attestation">信任存证</span><span class="nav-state" data-i18n="nav.state.ready">可用</span>
       </a>
       <a href="#/dispute" class="nav-item" data-view="dispute">
-        <span class="nav-ico">⚖</span><span data-i18n="nav.dispute">争议与仲裁</span><span class="nav-soon" data-i18n="nav.state.soon">待接入</span>
+        <span class="nav-ico">⚖</span><span data-i18n="nav.dispute">争议与仲裁</span><span class="nav-state" data-i18n="nav.state.ready">可用</span>
       </a>
 
       <p class="nav-group" data-i18n="nav.g.eco">生态与治理</p>
@@ -86,7 +86,7 @@
             平台不持有、不经手任何货款，也不持有库存或安排物流。
           </p>
           <div class="stat-grid">
-            <div class="stat"><div class="stat-k" data-i18n="ov.k.current">当前栏目</div><div class="stat-v" data-i18n="ov.v.count">8 个</div><div class="stat-s" data-i18n="ov.s.count">1 可用 · 7 待填充</div></div>
+            <div class="stat"><div class="stat-k" data-i18n="ov.k.current">当前栏目</div><div class="stat-v" data-i18n="ov.v.count">10 个</div><div class="stat-s" data-i18n="ov.s.count">3 可用 · 7 待填充</div></div>
             <div class="stat"><div class="stat-k" data-i18n="ov.k.wallet">钱包</div><div class="stat-v" id="statWallet" data-i18n="hdr.notconnected">未连接</div><div class="stat-s" data-i18n="ov.s.wallet">TP / 小狐狸等 EVM 钱包</div></div>
             <div class="stat"><div class="stat-k" data-i18n="ov.k.orders">结算记录</div><div class="stat-v" id="statOrders">—</div><div class="stat-s" data-i18n="ov.s.orders">链下索引 · 链上为准</div></div>
             <div class="stat"><div class="stat-k" data-i18n="ov.k.config">合约配置</div><div class="stat-v" id="statConfig" data-i18n="ov.v.config">待拉取</div><div class="stat-s" data-i18n="ov.s.config">Escrow / Fee / Treasury</div></div>
@@ -172,34 +172,65 @@
           </section>
         </section>
 
-        <!-- ==================== 信任存证（占位） ==================== -->
+        <!-- ==================== 信任存证（已接入合约） ==================== -->
         <section class="view" data-view="attestation" hidden>
-          <div class="placeholder-hero">
-            <div class="ph-ico">◈</div>
-            <h2 data-i18n="att.title">信任存证</h2>
-            <span class="ph-tag" data-i18n="ph.ready">框架已就位 · 内容待接入</span>
-            <p class="muted" data-i18n-html="att.desc">第三方验证结果与批次凭证以哈希形式上链，隐私数据链下加密。对应合约 <code>mintBatch</code> / <code>getBatch</code> 已就绪，界面待接入。</p>
-          </div>
-          <div class="placeholder-list">
-            <div class="ph-item"><b data-i18n="att.i1.b">批次凭证铸造</b><span class="muted" data-i18n="att.i1.s">mintBatch(inspectionHash) → batchId</span></div>
-            <div class="ph-item"><b data-i18n="att.i2.b">存证查询</b><span class="muted" data-i18n="att.i2.s">getBatch(batchId) 校验哈希与归属</span></div>
-            <div class="ph-item"><b data-i18n="att.i3.b">验证机构白名单</b><span class="muted" data-i18n="att.i3.s">规划中 · 权限与准入</span></div>
-          </div>
+          <section class="card">
+            <h2 data-i18n="att.config.title">链上存证配置</h2>
+            <div class="grid">
+              <div><label data-i18n="att.rwa">存证合约（RWA）</label><input id="rwaAddr" data-i18n-placeholder="st.ph.addr" placeholder="0x..." /></div>
+            </div>
+            <div class="row"><button id="loadRwaBtn" class="ghost" data-i18n="att.load">从后端拉取存证合约地址</button><span id="rwaMsg" class="muted"></span></div>
+            <p class="muted hint" data-i18n="att.config.hint">合约地址也可从 /api/config 读取；铸造凭证需 MINTER_ROLE 权限。</p>
+          </section>
+          <section class="card">
+            <h2 data-i18n="att.mint.title">① 检验哈希上链 · 铸造批次凭证</h2>
+            <div class="grid">
+              <div><label data-i18n="att.hash">检验结果哈希（32 字节，0x 开头）</label><input id="inspectHash" placeholder="0x..." /></div>
+            </div>
+            <div class="row"><button id="mintBatchBtn" data-i18n="att.mint.btn">铸造批次凭证</button><span id="mintMsg" class="muted"></span></div>
+            <p class="muted hint" data-i18n="att.mint.hint">仅哈希上链，隐私数据留在链下。未获授权的地址将无法铸造。</p>
+          </section>
+          <section class="card">
+            <h2 data-i18n="att.query.title">② 存证查询 · 校验哈希与归属</h2>
+            <div class="grid">
+              <div><label data-i18n="att.batchid">批次编号（Batch ID）</label><input id="batchId" placeholder="1" /></div>
+            </div>
+            <div class="row"><button id="queryBatchBtn" class="ghost" data-i18n="att.query.btn">查询凭证</button><span id="batchMsg" class="muted"></span></div>
+            <div id="batchResult" class="result-box" hidden></div>
+          </section>
         </section>
 
-        <!-- ==================== 争议仲裁（占位） ==================== -->
+        <!-- ==================== 争议与仲裁（已接入合约） ==================== -->
         <section class="view" data-view="dispute" hidden>
-          <div class="placeholder-hero">
-            <div class="ph-ico">⚖</div>
-            <h2 data-i18n="disp.title">争议与仲裁</h2>
-            <span class="ph-tag" data-i18n="ph.ready">框架已就位 · 内容待接入</span>
-            <p class="muted" data-i18n-html="disp.desc">争议发起与裁决记录全部上链，形成可审计的中立记录。对应合约函数 <code>dispute</code> / <code>arbitrate</code> / <code>timeoutRefund</code> 已就绪。</p>
-          </div>
-          <div class="placeholder-list">
-            <div class="ph-item"><b data-i18n="disp.i1.b">发起争议</b><span class="muted" data-i18n="disp.i1.s">dispute(dealId) · 冻结放款</span></div>
-            <div class="ph-item"><b data-i18n="disp.i2.b">仲裁裁决</b><span class="muted" data-i18n="disp.i2.s">arbitrate(dealId, buyerWins)</span></div>
-            <div class="ph-item"><b data-i18n="disp.i3.b">超时退款</b><span class="muted" data-i18n="disp.i3.s">timeoutRefund(dealId)</span></div>
-          </div>
+          <section class="card">
+            <h2 data-i18n="disp.query.title">① 结算状态查询</h2>
+            <div class="grid">
+              <div><label data-i18n="st.dealid">结算编号（Deal ID）</label><input id="qDealId" placeholder="1" /></div>
+            </div>
+            <div class="row"><button id="queryDealBtn" class="ghost" data-i18n="disp.query.btn">查询状态</button><span id="qDealMsg" class="muted"></span></div>
+            <div id="dealResult" class="result-box" hidden></div>
+            <p class="muted hint" data-i18n="disp.query.hint">权威状态以链上合约为准，此处只读展示。</p>
+          </section>
+          <section class="card">
+            <h2 data-i18n="disp.act.title">② 发起争议 · 裁决 · 超时退款</h2>
+            <div class="grid">
+              <div>
+                <label data-i18n="st.dealid">结算编号（Deal ID）</label>
+                <input id="actDealId" placeholder="1" />
+              </div>
+              <div>
+                <label data-i18n="disp.win">裁决结果（仅仲裁员）</label>
+                <select id="award"><option value="true" data-i18n="disp.win.buyer">买方胜 · 退款</option><option value="false" data-i18n="disp.win.seller">卖方胜 · 放款</option></select>
+              </div>
+            </div>
+            <div class="row">
+              <button id="raiseDisputeBtn" data-i18n="disp.i1.b">发起争议</button>
+              <button id="arbitrateBtn" data-i18n="disp.i2.b">仲裁裁决</button>
+              <button id="timeoutRefundBtn" class="ghost" data-i18n="disp.i3.b">超时退款</button>
+            </div>
+            <div class="row"><span id="dispMsg" class="muted"></span></div>
+            <p class="muted hint" data-i18n="disp.act.hint">发起争议限参与方；裁决限 ARBITRATOR_ROLE；超时退款限买方且已过时限。操作均链上留痕。</p>
+          </section>
         </section>
 
         <!-- ==================== MIZAN 代币（占位） ==================== -->
