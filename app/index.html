@@ -68,6 +68,9 @@
       <a href="#/settings" class="nav-item" data-view="settings">
         <span class="nav-ico">⚙</span><span data-i18n="nav.settings">设置</span><span class="nav-soon" data-i18n="nav.state.planned">规划中</span>
       </a>
+      <a href="#/mine" class="nav-item" data-view="mine">
+        <span class="nav-ico">🔒</span><span data-i18n="nav.mine">我的页面</span><span class="nav-state" data-i18n="nav.state.private">私密</span>
+      </a>
 
       <div class="sidebar-foot">
         <span class="muted" data-i18n="nav.foot">纯数字基础设施 · 内容持续填充中</span>
@@ -256,12 +259,48 @@
             </div>
           </div>
         </section>
+
+        <!-- ==================== 我的页面（私人空间） ==================== -->
+        <section class="view" data-view="mine" hidden>
+          <div class="card">
+            <h2 data-i18n="mine.title">我的页面</h2>
+            <p class="muted hint mine-private" data-i18n="mine.private">私人空间 · 平台不可见</p>
+            <p class="muted" data-i18n="mine.desc">客户私人空间。此处填写的资料仅保存在你的浏览器本地，平台/官方无法读取、上传或查看。请勿在此存放高度敏密的凭证与私钥。</p>
+            <textarea id="mineNotes" rows="6" placeholder="在此记录你的私人备注……"></textarea>
+            <div class="row">
+              <button id="mineSaveBtn" data-i18n="mine.save">保存到本地</button>
+              <button id="mineClearBtn" class="ghost" data-i18n="mine.clear">清空本地内容</button>
+              <span id="mineMsg" class="muted"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 隐私保护条款 ==================== -->
+        <section class="view" data-view="privacy" hidden>
+          <div class="card">
+            <h2 data-i18n="priv.title">隐私保护条款</h2>
+            <p class="muted" data-i18n-html="priv.desc"></p>
+          </div>
+        </section>
+
+        <!-- ==================== 用户须知 ==================== -->
+        <section class="view" data-view="terms" hidden>
+          <div class="card">
+            <h2 data-i18n="terms.title">用户须知</h2>
+            <p class="muted" data-i18n-html="terms.desc"></p>
+          </div>
+        </section>
       </main>
     </div>
   </div>
 
   <footer>
     <span class="muted" data-i18n="foot.text">未审计示例 · 仅供测试网验证 · 平台不持有货款、不持有库存、不安排物流</span>
+    <div class="foot-links" style="margin-top:8px">
+      <a href="#/privacy" class="muted" data-i18n="footer.privacy">隐私保护条款</a>
+      <span class="muted" style="margin:0 8px">·</span>
+      <a href="#/terms" class="muted" data-i18n="footer.terms">用户须知</a>
+    </div>
     <div class="foot-langs" aria-label="Language">
       <button type="button" class="lang-chip" data-lang="zh">中文</button>
       <button type="button" class="lang-chip" data-lang="en">EN</button>

@@ -31,6 +31,8 @@
       "nav.overview": "总览", "nav.settlement": "结算托管", "nav.attestation": "信任存证",
       "nav.dispute": "争议与仲裁", "nav.token": "MIZAN 代币", "nav.network": "网络与节点", "nav.settings": "设置",
       "nav.state.ready": "可用", "nav.state.soon": "待接入", "nav.state.planned": "规划中",
+      "nav.state.private": "私密",
+      "nav.mine": "我的页面",
       "nav.foot": "纯数字基础设施 · 内容持续填充中",
 
       "ov.intro": "MIZAN 提供纯数字化的链上结算通道与信任存证服务。资金在参与方与智能合约之间直接流转，平台不持有、不经手任何货款，也不持有库存或安排物流。",
@@ -116,6 +118,17 @@
       "svc.0": "验证结果上链存证", "svc.1": "批次凭证铸造（数字存证）", "svc.2": "优先展示（数字服务）",
       "svc.3": "争议裁决记录", "svc.4": "结算通道技术服务",
 
+      "mine.title": "我的页面",
+      "mine.desc": "客户私人空间。此处填写的资料仅保存在你的浏览器本地，平台/官方无法读取、上传或查看。请勿在此存放高度敏密的凭证与私钥。",
+      "mine.save": "保存到本地",
+      "mine.clear": "清空本地内容",
+      "mine.private": "私人空间 · 平台不可见",
+      "priv.title": "隐私保护条款",
+      "priv.desc": "MIZAN 平台不持有货款、不持有库存、不安排物流。你的“我的页面”内容仅保存在你自己的浏览器本地，官方不收集、不上传、不查看。链上数据仅为结算托管、服务费与存证哈希，不含个人身份隐私。",
+      "terms.title": "用户须知",
+      "terms.desc": "本 APP 为未审计示例，仅供测试网验证。使用前请自行保管钱包助记词与私钥，平台不代管资金、不承担交易对手风险、不承诺回报或升值。MIZAN 代币定位为效用代币，不承诺固定回报、保本或升值，亦无股东分红。",
+      "footer.privacy": "隐私保护条款",
+      "footer.terms": "用户须知",
       "i18n.draft": "草稿",
       "common.sameorigin": "同源", "i18n.switch": "切换语言"
     },
@@ -132,6 +145,8 @@
       "nav.overview": "Overview", "nav.settlement": "Settlement Escrow", "nav.attestation": "Trust Attestation",
       "nav.dispute": "Disputes & Arbitration", "nav.token": "MIZAN Token", "nav.network": "Network & Nodes", "nav.settings": "Settings",
       "nav.state.ready": "Live", "nav.state.soon": "Coming soon", "nav.state.planned": "Planned",
+      "nav.state.private": "Private",
+      "nav.mine": "My Page",
       "nav.foot": "Pure digital infrastructure · continuously filled in",
 
       "ov.intro": "MIZAN provides fully digital on-chain settlement channels and trust-attestation services. Value flows directly between counterparties and smart contracts; the platform never holds or handles funds, inventory, or logistics.",
@@ -217,6 +232,17 @@
       "svc.0": "Verification result anchoring", "svc.1": "Batch credential minting (digital attestation)", "svc.2": "Priority display (digital service)",
       "svc.3": "Dispute ruling record", "svc.4": "Settlement channel technical service",
 
+      "mine.title": "My Page",
+      "mine.desc": "Customer private space. Content entered here is stored only in your browser's local storage; the platform/official cannot read, upload, or view it. Do not store highly sensitive credentials or private keys here.",
+      "mine.save": "Save locally",
+      "mine.clear": "Clear local content",
+      "mine.private": "Private space · Platform cannot see",
+      "priv.title": "Privacy Policy",
+      "priv.desc": "The MIZAN platform does not hold funds, inventory, or arrange logistics. Your \"My Page\" content is stored only in your own browser's local storage; the official does not collect, upload, or view it. On-chain data covers settlement escrow, service fees, and attestation hashes only, without personal identity privacy.",
+      "terms.title": "Terms of Service",
+      "terms.desc": "This APP is an unaudited sample for testnet verification only. Before use, keep your wallet mnemonic and private keys safe; the platform does not custody funds, bear counterparty risk, or promise returns or appreciation. MIZAN token is positioned as a utility token; no fixed return, capital guarantee, value guarantee, or shareholder dividends.",
+      "footer.privacy": "Privacy Policy",
+      "footer.terms": "Terms of Service",
       "i18n.draft": "draft",
       "common.sameorigin": "same origin", "i18n.switch": "Switch language"
     },
@@ -233,6 +259,8 @@
       "nav.overview": "الرئيسية", "nav.settlement": "حجز التسوية", "nav.attestation": "توثيق الثقة",
       "nav.dispute": "النزاعات والتحكيم", "nav.token": "رمز MIZAN", "nav.network": "الشبكة والعُقد", "nav.settings": "الإعدادات",
       "nav.state.ready": "متاح", "nav.state.soon": "قريباً", "nav.state.planned": "مخطط",
+      "nav.state.private": "خاص",
+      "nav.mine": "صفحتي",
       "nav.foot": "بنية رقمية خالصة · تُستكمل المحتويات تدريجياً",
 
       "ov.intro": "توفّر MIZAN قنوات تسوية رقمية بالكامل على السلسلة وخدمات توثيق الثقة. تتدفق القيمة مباشرة بين الأطراف والعقود الذكية، ولا تحتفظ المنصة بأي أموال أو مخزون ولا ترتب لوجستيات.",
@@ -334,6 +362,8 @@
       "nav.overview": "Accueil", "nav.settlement": "Séquestre de règlement", "nav.attestation": "Attestation de confiance",
       "nav.dispute": "Litiges et arbitrage", "nav.token": "Jeton MIZAN", "nav.network": "Réseau et nœuds", "nav.settings": "Paramètres",
       "nav.state.ready": "Actif", "nav.state.soon": "Bientôt", "nav.state.planned": "Prévu",
+      "nav.state.private": "Privé",
+      "nav.mine": "Ma page",
       "nav.foot": "Infrastructure purement numérique · contenus complétés progressivement",
 
       "ov.intro": "MIZAN fournit des canaux de règlement entièrement numériques on-chain et des services d'attestation de confiance. La valeur circule directement entre les parties et les contrats intelligents ; la plateforme ne détient ni ne gère fonds, stocks ou logistique.",
@@ -419,6 +449,17 @@
       "svc.0": "Ancrage du résultat de vérification", "svc.1": "Frappe de certificat de lot (attestation numérique)", "svc.2": "Affichage prioritaire (service numérique)",
       "svc.3": "Enregistrement de décision arbitrale", "svc.4": "Service technique de canal de règlement",
 
+      "mine.title": "Ma page",
+      "mine.desc": "Espace client privé. Le contenu saisi ici est stocké uniquement dans le stockage local de votre navigateur ; la plateforme/l'officiel ne peut ni le lire, ni l'uploader, ni le consulter. N'y stockez pas d'identifiants ou de clés privées hautement sensibles.",
+      "mine.save": "Enregistrer localement",
+      "mine.clear": "Effacer le contenu local",
+      "mine.private": "Espace privé · La plateforme ne voit pas",
+      "priv.title": "Politique de confidentialité",
+      "priv.desc": "La plateforme MIZAN ne détient ni fonds ni stock et n'organise aucune logistique. Le contenu de votre « Ma page » est stocké uniquement dans votre propre navigateur ; l'officiel ne le collecte, ne le téléverse ni ne le consulte. Les données on-chain couvrent uniquement le séquestre de règlement, les frais de service et les hachages d'attestation, sans vie privée d'identité personnelle.",
+      "terms.title": "Conditions d'utilisation",
+      "terms.desc": "Cette application est un exemple non audité destiné uniquement à la vérification sur testnet. Avant toute utilisation, conservez vous-même votre phrase mnémonique et votre clé privée ; la plateforme n'est pas dépositaire des fonds, ne supporte pas le risque de contrepartie et ne promet aucun rendement ni aucune plus-value. Le jeton MIZAN est positionné comme un jeton d'utilité ; aucun rendement garanti, aucune garantie de capital ou de valeur, ni aucun dividende d'actionnaire.",
+      "footer.privacy": "Politique de confidentialité",
+      "footer.terms": "Conditions d'utilisation",
       "i18n.draft": "brouillon",
       "common.sameorigin": "même origine", "i18n.switch": "Changer de langue"
     },
@@ -435,6 +476,8 @@
       "nav.overview": "Start", "nav.settlement": "Abrechnungs-Treuhand", "nav.attestation": "Vertrauensbestätigung",
       "nav.dispute": "Streit & Schiedsverfahren", "nav.token": "MIZAN-Token", "nav.network": "Netzwerk & Knoten", "nav.settings": "Einstellungen",
       "nav.state.ready": " Aktiv", "nav.state.soon": "Bald", "nav.state.planned": "Geplant",
+      "nav.state.private": "Privat",
+      "nav.mine": "Meine Seite",
       "nav.foot": "Rein digitale Infrastruktur · Inhalte werden fortlaufend ergänzt",
 
       "ov.intro": "MIZAN bietet vollständig digitale On-Chain-Abrechnungskanäle und Vertrauensbestätigungs-Dienste. Wert fließt direkt zwischen den Parteien und Smart Contracts; die Plattform hält oder verwahrt weder Gelder, Inventar noch Logistik.",

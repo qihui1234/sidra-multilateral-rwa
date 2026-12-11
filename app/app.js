@@ -34,7 +34,7 @@ function setMsg(el, text, kind) {
 
 // ---- 栏目路由（APP 骨架）-------------------------------------------------
 // 用 hash 切换栏目，手机刷新/前进后退都能保持当前栏目。
-const VIEWS = ["overview", "settlement", "attestation", "dispute", "token", "network", "settings"];
+const VIEWS = ["overview", "settlement", "attestation", "dispute", "token", "network", "settings", "mine", "privacy", "terms"];
 
 function switchView(name) {
   if (!VIEWS.includes(name)) name = "overview";
@@ -358,6 +358,30 @@ function applyLanguage() {
   if ($("walletModal") && !$("walletModal").hidden) renderWalletList();
 }
 
+function loadMine() {
+  const el = $("mineNotes");
+  if (!el) return;
+  try { el.value = localStorage.getItem("mizan.mine.notes") || ""; } catch (_) {}
+  $("mineMsg").textContent = "";
+}
+function saveMine() {
+  const el = $("mineNotes");
+  if (!el) return;
+  try {
+    localStorage.setItem("mizan.mine.notes", el.value || "");
+    setMsg($("mineMsg"), "已保存到你的浏览器本地，平台不可见", "ok");
+  } catch (e) {
+    setMsg($("mineMsg"), "保存失败：" + e.message, "err");
+  }
+}
+function clearMine() {
+  const el = $("mineNotes");
+  if (!el) return;
+  el.value = "";
+  try { localStorage.removeItem("mizan.mine.notes"); } catch (_) {}
+  setMsg($("mineMsg"), "已清空本地内容", "ok");
+}
+
 function bindLangSwitchers() {
   document.querySelectorAll("[data-lang-select]").forEach((sel) => {
     sel.value = I18N.getLang();
@@ -383,5 +407,8 @@ window.addEventListener("DOMContentLoaded", () => {
   $("payFeeBtn").addEventListener("click", payFee);
   $("releaseBtn").addEventListener("click", release);
   $("refreshOrdersBtn").addEventListener("click", refreshOrders);
+  $("mineSaveBtn").addEventListener("click", saveMine);
+  $("mineClearBtn").addEventListener("click", clearMine);
+  loadMine();
   refreshOrders();
 });
