@@ -65,11 +65,9 @@ header {
   header { padding: 10px 14px; gap: 8px; }
   .logo { height: 56px; flex: 0 0 auto; }
   .brand-text { padding: 0 4px; }
-  .brand-name { font-size: 17px; letter-spacing: 3px; }
-  .brand-tag { font-size: 9px; letter-spacing: 0; margin-top: 3px; white-space: normal; }
-  /* 窄屏只显示本地短名，完整标语会被右侧按钮挤断，故隐藏 */
-  .brand-tag-en { display: none; }
-  .wallet { gap: 8px; flex: 0 0 auto; }
+  .brand-name { font-size: 16px; letter-spacing: 2px; }
+  .brand-tag { font-size: 9px; letter-spacing: 0; margin-top: 2px; white-space: nowrap; }
+  .wallet { gap: 6px; flex: 0 0 auto; }
   .connect-square { width: 52px; height: 52px; font-size: 12px; }
   .wallet button { white-space: nowrap; padding: 8px 12px; font-size: 13px; }
   .wallet button.connect-square { padding: 0; }
@@ -469,6 +467,19 @@ html[dir="rtl"] .stat-grid { direction: rtl; }
 html[dir="rtl"] .foot-langs { direction: ltr; }
 
 @media (max-width: 640px) {
-  .lang-select { max-width: 76px; padding: 7px 6px; font-size: 12px; }
+  /* 语言框竖排：语言名两字上下排列，横向只占一字宽，把空间让给品牌标语 */
+  .lang-select {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    max-width: none;
+    width: 30px;
+    height: 52px;
+    padding: 3px 2px;
+    font-size: 12px;
+    letter-spacing: 0;
+    line-height: 1.05;
+    margin-top: 0;
+    margin-left: 0;
+  }
   .foot-langs { gap: 6px; }
 }
