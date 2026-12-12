@@ -23,7 +23,7 @@
       "doc.title": "MIZAN · 链上结算与信任验证基础设施",
       "doc.desc": "MIZAN — 建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施。平台不持有货款、不持有库存、不安排物流。",
       "brand.alt": "MIZAN 天平通证 · 链上结算与信任验证基础设施",
-      "brand.tag": "天平通证 · TOWARD FAIR TRADE",
+      "brand.tag": "天平通证 · TOWARD FAIR TRADE", "brand.tag.short": "天平通证", "brand.tag.en": " · TOWARD FAIR TRADE",
       "hdr.connect.a": "连接", "hdr.connect.b": "钱包", "hdr.connect.title": "连接钱包",
       "hdr.notconnected": "未连接", "hdr.menu": "展开栏目", "hdr.lang": "语言",
 
@@ -186,7 +186,7 @@
       "doc.title": "MIZAN · On-Chain Settlement & Trust Verification Infrastructure",
       "doc.desc": "MIZAN — a fully digital on-chain settlement and trust-verification infrastructure built on Sidra Chain. The platform never holds funds, inventory, or arranges logistics.",
       "brand.alt": "MIZAN Balance Token · On-Chain Settlement & Trust Verification Infrastructure",
-      "brand.tag": "Balance Token · TOWARD FAIR TRADE",
+      "brand.tag": "Balance Token · TOWARD FAIR TRADE", "brand.tag.short": "Balance Token", "brand.tag.en": " · TOWARD FAIR TRADE",
       "hdr.connect.a": "Connect", "hdr.connect.b": "Wallet", "hdr.connect.title": "Connect wallet",
       "hdr.notconnected": "Not connected", "hdr.menu": "Open sections", "hdr.lang": "Language",
 
@@ -349,7 +349,7 @@
       "doc.title": "MIZAN · بنية تسوية على السلسلة والتحقق من الثقة",
       "doc.desc": "MIZAN — بنية رقمية بالكامل للتسوية على السلسلة والتحقق من الثقة، مبنية على سلسلة Sidra. لا تحتفظ المنصة بالأموال أو المخزون ولا ترتب اللوجستيات.",
       "brand.alt": "MIZAN رمز الميزان · بنية التسوية على السلسلة والتحقق من الثقة",
-      "brand.tag": "رمز الميزان · نحـو تجارة عادلة",
+      "brand.tag": "رمز الميزان · نحـو تجارة عادلة", "brand.tag.short": "رمز الميزان", "brand.tag.en": " · نحـو تجارة عادلة",
       "hdr.connect.a": "اتصل", "hdr.connect.b": "بالمحفظة", "hdr.connect.title": "اتصل بالمحفظة",
       "hdr.notconnected": "غير متصل", "hdr.menu": "فتح الأقسام", "hdr.lang": "اللغة",
 
@@ -512,7 +512,7 @@
       "doc.title": "MIZAN · Infrastructure de règlement on-chain et de vérification de confiance",
       "doc.desc": "MIZAN — une infrastructure entièrement numérique de règlement et de vérification de confiance on-chain, construite sur Sidra Chain. La plateforme ne détient ni fonds ni stocks et n'organise aucune logistique.",
       "brand.alt": "MIZAN Jeton Balance · Infrastructure de règlement et de vérification de confiance on-chain",
-      "brand.tag": "Jeton Balance · VERS UN COMMERCE ÉQUITABLE",
+      "brand.tag": "Jeton Balance · VERS UN COMMERCE ÉQUITABLE", "brand.tag.short": "Jeton Balance", "brand.tag.en": " · VERS UN COMMERCE ÉQUITABLE",
       "hdr.connect.a": "Connecter", "hdr.connect.b": "portefeuille", "hdr.connect.title": "Connecter le portefeuille",
       "hdr.notconnected": "Non connecté", "hdr.menu": "Ouvrir les sections", "hdr.lang": "Langue",
 
@@ -675,7 +675,7 @@
       "doc.title": "MIZAN · On-Chain-Abrechnung & Vertrauensverifizierungs-Infrastruktur",
       "doc.desc": "MIZAN — eine vollständig digitale Infrastruktur für On-Chain-Abrechnung und Vertrauensverifizierung auf Sidra Chain. Die Plattform hält weder Gelder noch Inventar und organisiert keine Logistik.",
       "brand.alt": "MIZAN Waage-Token · On-Chain-Abrechnung & Vertrauensverifizierung",
-      "brand.tag": "Waage-Token · FÜR FAIREN HANDEL",
+      "brand.tag": "Waage-Token · FÜR FAIREN HANDEL", "brand.tag.short": "Waage-Token", "brand.tag.en": " · FÜR FAIREN HANDEL",
       "hdr.connect.a": "Wallet", "hdr.connect.b": "verbinden", "hdr.connect.title": "Wallet verbinden",
       "hdr.notconnected": "Nicht verbunden", "hdr.menu": "Bereiche öffnen", "hdr.lang": "Sprache",
 

@@ -66,7 +66,9 @@ header {
   .logo { height: 56px; flex: 0 0 auto; }
   .brand-text { padding: 0 4px; }
   .brand-name { font-size: 17px; letter-spacing: 3px; }
-  .brand-tag { font-size: 9px; letter-spacing: 0; margin-top: 3px; }
+  .brand-tag { font-size: 9px; letter-spacing: 0; margin-top: 3px; white-space: normal; }
+  /* 窄屏只显示本地短名，完整标语会被右侧按钮挤断，故隐藏 */
+  .brand-tag-en { display: none; }
   .wallet { gap: 8px; flex: 0 0 auto; }
   .connect-square { width: 52px; height: 52px; font-size: 12px; }
   .wallet button { white-space: nowrap; padding: 8px 12px; font-size: 13px; }
@@ -266,15 +268,26 @@ textarea:focus { border-color: var(--gold); }
     width: 100%;
     flex: none;
     position: static;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 4px;
-    overflow-x: auto;
-    padding: 8px;
-    -webkit-overflow-scrolling: touch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 10px;
   }
   .sidebar .nav-group, .sidebar-foot { display: none; }
-  .nav-item { flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; }
+  .nav-item {
+    justify-content: center;
+    white-space: nowrap;
+    padding: 9px 4px;
+    font-size: 12px;
+    margin: 0;
+    gap: 4px;
+  }
+  .nav-ico { width: auto; }
+  /* 手机端 8 个栏目一次排开；私密入口用金色边框凸显 */
+  .nav-item[data-view="mine"] {
+    border-color: rgba(212, 175, 55, 0.45);
+    color: var(--gold-2);
+  }
   .nav-soon, .nav-state { display: none; }
   .ph-item { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
