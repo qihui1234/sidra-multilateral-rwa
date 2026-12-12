@@ -467,17 +467,18 @@ html[dir="rtl"] .stat-grid { direction: rtl; }
 html[dir="rtl"] .foot-langs { direction: ltr; }
 
 @media (max-width: 640px) {
-  /* 语言框竖排：语言名两字上下排列，横向只占一字宽，把空间让给品牌标语 */
+  /* 语言框竖排：与连接钱包同为 52×52 方块，两框并排比例一致 */
   .lang-select {
     writing-mode: vertical-rl;
     text-orientation: upright;
     max-width: none;
-    width: 30px;
+    width: 52px;
     height: 52px;
-    padding: 3px 2px;
-    font-size: 12px;
-    letter-spacing: 0;
-    line-height: 1.05;
+    padding: 5px 0;
+    font-size: 14px;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    text-align: center;
     margin-top: 0;
     margin-left: 0;
   }
