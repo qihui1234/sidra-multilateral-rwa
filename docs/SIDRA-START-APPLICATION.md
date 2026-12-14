@@ -169,23 +169,29 @@ MIZAN demonstrates **significant potential for Shariah compliance**, subject to 
 1. *服务费的利息定性风险* — 若费用随占款金额或时间增长即构成 Riba。应对：合约实现固定费（`flatFee`），写入白皮书与 SHARIAH.md，不随金额/时间变化。→ AAOIFI Fiqh Std. No. 5（Financing）
 2. *合同不确定性（Gharar）* — 若结算/存证服务条款不清即构成 Gharar。应对：链上合约条款公开、服务枚举明码标价、争议裁决有链上记录。→ AAOIFI Shariah Std. No. 1（Contracts）
 3. *教法监督缺位* — 尚未有专职 Shariah board 监督。应对：聘顾问、设监督委员会（对接中）。→ AAOIFI GS 5/2020、6/2008
+4. *验证来源可信度与合规筛选缺位* — 若第三方验证结果无准入标准、不可追溯，可能出现虚假凭证或不合规资产混入（同类交易平台的通行风险点）。应对：建立第三方验证机构白名单，验证结果与批次凭证哈希上链、全流程可追溯且公开可验，平台自身不签发结论。→ AAOIFI Fiqh Std. No. 5、Shariah Std. No. 1
 
 **Recommendations**
 - 把"不随金额×时间增长"的固定费结构写进合约注释与对外文档，形成可审计证据。
 - 建立 Shariah 监督委员会并对费用结构、代币机制出具书面意见。
 - 争议裁决流程链上留痕，避免任意裁量。
+- 正式发布第三方验证机构准入与审查标准，明确白名单机制与凭证哈希存证流程。
 
 **Enhancement Suggestions**
 - 在产生可分配利润前设立 Zakat 预留政策（当前阶段无利润分配，暂无适用金额）。→ AAOIFI Fiqh Std. No. 2（Zakat）
 - 发布季度合规报告与金库支出摘要。
-- 引入第三方验证机构白名单与哈希存证标准。
 - 数据驻留按法域配置，隐私策略公开。
 
 ---
 
 ## 9. Reports / 其他报告
 
-- **Investor Report Analysis**：待平台生成（项目资金用途、里程碑预算、代码可验性已在第 6 节给出）。
+> SidraStart 项目页的 Reports 由平台在上线后生成，共四类；其中仅 AAOIFI 自评由项目方准备（见第 8 节），其余三类平台生成、项目方不预设内容。
+
+- **AAOIFI Standards Compliance**：自评稿见第 8 节，正式评估由平台 / Shariah board 出具。
+- **Investor Report Analysis**：待平台生成（项目资金用途、里程碑预算、代码可验性已在第 6 节给出）。平台报告中的 ROI、盈亏平衡、融资额等数字为模板生成，非项目方承诺。
+- **GSO Standards Compliance**：待平台生成。
+- **SMIIC Standards Compliance**：待平台生成。
 - **公开代码库**：https://github.com/qihui1234/sidra-multilateral-rwa （Public，分支 main，含合约、测试、部署脚本、CI）
 - **技术验证**：`forge test` 111 passed / 0 failed；行覆盖 99.15%、分支 86.90%；Hardhat 3 passing；Solhint 通过。
 
