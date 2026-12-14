@@ -54,8 +54,10 @@ The first verification template targets **3C products (computers, communication 
 
 The platform is infrastructure only: counterparties handle the underlying goods themselves. All deliverables are digital assets — smart contracts, APIs, and on-chain records — publicly verifiable in the open-source repository and on the Sidra Chain explorer.
 
+**Data architecture & integrity** — personally identifiable information (PII) is kept encrypted off-chain and never written to the ledger; only immutable hashes of verification results and batch credentials are anchored on-chain, so any counterparty can independently verify integrity without exposing personal data. This mirrors the SMIIC "off-chain PII with hash-linked on-chain integrity" approach.
+
 **中文对照：**
-MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，提供三项可验证的数字服务：①链上结算通道（合约托管，平台不碰钱）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。首个验证模板场景为 **3C 产品与实用好物**（计算机、通信、消费电子及日常实用商品），是可复制至任意品类的模板，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行交割；全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。
+MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，提供三项可验证的数字服务：①链上结算通道（合约托管，平台不碰钱）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。首个验证模板场景为 **3C 产品与实用好物**（计算机、通信、消费电子及日常实用商品），是可复制至任意品类的模板，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行交割；全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。**数据架构与完整性**：个人身份信息（PII）链下加密、绝不上链，仅将验证结果与批次凭证的不可篡改哈希锚定上链，任何参与方都能在不暴露个人数据的前提下独立校验完整性，对齐 SMIIC「链下 PII + 链上哈希完整性」的思路。
 
 ---
 
@@ -97,6 +99,7 @@ These gaps are especially visible in fast-moving categories such as **3C product
 3. **Riba-free fixed pricing** — 固定明码标价，不随占款金额×时间增长，规避利息红线。
 4. **Open & neutral infrastructure** — 不与客户竞争、不做库存、不偏袒任何一方；合约与 API 全部开源。
 5. **Sidra-native & KYC-ready** — 基于 Sidra Chain，接入 KYCPort 身份层，合规身份内嵌。
+6. **Not a custodial escrow** — 区别于"平台代为保管资金、按占款金额或时长浮动收费"的托管型 escrow：MIZAN 平台**永不持有资金（never custodies funds，零经手）**，价值在参与方与合约之间直接锁定与释放；费用为固定明码标价，与占款金额、锁定时长均无关。这一设计规避了托管模式下常见的资金持有/释放不确定（Gharar）与浮动费用（Riba）风险。
 
 ---
 
@@ -170,12 +173,15 @@ MIZAN demonstrates **significant potential for Shariah compliance**, subject to 
 2. *合同不确定性（Gharar）* — 若结算/存证服务条款不清即构成 Gharar。应对：链上合约条款公开、服务枚举明码标价、争议裁决有链上记录。→ AAOIFI Shariah Std. No. 1（Contracts）
 3. *教法监督缺位* — 尚未有专职 Shariah board 监督。应对：聘顾问、设监督委员会（对接中）。→ AAOIFI GS 5/2020、6/2008
 4. *验证来源可信度与合规筛选缺位* — 若第三方验证结果无准入标准、不可追溯，可能出现虚假凭证或不合规资产混入（同类交易平台的通行风险点）。应对：建立第三方验证机构白名单，验证结果与批次凭证哈希上链、全流程可追溯且公开可验，平台自身不签发结论。→ AAOIFI Fiqh Std. No. 5、Shariah Std. No. 1
+5. *托管资金在锁定期间生息的定性风险* — 若结算通道锁定的资金在等待释放期间被存放生息、投资或产生任何归属平台的收益，即可能构成 Riba。应对：合约锁定的价值仅作原子化锁定与条件释放，不进入任何生息/投资结构、不产生利息，平台收入只来自与金额/时间无关的固定服务费。→ AAOIFI Fiqh Std. No. 5（Financing）
+6. *平台代币被当作交易/投机标的风险* — 若 MIZAN 代币被赋予交易、投机或固定收益预期，可能构成 Maisir 或引入 Gharar（同生态多起通关评估的点名风险）。应对：代币**严格限定为效用凭证（strictly utility-only）**，仅用于支付平台服务、换取存证/凭证等功能，**不作交易标的、不承诺回报、不用于投资增值**，功能范围在 TOKEN.md 与白皮书中明确界定。→ AAOIFI Shariah Std. No. 1（Contracts）
 
 **Recommendations**
 - 把"不随金额×时间增长"的固定费结构写进合约注释与对外文档，形成可审计证据。
 - 建立 Shariah 监督委员会并对费用结构、代币机制出具书面意见。
 - 争议裁决流程链上留痕，避免任意裁量。
 - 正式发布第三方验证机构准入与审查标准，明确白名单机制与凭证哈希存证流程。
+- 在 TOKEN.md 与白皮书中明确"锁定资金不生息"及代币"效用限定、不可交易、不承诺回报"，作为可审计的公开承诺。
 
 **Enhancement Suggestions**
 - 在产生可分配利润前设立 Zakat 预留政策（当前阶段无利润分配，暂无适用金额）。→ AAOIFI Fiqh Std. No. 2（Zakat）
