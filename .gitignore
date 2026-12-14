@@ -45,3 +45,10 @@ Thumbs.db
 
 # Generated images working files (keep only final assets)
 *.tmp.png
+
+# One-off i18n injection / audit leftovers (not deliverables)
+add_i18n_token.py
+add_i18n_v02.py
+backend/orders.js
+scripts/add_i18n_token.py
+scripts/add_i18n_v02.py
