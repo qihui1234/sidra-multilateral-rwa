@@ -13,4 +13,9 @@
 | 7 | 代币分配、释放与交易受 SidraStart 官方规则与 Shariah board 审查约束。 | Token allocation, release, and trading are subject to SidraStart's official rules and Shariah board review. |
 | 8 | 项目信息可能更新，请以最新官方公告为准；如有疑问请咨询专业顾问。 | Project information may be updated; please refer to the latest official announcements and consult a professional advisor if in doubt. |
 
+**许可声明 / License note**
+
+- 仓库根目录的 MIT License 覆盖本仓库全部代码与文档。仓库的存在、其许可协议以及其中代币相关内容，均不构成任何要约、投资合同或代币权益转移。
+- The MIT license at the repository root covers all code and documentation in this repository. The repository, its license, and any token-related content do not constitute any offer, investment contract, or transfer of token equity. Token matters remain governed by item 7.
+
 > 具体条款待法务与官方确认后微调。

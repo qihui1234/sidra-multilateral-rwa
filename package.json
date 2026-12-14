@@ -1,7 +1,7 @@
 {
   "name": "sidra-multilateral-rwa",
   "version": "1.0.0",
-  "description": "Global Multi-Lateral B2B Exchange & On-Chain RWA Settlement Platform",
+  "description": "On-Chain Trade Settlement & Trust Verification Infrastructure (MIZAN)",
   "private": true,
   "workspaces": [
     "apps/*",
