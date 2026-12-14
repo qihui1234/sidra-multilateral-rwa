@@ -1,8 +1,9 @@
 // MIZAN PWA Service Worker - 简单的 cache-first 离线壳
-const CACHE_NAME = 'mizan-v2';
+const CACHE_NAME = 'mizan-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
+  '/vendor/ethers.umd.min.js',
   '/config.js',
   '/i18n.js',
   '/app.js',
@@ -33,6 +34,17 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   // 只缓存 GET 请求
   if (request.method !== 'GET') return;
+  // API 一律网络优先：链上状态与订单不能被旧缓存盖掉；离线才回退缓存
+  const url = new URL(request.url);
+  if (url.origin === location.origin && url.pathname.startsWith('/api/')) {
+    event.respondWith(
+      fetch(request).then((resp) => {
+        if (resp.ok) caches.open(CACHE_NAME).then((c) => c.put(request, resp.clone()));
+        return resp;
+      }).catch(() => caches.match(request))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(request).then((cached) => {

@@ -111,7 +111,9 @@ try {
 console.log("[4/4] DOM id references");
 const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((x) => x[1]));
 const jsIds = new Set([...js.matchAll(/\$\(\s*"([^"]+)"\s*\)/g)].map((x) => x[1]));
-const missingIds = [...jsIds].filter((id) => !htmlIds.has(id));
+// dealCountdown 由查询结果动态生成，不在静态 HTML 中
+const DYNAMIC_IDS = new Set(["dealCountdown"]);
+const missingIds = [...jsIds].filter((id) => !htmlIds.has(id) && !DYNAMIC_IDS.has(id));
 if (missingIds.length) fail("missing DOM ids: " + missingIds.join(", "));
 else ok("all " + jsIds.size + " referenced DOM ids exist");
 

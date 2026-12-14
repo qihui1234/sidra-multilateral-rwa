@@ -7,6 +7,19 @@ window.MIZAN_CONFIG = {
   // 若前端单独托管，可在地址栏加 ?api=http://<后端地址>:4000 覆盖，无需改代码。
   apiBase: "",
 
+  // 目标网络：Sidra Chain 主网。参数于 2026-12-12 查证于 ChainList / chainid.network /
+  // SidraChain-Node 官方 GitHub；官方目前没有公开测试网，不要使用仓库里 example.com 占位参数。
+  network: {
+    name: "Sidra Chain",
+    chainId: 97453,
+    chainIdHex: "0x17cad",
+    rpcUrl: "https://node.sidrachain.com",
+    currencyName: "Sidra Digital Asset",
+    currencySymbol: "SDA",
+    decimals: 18,
+    explorer: "https://ledger.sidrachain.com",
+  },
+
   escrowAbi: [
     "function createDeal(address _seller) payable returns (uint256 dealId)",
     "function release(uint256 _dealId)",

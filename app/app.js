@@ -14,6 +14,12 @@ let account = null;
 let escrow = null;
 let fee = null;
 let rwa = null;
+let activeWalletProvider = null; // 用户选中的钱包 provider（EIP-6963 / injected）
+let readProvider = null;         // 无钱包时的只读 RPC provider
+let currentChainId = null;
+let lastDeal = null;
+let countdownTimer = null;
+const pendingButtons = new Set(); // 防重复提交
 
 const $ = (id) => document.getElementById(id);
 // API 基址优先级：URL 参数 ?api=... > 配置里的 apiBase > 同源（空串）。
@@ -29,7 +35,9 @@ function apiBase() {
 
 function setMsg(el, text, kind) {
   el.className = kind || "muted";
-  el.textContent = text;
+  // 只有自己拼出的区块浏览器链接走 innerHTML；其余一律 textContent，杜绝注入
+  if (typeof text === "string" && text.indexOf("<a ") >= 0) el.innerHTML = text;
+  else el.textContent = text;
 }
 
 // ---- 栏目路由（APP 骨架）-------------------------------------------------
@@ -70,6 +78,42 @@ function setStat(id, text) {
 
 function shortHash(h) {
   return h ? h.slice(0, 10) + "..." : "";
+}
+
+function nativeSymbol() { return cfg.network.currencySymbol || "SDA"; }
+
+function txUrl(hash) {
+  return hash ? cfg.network.explorer.replace(/\/$/, "") + "/tx/" + hash : "";
+}
+
+function txLink(hash) {
+  if (!hash) return "";
+  return '<a href="' + escapeHtml(txUrl(hash)) + '" target="_blank" rel="noopener">' + escapeHtml(shortHash(hash)) + "</a>";
+}
+
+// 防重复提交：交易未确认前锁住按钮，避免连点产生多笔链上交易
+function withLock(btn, task) {
+  if (!btn || pendingButtons.has(btn)) return;
+  pendingButtons.add(btn);
+  btn.disabled = true;
+  const prev = btn.textContent;
+  try {
+    Promise.resolve(task()).finally(() => {
+      pendingButtons.delete(btn);
+      btn.disabled = false;
+      btn.textContent = prev;
+    });
+  } catch (e) {
+    pendingButtons.delete(btn);
+    btn.disabled = false;
+    btn.textContent = prev;
+  }
+}
+
+function writeHeaders() {
+  const token = sessionStorage.getItem("mizan.writeToken") || "";
+  return token ? { "Content-Type": "application/json", "Authorization": "Bearer " + token }
+               : { "Content-Type": "application/json" };
 }
 
 // ---- 钱包发现（EIP-6963）--------------------------------------------------
@@ -168,27 +212,172 @@ function renderWalletList() {
   });
 }
 
+function updateWalletUi(label) {
+  const short = account ? account.slice(0, 6) + "..." + account.slice(-4) : "";
+  setMsg($("walletInfo"), account ? (label ? label + " · " : "") + short : t("hdr.notconnected"), account ? "ok" : "muted");
+  setStat("statWallet", short || t("hdr.notconnected"));
+  const d = $("disconnectBtn");
+  if (d) d.hidden = !account;
+  const only = $("onlyMineOrder");
+  if (only) only.disabled = !account; // 未连接钱包时无法按地址过滤
+}
+
 async function connectWith(walletProvider, label) {
   try {
+    if (!window.ethers) throw new Error(t("err.libload"));
+    activeWalletProvider = walletProvider;
     provider = new ethers.BrowserProvider(walletProvider);
     await provider.send("eth_requestAccounts", []);
     signer = await provider.getSigner();
     account = await signer.getAddress();
-    setMsg($("walletInfo"), (label ? label + " · " : "") + account.slice(0, 6) + "..." + account.slice(-4), "ok");
-    setStat("statWallet", account.slice(0, 6) + "..." + account.slice(-4));
+    updateWalletUi(label);
     bindContracts();
+    subscribeWalletEvents(walletProvider);
+    await checkNetwork();
   } catch (e) {
     setMsg($("walletInfo"), t("msg.connectfail") + (e.shortMessage || e.message), "err");
   }
 }
 
+function subscribeWalletEvents(p) {
+  if (!p || !p.on) return;
+  try {
+    p.on("accountsChanged", onAccountsChanged);
+    p.on("chainChanged", onChainChanged);
+    p.on("disconnect", onWalletDisconnect);
+  } catch (_) { /* 部分钱包不支持 removeListener，忽略 */ }
+}
+
+async function onAccountsChanged(accounts) {
+  if (!accounts || !accounts.length) return disconnectWallet();
+  account = accounts[0];
+  provider = activeWalletProvider ? new ethers.BrowserProvider(activeWalletProvider) : provider;
+  signer = provider ? await provider.getSigner() : null;
+  updateWalletUi();
+  bindContracts();
+  await checkNetwork();
+  refreshOrders();
+}
+
+async function onChainChanged() {
+  if (activeWalletProvider) {
+    provider = new ethers.BrowserProvider(activeWalletProvider);
+    signer = account ? await provider.getSigner() : null;
+  }
+  bindContracts();
+  await checkNetwork();
+}
+
+function onWalletDisconnect() { disconnectWallet(); }
+
+function disconnectWallet() {
+  try {
+    if (activeWalletProvider && activeWalletProvider.removeListener) {
+      activeWalletProvider.removeListener("accountsChanged", onAccountsChanged);
+      activeWalletProvider.removeListener("chainChanged", onChainChanged);
+      activeWalletProvider.removeListener("disconnect", onWalletDisconnect);
+    }
+  } catch (_) {}
+  provider = null; signer = null; account = null; activeWalletProvider = null;
+  bindContracts();
+  updateWalletUi();
+  if ($("netBanner")) $("netBanner").hidden = true;
+  refreshOrders();
+}
+
+// 网络守卫：连接后校验 chainId，不符则给出切链入口
+function renderNetInfo(chainId) {
+  const box = $("netInfo");
+  if (!box) return;
+  const rows = [
+    ["net.f.name", cfg.network.name],
+    ["net.f.chainid", cfg.network.chainId],
+    ["net.f.current", chainId == null ? "-" : chainId],
+    ["net.f.rpc", cfg.network.rpcUrl],
+    ["net.f.symbol", cfg.network.currencySymbol],
+    ["net.f.explorer", cfg.network.explorer],
+  ];
+  box.innerHTML = rows.map(([k, v]) => '<div class="kv"><span>' + t(k) + "</span><b>" + escapeHtml(String(v)) + "</b></div>").join("");
+  box.hidden = false;
+}
+
+async function checkNetwork() {
+  const banner = $("netBanner");
+  if (!banner) return;
+  renderNetInfo(currentChainId);
+  if (!provider || !window.ethers) { banner.hidden = true; return; }
+  try {
+    const net = await provider.getNetwork();
+    currentChainId = Number(net.chainId);
+    renderNetInfo(currentChainId);
+    if (currentChainId !== Number(cfg.network.chainId)) {
+      banner.hidden = false;
+      banner.textContent = t("net.warn", { x: currentChainId, y: cfg.network.chainId });
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ghost";
+      btn.textContent = t("net.switch");
+      btn.addEventListener("click", switchNetwork);
+      banner.appendChild(btn);
+    } else {
+      banner.hidden = true;
+    }
+  } catch (_) {
+    banner.hidden = true;
+  }
+}
+
+async function switchNetwork() {
+  const p = activeWalletProvider;
+  const msg = $("netMsg");
+  if (!p || !p.request) return alert(t("alert.connectfirst"));
+  const chainIdHex = cfg.network.chainIdHex;
+  try {
+    await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chainIdHex }] });
+    setMsg(msg, t("net.switched"), "ok");
+    await checkNetwork();
+  } catch (e) {
+    if (e && e.code === 4902) {
+      try {
+        await p.request({ method: "wallet_addEthereumChain", params: [{
+          chainId: chainIdHex,
+          chainName: cfg.network.name,
+          rpcUrls: [cfg.network.rpcUrl],
+          nativeCurrency: { name: cfg.network.currencyName, symbol: cfg.network.currencySymbol, decimals: cfg.network.decimals },
+          blockExplorerUrls: [cfg.network.explorer],
+        }] });
+        setMsg(msg, t("net.added"), "ok");
+        await checkNetwork();
+      } catch (e2) {
+        setMsg(msg, t("net.fail") + (e2.shortMessage || e2.message), "err");
+      }
+    } else {
+      setMsg(msg, t("net.fail") + (e.shortMessage || e.message), "err");
+    }
+  }
+}
+
+// 无钱包时的只读 provider，用于查订单/存证/争议
+function ensureReadProvider() {
+  if (provider) return provider;
+  if (!window.ethers || !ethers.JsonRpcProvider || !cfg.network.rpcUrl) return null;
+  if (!readProvider) {
+    try {
+      readProvider = new ethers.JsonRpcProvider(cfg.network.rpcUrl, { chainId: cfg.network.chainId, name: cfg.network.name });
+    } catch (_) {}
+  }
+  return readProvider;
+}
+
 function bindContracts() {
+  if (!window.ethers) return;
   const escrowAddr = $("escrowAddr").value.trim();
   const feeAddr = $("feeAddr").value.trim();
   const rwaAddr = $("rwaAddr") ? $("rwaAddr").value.trim() : "";
-  escrow = escrowAddr && signer ? new ethers.Contract(escrowAddr, cfg.escrowAbi, signer) : null;
-  fee = feeAddr && signer ? new ethers.Contract(feeAddr, cfg.feeAbi, signer) : null;
-  rwa = rwaAddr && signer ? new ethers.Contract(rwaAddr, cfg.rwaAbi, signer) : null;
+  const runner = signer || ensureReadProvider();
+  escrow = escrowAddr && runner ? new ethers.Contract(escrowAddr, cfg.escrowAbi, runner) : null;
+  fee = feeAddr && runner ? new ethers.Contract(feeAddr, cfg.feeAbi, runner) : null;
+  rwa = rwaAddr && runner ? new ethers.Contract(rwaAddr, cfg.rwaAbi, runner) : null;
 }
 
 // ---- 配置 ----------------------------------------------------------------
@@ -202,8 +391,13 @@ async function loadConfig() {
     if (data.rwa && $("rwaAddr")) $("rwaAddr").value = data.rwa;
     if (data.treasury) $("treasuryAddr").value = data.treasury;
     bindContracts();
-    setMsg($("configMsg"), t("msg.configloaded", { x: data.chainId }), "ok");
-    setStat("statConfig", t("msg.configured"));
+    if (String(data.chainId) !== String(cfg.network.chainId)) {
+      setMsg($("configMsg"), t("msg.localdeploy", { x: data.chainId, y: cfg.network.chainId }), "err");
+      setStat("statConfig", t("msg.localdeploy.short"));
+    } else {
+      setMsg($("configMsg"), t("msg.configloaded", { x: data.chainId }), "ok");
+      setStat("statConfig", t("msg.configured"));
+    }
   } catch (e) {
     setMsg($("configMsg"), t("msg.fetchfail") + e.message, "err");
   }
@@ -239,8 +433,8 @@ async function createDeal() {
       } catch (_) { /* 非本合约日志，忽略 */ }
     }
 
-    await postOrder({ seller, buyer: account, amount: amountStr, txHash: tx.hash, dealId });
-    setMsg(el, t("msg.created", { x: dealId ?? "?", y: shortHash(tx.hash) }), "ok");
+    await postOrder({ kind: "settlement", seller, buyer: account, amount: amountStr, currency: nativeSymbol(), txHash: tx.hash, dealId });
+    setMsg(el, t("msg.created", { x: dealId ?? "?", y: shortHash(tx.hash) }) + " " + txLink(tx.hash), "ok");
     refreshOrders();
   } catch (e) {
     setMsg(el, t("msg.createfail") + (e.shortMessage || e.message), "err");
@@ -258,10 +452,12 @@ async function payFee() {
     const service = Number($("service").value);
     const feeWei = await fee.flatFee(service);
 
-    setMsg(el, t("msg.payfee", { x: ethers.formatEther(feeWei) }), "muted");
+    setMsg(el, t("msg.payfee", { x: ethers.formatEther(feeWei), y: nativeSymbol() }), "muted");
     const tx = await fee.pay(service, { value: feeWei });
     await tx.wait();
-    setMsg(el, t("msg.paid", { x: shortHash(tx.hash) }), "ok");
+    await postOrder({ kind: "fee", seller: account, buyer: account, service, amount: ethers.formatEther(feeWei), currency: nativeSymbol(), txHash: tx.hash });
+    setMsg(el, t("msg.paid", { x: shortHash(tx.hash) }) + " " + txLink(tx.hash), "ok");
+    refreshOrders();
   } catch (e) {
     setMsg(el, t("msg.payfail") + (e.shortMessage || e.message), "err");
   }
@@ -281,7 +477,9 @@ async function release() {
     setMsg(el, t("msg.sending"), "muted");
     const tx = await escrow.release(dealId);
     await tx.wait();
-    setMsg(el, t("msg.released", { x: shortHash(tx.hash) }), "ok");
+    await patchOrderByDealId(dealId, { status: "released", txHash: tx.hash });
+    setMsg(el, t("msg.released", { x: shortHash(tx.hash) }) + " " + txLink(tx.hash), "ok");
+    refreshOrders();
   } catch (e) {
     setMsg(el, t("msg.releasefail") + (e.shortMessage || e.message), "err");
   }
@@ -330,7 +528,7 @@ async function mintBatch() {
         }
       } catch (_) { /* 非本合约日志，忽略 */ }
     }
-    setMsg(el, t("att.minted", { x: batchId ?? "?" }) + " " + shortHash(tx.hash), "ok");
+    setMsg(el, t("att.minted", { x: batchId ?? "?" }) + " " + txLink(tx.hash), "ok");
     if (batchId) $("batchId").value = batchId;
   } catch (e) {
     setMsg(el, t("att.mintfail") + (e.shortMessage || e.message), "err");
@@ -371,6 +569,32 @@ function dealState(b) {
   return t("disp.st.pending");
 }
 
+// 超时退款倒计时：查询到待处理且带 timeoutAt 的托管后逐秒刷新
+function startCountdown(d) {
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+  const el = $("dealCountdown");
+  if (!el) return;
+  if (!d.exists || d.released || d.refunded || !d.timeoutAt || d.timeoutAt <= 0n) {
+    el.textContent = "-";
+    return;
+  }
+  const tick = () => {
+    const left = Number(d.timeoutAt) - Math.floor(Date.now() / 1000);
+    if (left <= 0) {
+      el.textContent = t("disp.timeout.due");
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    } else {
+      const h = Math.floor(left / 3600);
+      const m = Math.floor((left % 3600) / 60);
+      const s = left % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      el.textContent = t("disp.timeout.left", { x: pad(h) + ":" + pad(m) + ":" + pad(s) });
+    }
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
 async function queryDeal() {
   const el = $("qDealMsg");
   const box = $("dealResult");
@@ -381,15 +605,18 @@ async function queryDeal() {
     const id = $("qDealId").value.trim();
     if (!id || !/^\d+$/.test(id)) return alert(t("alert.noid"));
     const d = await escrow.getDeal(id);
+    lastDeal = d;
     box.innerHTML = [
       ["disp.f.id", id],
       ["disp.f.state", dealState(d)],
       ["disp.f.buyer", d.buyer],
       ["disp.f.seller", d.seller],
-      ["st.amount", ethers.formatEther(d.amount) + " ETH"],
+      ["st.amount", ethers.formatEther(d.amount) + " " + nativeSymbol()],
       ["disp.f.timeout", d.timeoutAt > 0n ? new Date(Number(d.timeoutAt) * 1000).toLocaleString() : "-"],
-    ].map(([k, v]) => '<div class="kv"><span>' + t(k) + "</span><b>" + escapeHtml(String(v)) + "</b></div>").join("");
+      ["disp.f.countdown", ""],
+    ].map(([k, v]) => '<div class="kv"><span>' + t(k) + '</span><b id="dealCountdown">' + escapeHtml(String(v)) + "</b></div>").join("");
     box.hidden = false;
+    startCountdown(d);
     setMsg(el, t("disp.queried"), "ok");
   } catch (e) {
     setMsg(el, t("disp.queryfail") + (e.shortMessage || e.message), "err");
@@ -418,9 +645,14 @@ async function escrowAction(kind) {
 
     setMsg(el, t("msg.txsubmitted") + shortHash(tx.hash), "muted");
     await tx.wait();
-    setMsg(el, t("disp.done", { x: shortHash(tx.hash) }), "ok");
+    const status = kind === "dispute" ? "disputed"
+      : kind === "arbitrate" ? ($("award").value === "true" ? "refunded" : "released")
+      : "refunded";
+    await patchOrderByDealId(id, { status, txHash: tx.hash });
+    setMsg(el, t("disp.done", { x: shortHash(tx.hash) }) + " " + txLink(tx.hash), "ok");
     $("qDealId").value = id;
     queryDeal();
+    refreshOrders();
   } catch (e) {
     setMsg(el, t("disp.fail") + (e.shortMessage || e.message), "err");
   }
@@ -429,12 +661,36 @@ async function escrowAction(kind) {
 // ---- 结算记录（链下索引） -------------------------------------------------
 async function postOrder(payload) {
   try {
-    await fetch(apiBase() + "/api/orders", {
+    const res = await fetch(apiBase() + "/api/orders", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: writeHeaders(),
       body: JSON.stringify(payload),
     });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      setMsg($("orderMsg"), t("msg.orderindexfail") + (d.error || res.status), "err");
+    }
   } catch (_) { /* 记账失败不阻断链上交易 */ }
+}
+
+// 链上动作完成后按 dealId 回写链下索引；权威状态仍以链上为准
+async function patchOrderByDealId(dealId, patch) {
+  try {
+    const res = await fetch(apiBase() + "/api/orders");
+    const data = await res.json();
+    const rec = (data.orders || []).find((o) => String(o.dealId) === String(dealId) && o.kind !== "fee");
+    if (!rec) return;
+    await fetch(apiBase() + "/api/orders/" + encodeURIComponent(rec.id), {
+      method: "PATCH",
+      headers: writeHeaders(),
+      body: JSON.stringify(patch),
+    });
+  } catch (_) { /* 索引失败不阻断链上结果 */ }
+}
+
+function statusText(s) {
+  const v = t("rec.st." + s);
+  return v.indexOf("[") === 0 ? s : v;
 }
 
 async function refreshOrders() {
@@ -442,21 +698,30 @@ async function refreshOrders() {
   try {
     const res = await fetch(apiBase() + "/api/orders");
     const data = await res.json();
-    const list = data.orders || [];
-    setStat("statOrders", String(list.length) + " " + t("rec.unit")).trim();
+    let list = data.orders || [];
+    const onlyMine = $("onlyMineOrder") && $("onlyMineOrder").checked;
+    if (onlyMine && account) {
+      const me = account.toLowerCase();
+      list = list.filter((o) =>
+        (o.buyer && o.buyer.toLowerCase() === me) || (o.seller && o.seller.toLowerCase() === me));
+    }
+    setStat("statOrders", String(list.length) + " " + t("rec.unit"));
     if (!list.length) {
       host.innerHTML = '<p class="muted">' + t("msg.noorders") + '</p>';
       return;
     }
     host.innerHTML = list
       .map((o) => {
+        const isFee = o.kind === "fee";
+        const label = isFee ? t("rec.fee") + " #" + shortHash(o.txHash) : t("rec.prefix") + " #" + (o.dealId ?? "?");
         const partyA = o.buyer ? o.buyer.slice(0, 6) + "..." : "-";
         const partyB = o.seller ? o.seller.slice(0, 6) + "..." : "-";
         return `
           <div class="order">
-            <div><b>${t("rec.prefix")} #${o.dealId ?? "?"}</b> · ${escapeHtml(o.status || "")}</div>
+            <div><b>${escapeHtml(label)}</b> · ${escapeHtml(statusText(o.status || "created"))}</div>
             <div class="muted">${t("rec.partyA")} ${partyA} → ${t("rec.partyB")} ${partyB}</div>
-            <div>${escapeHtml(String(o.amount || ""))} ${escapeHtml(String(o.currency || ""))} <span class="muted">${escapeHtml(String(o.createdAt || ""))}</span></div>
+            <div>${escapeHtml(String(o.amount || ""))} ${escapeHtml(String(o.currency || nativeSymbol()))} <span class="muted">${escapeHtml(String(o.createdAt || ""))}</span></div>
+            <div class="muted">${t("rec.tx")} ${txLink(o.txHash) || "-"}${o.lastError ? " · " + escapeHtml(String(o.lastError)) : ""}</div>
           </div>`;
       })
       .join("");
@@ -470,7 +735,7 @@ function initServices() {
   const sel = $("service");
   if (!sel) return;
   sel.innerHTML = cfg.services
-    .map((s) => `<option value="${s.id}">${escapeHtml(t("svc." + s.id))} (${s.fee} ETH)</option>`)
+    .map((s) => `<option value="${s.id}">${escapeHtml(t("svc." + s.id))} (${s.fee} ${nativeSymbol()})</option>`)
     .join("");
 }
 
@@ -479,9 +744,10 @@ function applyLanguage() {
   I18N.applyI18n(document);
   initServices();
   // 重载后这些带状态的文案要按当前语言重置
-  setMsg($("walletInfo"), account ? account.slice(0, 6) + "..." + account.slice(-4) : t("hdr.notconnected"), account ? "ok" : "muted");
-  setStat("statWallet", account ? account.slice(0, 6) + "..." + account.slice(-4) : t("hdr.notconnected"));
+  updateWalletUi();
   setStat("statConfig", $("escrowAddr").value.trim() ? t("msg.configured") : t("ov.v.config"));
+  renderNetInfo(currentChainId);
+  if (countdownTimer && lastDeal) startCountdown(lastDeal);
   // 设置页：当前 API 基址（data-i18n-html 已重建 code 节点，重新取引用）
   const ab = $("apiBaseLabel");
   if (ab) ab.textContent = apiBase() ? apiBase() : t("common.sameorigin");
@@ -511,9 +777,9 @@ function saveMine() {
   if (!el) return;
   try {
     localStorage.setItem("mizan.mine.notes", el.value || "");
-    setMsg($("mineMsg"), "已保存到你的浏览器本地，平台不可见", "ok");
+    setMsg($("mineMsg"), t("mine.saved"), "ok");
   } catch (e) {
-    setMsg($("mineMsg"), "保存失败：" + e.message, "err");
+    setMsg($("mineMsg"), t("mine.savefail") + e.message, "err");
   }
 }
 function clearMine() {
@@ -521,7 +787,57 @@ function clearMine() {
   if (!el) return;
   el.value = "";
   try { localStorage.removeItem("mizan.mine.notes"); } catch (_) {}
-  setMsg($("mineMsg"), "已清空本地内容", "ok");
+  setMsg($("mineMsg"), t("mine.cleared"), "ok");
+}
+
+// 本地文件哈希：不上传文件，浏览器内算 SHA-256 后填入检验哈希输入框
+async function hashFile() {
+  const el = $("hashFileMsg");
+  const f = $("hashFile").files && $("hashFile").files[0];
+  if (!f) return alert(t("att.hashfile.nofile"));
+  if (!window.crypto || !crypto.subtle) return setMsg(el, t("att.hashfile.nosubtle"), "err");
+  try {
+    setMsg(el, t("msg.sending"), "muted");
+    const buf = await f.arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", buf);
+    const hex = "0x" + Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    $("inspectHash").value = hex;
+    setMsg(el, t("att.hashfile.done", { x: f.name }), "ok");
+  } catch (e) {
+    setMsg(el, t("att.hashfile.fail") + (e.message || e), "err");
+  }
+}
+
+function applyTheme() {
+  const v = localStorage.getItem("mizan.theme") || "dark";
+  const prefersDark = !window.matchMedia || window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = v === "system" ? (prefersDark ? "dark" : "light") : v;
+  if ($("themeSelect")) $("themeSelect").value = v;
+}
+
+function setTheme(v) {
+  try { localStorage.setItem("mizan.theme", v); } catch (_) {}
+  applyTheme();
+}
+
+function saveWriteToken() {
+  const v = $("writeTokenInput").value.trim();
+  try {
+    if (v) sessionStorage.setItem("mizan.writeToken", v);
+    else sessionStorage.removeItem("mizan.writeToken");
+    setMsg($("writeTokenMsg"), t("set.token.saved"), "ok");
+  } catch (e) {
+    setMsg($("writeTokenMsg"), t("mine.savefail") + e.message, "err");
+  }
+}
+
+function showLibError() {
+  const el = $("libError");
+  if (!el) return;
+  if (window.__mizanLibError || !window.ethers) {
+    el.hidden = false;
+    el.textContent = t("err.libload");
+  }
 }
 
 function bindLangSwitchers() {
@@ -537,27 +853,37 @@ function bindLangSwitchers() {
 
 window.addEventListener("DOMContentLoaded", () => {
   bindLangSwitchers();
+  applyTheme();
   applyLanguage();
   initRouter();
+  showLibError();
   $("connectBtn").addEventListener("click", openWalletModal);
   $("closeWalletModal").addEventListener("click", closeWalletModal);
   $("walletModal").addEventListener("click", (e) => { if (e.target === $("walletModal")) closeWalletModal(); });
+  $("disconnectBtn").addEventListener("click", disconnectWallet);
+  $("netSwitchBtn").addEventListener("click", switchNetwork);
+  $("hashFileBtn").addEventListener("click", hashFile);
+  $("themeSelect").addEventListener("change", (e) => setTheme(e.target.value));
+  $("writeTokenBtn").addEventListener("click", saveWriteToken);
+  $("onlyMineOrder").addEventListener("change", refreshOrders);
   requestWallets();
   setTimeout(requestWallets, 500); // 部分钱包延迟 announce，补一次
   $("loadConfigBtn").addEventListener("click", loadConfig);
-  $("createDealBtn").addEventListener("click", createDeal);
-  $("payFeeBtn").addEventListener("click", payFee);
-  $("releaseBtn").addEventListener("click", release);
+  $("createDealBtn").addEventListener("click", () => withLock($("createDealBtn"), createDeal));
+  $("payFeeBtn").addEventListener("click", () => withLock($("payFeeBtn"), payFee));
+  $("releaseBtn").addEventListener("click", () => withLock($("releaseBtn"), release));
   $("refreshOrdersBtn").addEventListener("click", refreshOrders);
   $("loadRwaBtn").addEventListener("click", loadRwa);
-  $("mintBatchBtn").addEventListener("click", mintBatch);
+  $("mintBatchBtn").addEventListener("click", () => withLock($("mintBatchBtn"), mintBatch));
   $("queryBatchBtn").addEventListener("click", queryBatch);
   $("queryDealBtn").addEventListener("click", queryDeal);
-  $("raiseDisputeBtn").addEventListener("click", () => escrowAction("dispute"));
-  $("arbitrateBtn").addEventListener("click", () => escrowAction("arbitrate"));
-  $("timeoutRefundBtn").addEventListener("click", () => escrowAction("timeoutRefund"));
+  $("raiseDisputeBtn").addEventListener("click", () => withLock($("raiseDisputeBtn"), () => escrowAction("dispute")));
+  $("arbitrateBtn").addEventListener("click", () => withLock($("arbitrateBtn"), () => escrowAction("arbitrate")));
+  $("timeoutRefundBtn").addEventListener("click", () => withLock($("timeoutRefundBtn"), () => escrowAction("timeoutRefund")));
   $("mineSaveBtn").addEventListener("click", saveMine);
   $("mineClearBtn").addEventListener("click", clearMine);
   loadMine();
+  loadConfig(); // 自动拉取部署地址，查询不再依赖手动点按钮
+  renderNetInfo(currentChainId);
   refreshOrders();
 });

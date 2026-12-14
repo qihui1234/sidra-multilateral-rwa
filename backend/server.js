@@ -22,8 +22,30 @@ const path = require("path");
 const ordersStore = require("./data/orders");
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+// 默认同源：不额外放开跨域。需要跨源前端时用 MIZAN_CORS_ORIGIN=https://a.com,https://b.com
+const corsOrigins = process.env.MIZAN_CORS_ORIGIN ? process.env.MIZAN_CORS_ORIGIN.split(",") : false;
+app.use(cors({ origin: corsOrigins }));
+app.use(express.json({ limit: "16kb" }));
+
+// 简易 IP 限流：每 60 秒最多 120 次 /api 请求，挡住无脑刷接口
+const rateBuckets = new Map();
+app.use("/api", (req, res, next) => {
+  const key = req.ip || (req.socket && req.socket.remoteAddress) || "unknown";
+  const now = Date.now();
+  let b = rateBuckets.get(key);
+  if (!b || now - b.start > 60000) { b = { start: now, count: 0 }; rateBuckets.set(key, b); }
+  b.count += 1;
+  if (b.count > 120) return res.status(429).json({ ok: false, error: "请求过于频繁，请稍后再试" });
+  next();
+});
+
+// 写令牌：默认演示模式开放；生产设置 MIZAN_WRITE_TOKEN 后 PATCH 必须带 Bearer 令牌
+const WRITE_TOKEN = process.env.MIZAN_WRITE_TOKEN || "";
+function requireWriteToken(req, res, next) {
+  if (!WRITE_TOKEN) return next();
+  if (req.headers.authorization === "Bearer " + WRITE_TOKEN) return next();
+  return res.status(401).json({ ok: false, error: "需要写令牌" });
+}
 
 const PORT = process.env.PORT || 4000;
 const ROOT = path.join(__dirname, "..");
@@ -53,6 +75,7 @@ app.get("/api/config", (_req, res) => {
       rwa: d.rwa,
       treasury: d.treasury,
       deployer: d.deployer,
+      writeProtected: !!WRITE_TOKEN,
     });
   } catch (e) {
     res.status(500).json({ ok: false, error: "部署记录解析失败: " + e.message });
@@ -60,24 +83,37 @@ app.get("/api/config", (_req, res) => {
 });
 
 // --- 结算记录索引（链下，权威状态以链上合约为准） ------------------------
-app.get("/api/orders", (_req, res) => {
-  res.json({ ok: true, orders: ordersStore.getAll() });
+app.get("/api/orders", (req, res) => {
+  const result = ordersStore.getAll({ wallet: req.query.wallet, limit: req.query.limit, offset: req.query.offset });
+  res.json({ ok: true, orders: result.items, total: result.total, limit: result.limit, offset: result.offset });
 });
+
+const ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
+const HASH_RE = /^0x[a-fA-F0-9]{64}$/;
+const AMOUNT_RE = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
+const badRequest = (res, msg) => res.status(400).json({ ok: false, error: msg });
 
 // 新建结算记录（前端链上交易提交后回写；字段名为内部稳定契约保持不变）
 app.post("/api/orders", (req, res) => {
-  const { seller, buyer, amount, txHash, dealId, note } = req.body || {};
-  if (!seller || amount === undefined || amount === null || amount === "") {
-    return res.status(400).json({ ok: false, error: "参与方 B(seller) 与 amount 为必填" });
+  const { seller, buyer, amount, txHash, dealId, note, kind, service } = req.body || {};
+  if (!ADDR_RE.test(String(seller || ""))) return badRequest(res, "seller 必须是 0x 开头的 40 位地址");
+  if (buyer && !ADDR_RE.test(String(buyer))) return badRequest(res, "buyer 必须是 0x 开头的 40 位地址");
+  if (amount === undefined || amount === null || !AMOUNT_RE.test(String(amount)) || Number(amount) <= 0) {
+    return badRequest(res, "amount 必须是正数");
   }
-  const order = ordersStore.create({ seller, buyer, amount, txHash, dealId, note });
-  res.status(201).json({ ok: true, order });
+  if (txHash && !HASH_RE.test(String(txHash))) return badRequest(res, "txHash 格式不正确");
+  if (dealId !== undefined && dealId !== null && !/^\d+$/.test(String(dealId))) return badRequest(res, "dealId 必须是数字");
+  if (note && String(note).length > 500) return badRequest(res, "note 过长");
+  if (kind && !["settlement", "fee"].includes(String(kind))) return badRequest(res, "kind 不合法");
+  const result = ordersStore.create({ seller, buyer, amount, txHash, dealId, note, kind, service });
+  res.status(result.duplicate ? 200 : 201).json({ ok: true, duplicate: result.duplicate, order: result.order });
 });
 
-// 更新结算记录状态（链上交易完成后回写状态 / 释放后置 settled）
-app.patch("/api/orders/:id", (req, res) => {
+// 更新结算记录状态（链上交易完成后回写状态）
+app.patch("/api/orders/:id", requireWriteToken, (req, res) => {
+  if (!ordersStore.findById(req.params.id)) return res.status(404).json({ ok: false, error: "订单不存在" });
   const order = ordersStore.update(req.params.id, req.body || {});
-  if (!order) return res.status(404).json({ ok: false, error: "订单不存在" });
+  if (!order) return badRequest(res, "status 不合法");
   res.json({ ok: true, order });
 });
 

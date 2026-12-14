@@ -27,30 +27,49 @@ function writeAll(list) {
 
 // ----- 对外接口（稳定契约，上层只调这些） -----
 
-/** 获取所有订单，按创建时间倒序 */
-function getAll() {
-  return readAll().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+const VALID_STATUS = new Set(["created", "funded", "disputed", "released", "refunded"]);
+
+/** 获取订单，按创建时间倒序；支持按钱包过滤与分页 */
+function getAll(opts = {}) {
+  let list = readAll().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  if (opts.wallet) {
+    const w = String(opts.wallet).toLowerCase();
+    list = list.filter((o) =>
+      (o.buyer && o.buyer.toLowerCase() === w) || (o.seller && o.seller.toLowerCase() === w));
+  }
+  const total = list.length;
+  const offset = Math.max(0, Number(opts.offset) || 0);
+  const limit = Math.min(200, Math.max(1, Number(opts.limit) || 50));
+  return { total, offset, limit, items: list.slice(offset, offset + limit) };
 }
 
-/** 创建订单，返回新订单 */
-function create({ seller, buyer, amount, txHash, dealId, note }) {
+/** 创建订单；同一 txHash 只入账一次（幂等） */
+function create({ seller, buyer, amount, txHash, dealId, note, kind, currency, service }) {
   const orders = readAll();
+  if (txHash) {
+    const dup = orders.find((o) => o.txHash && o.txHash.toLowerCase() === String(txHash).toLowerCase());
+    if (dup) return { duplicate: true, order: dup };
+  }
+  const now = new Date().toISOString();
   const order = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    kind: kind === "fee" ? "fee" : "settlement",
     seller,
     buyer: buyer || null,
     amount: String(amount),
-    currency: "ETH",
+    currency: currency || "SDA",
     status: txHash ? "funded" : "created",
-    dealId: dealId === undefined ? null : dealId,
+    dealId: dealId === undefined || dealId === null ? null : String(dealId),
     txHash: txHash || null,
+    service: service === undefined ? null : Number(service),
     note: note || "",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    lastError: null,
+    createdAt: now,
+    updatedAt: now,
   };
   orders.unshift(order);
   writeAll(orders);
-  return order;
+  return { duplicate: false, order };
 }
 
 /** 根据 ID 查找订单 */
@@ -63,12 +82,13 @@ function findByDealId(dealId) {
   return readAll().find((o) => o.dealId === String(dealId));
 }
 
-/** 更新订单（仅允许特定字段） */
+/** 更新订单（字段白名单 + 状态白名单） */
 function update(id, patch) {
   const orders = readAll();
   const idx = orders.findIndex((o) => o.id === id);
   if (idx === -1) return null;
-  const allowed = ["status", "txHash", "dealId", "note"];
+  if (patch.status !== undefined && !VALID_STATUS.has(String(patch.status))) return null;
+  const allowed = ["status", "txHash", "dealId", "note", "lastError"];
   for (const k of allowed) {
     if (patch[k] !== undefined) orders[idx][k] = patch[k];
   }
