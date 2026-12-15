@@ -1,0 +1,96 @@
+# MIZAN 能力一页纸 / Capability One-Pager
+
+> 用途：对外沟通用的项目能力速览（SGWA / SidraStart / 潜在合作方）。
+> 口径：中英对照，英文为对外主口径；所有"已落地"表述均以公开仓库代码为准。
+> 状态：**准备期（Prep）**——合约未审计、无测试网地址、未部署生产；不得表述为已上线系统。
+
+---
+
+## 0. 一句话定位 / One-line positioning
+
+**中文**：建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施。平台不售货、不持库存、不安排物流、不开展线下业务，只提供可公开验证的数字结算与信任层。
+
+**EN**: A fully digital on-chain settlement and trust-verification infrastructure on Sidra Chain. The platform does not sell goods, hold inventory, arrange logistics, or conduct offline business — it provides only a publicly verifiable digital settlement and trust layer.
+
+---
+
+## 1. 功能（已落地，代码可验）/ Capabilities (implemented, code-verifiable)
+
+**中文**
+
+| 模块 | 功能 |
+|---|---|
+| 结算托管 `MizanEscrow` | 建单锁资、放款、发起争议、具名仲裁、超时退款、紧急暂停 |
+| 信任存证 `MizanRWA` | 第三方验证哈希上链、批次凭证铸造/转移/销毁、暂停熔断 |
+| 固定服务付费 `MizanFee` | 按服务明码收费、费用变更 48 小时时间锁、金库管理 |
+| APP（`app/`，当前演示入口） | 六个可用栏目：总览 / 结算托管 / 信任存证 / 争议仲裁 / 网络 / 设置；EIP-6963 钱包发现、无钱包只读、文件 SHA-256、订单状态机与钱包过滤、超时倒计时、五语含阿语 RTL |
+| 后端（`backend/`） | 同源 Express API + 订单簿；地址/金额/交易哈希校验、幂等、分页、写令牌鉴权、限流 |
+| 工程验证 | 主线 `createDeal → payFee → release` 本地跑通；111 单元测试全过，行覆盖 99.15% / 分支 86.90%；Foundry + Hardhat + CI + Solhint |
+
+主线资金流：参与方 A →（结算币种申请阶段不预设）→ MizanEscrow 合约 → 条件释放 / 裁决 / 超时退款 → 参与方 B。**平台不持有、不经手货款。**
+
+**EN**
+
+| Module | Capability |
+|---|---|
+| Settlement `MizanEscrow` | Create/lock deal, release, raise dispute, named arbitration, timeout refund, emergency pause |
+| Attestation `MizanRWA` | Anchor third-party verification hashes, batch credential mint/transfer/burn, circuit breaker |
+| Fixed-fee `MizanFee` | Published per-service fees, 48h timelock on fee changes, treasury management |
+| Web App (`app/`, live demo entry) | Six working sections: overview / settlement / attestation / dispute / network / settings; EIP-6963 wallet discovery, read-only mode, file SHA-256, order state machine & wallet filter, timeout countdown, five languages incl. Arabic RTL |
+| Backend (`backend/`) | Same-origin Express API + order book; address/amount/tx-hash validation, idempotency, pagination, bearer write-token, rate limit |
+| Engineering | Main flow `createDeal → payFee → release` runs locally; 111 unit tests passing, 99.15% line / 86.90% branch coverage; Foundry + Hardhat + CI + Solhint |
+
+Value flow: Counterparty A → (settlement currency not preset at application stage) → MizanEscrow contract → conditional release / arbitration / timeout refund → Counterparty B. **The platform never holds or custodies funds.**
+
+---
+
+## 2. 特点（设计取舍与合规内建）/ Differentiators (design & compliance by default)
+
+**中文**
+
+- **非托管**：资金在参与方与合约间直接流转，平台零经手、零保管。
+- **固定费 Riba-free**：明码标价，不随占款金额×时间增长，规避利息红线；代币严格限定效用，不作交易标的、不承诺回报。
+- **PII 不上链**：个人身份链下加密，链上只存不可篡改哈希，任何参与方可在不暴露隐私的前提下独立校验完整性。
+- **争议链上裁决留痕**：具名仲裁 + 超时退款，避免任意裁量，资金不被永久锁定。
+- **安全与治理**：UUPS 可升级（仅管理员授权）、重入防护、角色权限、紧急暂停、费用变更时间锁。
+- **开源可验**：全部交付物在公开仓库与区块浏览器可查；五语 PWA 界面。
+
+**EN**
+
+- **Non-custodial**: value moves directly between counterparties and the contract; the platform never holds or custodies funds.
+- **Riba-free fixed fees**: published fees independent of amount × time; token strictly utility-only — not a tradable asset, no promised return.
+- **PII stays off-chain**: personal data encrypted off-chain; only immutable hashes on-chain, so integrity is independently verifiable without exposing privacy.
+- **On-chain dispute trail**: named arbitration + timeout refund — no arbitrary discretion, funds never permanently locked.
+- **Security & governance**: UUPS upgrade (admin-authorized), reentrancy guard, role-based access, emergency pause, timelocked fee changes.
+- **Open & verifiable**: all deliverables in a public repository and on the chain explorer; five-language PWA interface.
+
+---
+
+## 3. 竞争优势（分层说）/ Competitive advantage (tiered)
+
+**中文**
+
+- **不唯一**：单独做 escrow、验证存证或固定费的项目在生态里都有（SIDRA SECURE、SGWA、VERITASK 等）。
+- **组合唯一**：把 **非托管结算 + 链上存证 + 固定费 + 争议链上裁决 + PII 不上链 + 开源可验** 打包成中立基础设施，对照生态 85 个注册项目逐一核对，目前唯一。
+- **对照锚点**：最接近的 SIDRA SECURE 是"托管 + 交易费"模式，被 AAOIFI 点名托管定性与浮动费两个雷；MIZAN 的"非托管 + 固定费"是同一问题的相反解法。
+- **诚实边界**：该"唯一"是基于公开页当前快照的**定位与组合先发优势，不是技术壁垒**，可被复制；须持续把差异点固化进材料与可验代码。
+
+**EN**
+
+- **Not unique individually**: escrow, attestation, or fixed-fee models each exist in the ecosystem (SIDRA SECURE, SGWA, VERITASK, etc.).
+- **Unique as a bundle**: pairing **non-custodial settlement + on-chain attestation + fixed fees + on-chain dispute resolution + PII off-chain + open verifiability** into neutral infrastructure is, across 85 registry projects checked, currently unique.
+- **Reference anchor**: the closest peer, SIDRA SECURE, runs a custodial escrow + transaction-fee model and was flagged by AAOIFI on custody characterization and variable fees; MIZAN's non-custodial + fixed-fee design is the inverse solution to the same problem.
+- **Honest boundary**: this "uniqueness" is a **positioning/combination first-mover advantage based on a current snapshot of public pages, not a technical moat** — it is replicable. Differentiators must be continuously anchored in materials and code-verifiable evidence.
+
+---
+
+## 4. 状态边界（务必保留）/ Status boundary (must retain)
+
+**中文**：本项目为准备期材料。合约未经第三方审计、尚无测试网合约地址与交易哈希、未部署生产系统；Shariah 顾问书面意见待出。不得表述为已上线或已产生收益。结算币种申请阶段不预设，成为平台项目后按官方口径对接。
+
+**EN**: This project is pre-launch material. Contracts are not third-party audited; there are no testnet addresses or transaction hashes yet; no production system is deployed; the Shariah board's written opinion is pending. It must not be represented as live or as generating returns. The settlement currency is not preset at the application stage and will follow official guidance once admitted.
+
+---
+
+> ⚠️ 高风险加密资产项目，内容仅供信息参考，不构成投资建议。DYOR。
+> ⚠️ High-risk crypto asset project. For information only, not investment advice. DYOR.
