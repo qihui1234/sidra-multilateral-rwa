@@ -34,8 +34,9 @@
 - `pause()` / `unpause()` — 紧急熔断
 - UUPS 可升级
 
-### MizanFee — 固定服务费 + 时间锁治理 (UUPS + Pausable + AccessControl)
-- `pay(Service)` — 精确支付固定费用（Ujrah 模式，**无 Riba**：费用不随金额×时间变化）
+### MizanFee — 按服务名目的名义定额 + 时间锁治理 (UUPS + Pausable + AccessControl)
+- `pay(Service)` — 精确支付名义定额（`flatFee[Service]` + `require(msg.value == fee)`；**无 Riba**：与交易金额、占款金额、锁定时长、成交结果均无关，非按货值加成）
+- 费率参照服务与运营成本基准，见 `FEE-COST-BASIS.md`；⚠️ 收费与交付的链上绑定**尚未实施**，方案见 `FEE-DELIVERY-BINDING-DESIGN.md`
 - `scheduleFeeChange(Service, uint256 newFee)` — FEE_MANAGER_ROLE 提议，48h 时间锁
 - `executeFeeChange(Service)` — 时间锁过期后任意人可执行
 - `cancelFeeChange(Service)` — 撤销待执行变更

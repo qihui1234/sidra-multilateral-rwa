@@ -10,9 +10,9 @@
 
 ## 1. 项目简介 / Overview
 
-**中文**：一个建在 Sidra Chain 上的**纯数字化链上结算与信任验证基础设施**。提供三项可验证的数字服务：①链上结算通道（合约托管，资金在参与方与合约间直接流转，平台不持有、不经手货款）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。平台不售货、不持有库存、不安排物流、不开展任何线下业务；底层商业义务由参与方自行履行，MIZAN 只提供可验证的数字结算与信任层。全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。
+**中文**：一个建在 Sidra Chain 上的**纯数字化链上结算与信任验证基础设施**。提供三项可验证的数字服务：①链上结算通道（合约托管，资金在参与方与合约间直接流转，平台不持有、不经手货款）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（按服务名目明码标价的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，费率参照服务成本基准）。平台不售货、不持有库存、不安排物流、不开展任何线下业务；底层商业义务由参与方自行履行，MIZAN 只提供可验证的数字结算与信任层。全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。
 
-**English**: A **fully digital on-chain settlement and trust-verification infrastructure** built on Sidra Chain. Three verifiable digital services: (1) an on-chain settlement channel where value flows directly between counterparties and smart contracts — the platform never holds or custodies funds; (2) a trust attestation registry anchoring third-party verification hashes and batch credentials on-chain while personal data stays encrypted off-chain; (3) a transparent service layer with fixed, published fees independent of amount or duration. The platform does not sell products, hold inventory, arrange logistics, or conduct any offline business. All deliverables are digital assets — smart contracts, APIs, on-chain records — publicly verifiable in the open-source repository and on-chain explorer.
+**English**: A **fully digital on-chain settlement and trust-verification infrastructure** built on Sidra Chain. Three verifiable digital services: (1) an on-chain settlement channel where value flows directly between counterparties and smart contracts — the platform never holds or custodies funds; (2) a trust attestation registry anchoring third-party verification hashes and batch credentials on-chain while personal data stays encrypted off-chain; (3) a transparent service layer with published nominal fees per named service, independent of transaction value, occupied amount, holding duration and settlement outcome, with tariffs referenced to documented service costs. The platform does not sell products, hold inventory, arrange logistics, or conduct any offline business. All deliverables are digital assets — smart contracts, APIs, on-chain records — publicly verifiable in the open-source repository and on-chain explorer.
 
 **核心定位 / Positioning**
 - 平台角色 = 链上结算与信任验证基础设施提供方（不是卖方 / 买方 / 库存方 / 物流方）
@@ -114,6 +114,8 @@ Smart Contracts (Sidra Chain)
 ## 7. 合规 / Compliance
 
 - 教法合规论证与 Shariah 顾问意见：`docs/SHARIAH.md`（顾问对接中，书面意见待出）
+- 服务费率成本基准（名义定额的成本参照 / 单位经济现实）：`docs/FEE-COST-BASIS.md`
+- 服务费与交付绑定接口方案（**待审，合约未改**）：`docs/FEE-DELIVERY-BINDING-DESIGN.md`
 - 数据驻留与隐私策略：`docs/PRIVACY.md`
 - 免责声明 8 条：`DISCLAIMER.md`
 - 安全与漏洞披露：`SECURITY.md`

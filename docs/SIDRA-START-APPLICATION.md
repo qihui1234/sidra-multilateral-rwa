@@ -48,7 +48,7 @@ MIZAN is a fully digital, on-chain settlement and trust-verification infrastruct
 
 1. **On-chain settlement channel** — a smart-contract escrow that locks and releases value directly between counterparties and contracts. The platform never holds, custodies, or touches funds.
 2. **Trust attestation registry** — third-party verification attestations and batch credentials are anchored on-chain as immutable hashes, while personal data remains encrypted off-chain.
-3. **Transparent service layer** — fixed, published fees for verification anchoring, credential issuance, dispute-resolution records, and settlement-channel access, priced independently of transaction amount or duration.
+3. **Transparent service layer** — published nominal fees charged **per named service** (verification anchoring, batch credential issuance, priority listing, dispute-resolution records, settlement-channel access). Each is a fixed absolute amount, **independent of transaction value, occupied amount, holding duration and settlement outcome** — not a percentage markup on the transaction. Tariff levels are referenced to documented service and operating costs (see `docs/FEE-COST-BASIS.md`).
 
 The first verification template targets **3C products (computers, communication and consumer electronics) and everyday practical goods** — a replicable model for any category, not a limitation of the platform.
 
@@ -57,7 +57,7 @@ The platform is infrastructure only: counterparties handle the underlying goods 
 **Data architecture & integrity** — two data classes are strictly separated. (1) Verification reports & batch credentials: originals are encrypted off-chain; only their immutable hashes are anchored on-chain. Verification runs as a **two-step loop**: the verifier recomputes SHA-256 over the report's **raw bytes** and compares it with the on-chain hash (proving the file was neither altered nor swapped), then independently checks the on-chain registration record — hash, producer, timestamp — proving the hash is a genuine registration rather than a self-asserted one. Hashes cover bytes, not meaning, so content-level copies (re-layout, re-scan, format conversion) cannot pass verification. (2) Identity data (KYC): kept encrypted off-chain end-to-end, never written on-chain and never hashed on-chain, used solely for identity verification — because low-entropy identifiers (ID numbers, phone numbers) can be reverse-engineered from their hashes by enumeration. On-chain hashes correspond only to attestation reports, never to identity data. This mirrors the SMIIC "off-chain PII with hash-linked on-chain integrity" approach. An on-chain registration attests only that a hash was registered — the authority of the issuing verification institution depends on the third-party whitelist and admission standard, which remains a phase-two item.
 
 **中文对照：**
-MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，提供三项可验证的数字服务：①链上结算通道（合约托管，平台不碰钱）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。首个验证模板场景为 **3C 产品与实用好物**（计算机、通信、消费电子及日常实用商品），是可复制至任意品类的模板，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行交割；全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。**数据架构与完整性**：两类数据严格分离。①验证报告与批次凭证——原件链下加密，仅将其不可篡改哈希锚定上链；校验为**两步闭环**：验证方对报告**原始字节**重算 SHA-256 与链上哈希比对（证明文件未被篡改或掉包），再独立核查链上登记记录（哈希、登记人、登记时间），证明该哈希确为真实登记而非自称。哈希作用于字节而非语义，内容层面的复制（重新排版、重新扫描、格式转换）无法通过校验。②身份数据（KYC）——全程链下加密、绝不上链，也不存哈希，仅用于实名核验（证件号、手机号等低熵标识即便只存哈希也可被枚举反推）。上链哈希只对应存证报告，不含身份信息。对齐 SMIIC「链下 PII + 链上哈希完整性」的思路。链上登记仅能证明「某哈希已被登记」，出具报告机构的权威性取决于第三方验证机构白名单与准入标准，属阶段二事项。
+MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，提供三项可验证的数字服务：①链上结算通道（合约托管，平台不碰钱）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（按服务名目明码标价的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，费率参照服务成本基准）。首个验证模板场景为 **3C 产品与实用好物**（计算机、通信、消费电子及日常实用商品），是可复制至任意品类的模板，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行交割；全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。**数据架构与完整性**：两类数据严格分离。①验证报告与批次凭证——原件链下加密，仅将其不可篡改哈希锚定上链；校验为**两步闭环**：验证方对报告**原始字节**重算 SHA-256 与链上哈希比对（证明文件未被篡改或掉包），再独立核查链上登记记录（哈希、登记人、登记时间），证明该哈希确为真实登记而非自称。哈希作用于字节而非语义，内容层面的复制（重新排版、重新扫描、格式转换）无法通过校验。②身份数据（KYC）——全程链下加密、绝不上链，也不存哈希，仅用于实名核验（证件号、手机号等低熵标识即便只存哈希也可被枚举反推）。上链哈希只对应存证报告，不含身份信息。对齐 SMIIC「链下 PII + 链上哈希完整性」的思路。链上登记仅能证明「某哈希已被登记」，出具报告机构的权威性取决于第三方验证机构白名单与准入标准，属阶段二事项。
 
 ---
 
@@ -71,10 +71,10 @@ Cross-border trade participants lack a neutral, verifiable settlement and trust 
 - **Fee structures are opaque** — percentage-of-value or time-based charges create ambiguity and may conflict with Islamic finance principles (Riba, Gharar).
 - **No neutral record of dispute resolution** — when parties disagree, there is no immutable, auditable trail.
 
-These gaps are especially visible in fast-moving categories such as **3C products and everyday practical goods**, where verification and settlement must move at the pace of trade rather than behind it. MIZAN addresses them with a non-custodial settlement contract, an on-chain attestation registry, fixed published fees, and an auditable dispute record — all open-source and verifiable.
+These gaps are especially visible in fast-moving categories such as **3C products and everyday practical goods**, where verification and settlement must move at the pace of trade rather than behind it. MIZAN addresses them with a non-custodial settlement contract, an on-chain attestation registry, published per-service nominal fees, and an auditable dispute record — all open-source and verifiable.
 
 **中文对照：**
-跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、对手方风险）；验证凭证无法独立核验（孤岛、易伪造）；收费不透明（按金额/时间收费可能触碰 Riba/Gharar）；争议裁决无中立记录。这些缺口在 **3C 产品与实用好物** 这类流转快的品类尤为明显——验证与结算跟不上交易节奏。MIZAN 用非托管结算合约、链上存证、固定明码标价、可审计争议记录来解决，且全部开源可验。
+跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、对手方风险）；验证凭证无法独立核验（孤岛、易伪造）；收费不透明（按金额/时间收费可能触碰 Riba/Gharar）；争议裁决无中立记录。这些缺口在 **3C 产品与实用好物** 这类流转快的品类尤为明显——验证与结算跟不上交易节奏。MIZAN 用非托管结算合约、链上存证、按服务名目明码标价的名义定额、可审计争议记录来解决，且全部开源可验。
 
 ---
 
@@ -85,7 +85,7 @@ These gaps are especially visible in fast-moving categories such as **3C product
 | 资金挪用 / Custody risk | 平台不持有货款，资金在参与方与智能合约之间直接流转；合约开源可审计 |
 | 验证结果造假 | 第三方验证哈希上链、人工审核；AI 仅辅助，不作最终判定 |
 | 教法监督缺位 | 设教法监督委员会（AAOIFI GS 5/2020、6/2008），聘 Shariah 顾问 |
-| 费用被视为利息（Riba） | 固定服务费，不随金额×时间增长；不含融资性交易，不涉及利息结构 |
+| 费用被视为利息（Riba） | 按服务名目收取的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，**不是按货值加成的百分比**；费率水平参照已记录的服务与运营成本（见 `FEE-COST-BASIS.md`），不含融资性交易、不涉及利息结构。⚠️ 交付与收费的链上绑定为待实施改进，见 `FEE-DELIVERY-BINDING-DESIGN.md` |
 | 智能合约漏洞 | UUPS 代理 + 117 个单元测试全过 + 行覆盖 99.18%/分支 87.06%（CI 强制）；阶段4 外部安全审计 |
 | PII 泄露 | 个人身份信息不上链，链下加密；身份核验由独立第三方持有明文，平台只接收"已核验"结论与凭证哈希（架构设计，阶段二接入），数据驻留策略见 PRIVACY.md |
 | 反洗钱 / 非法资金（AML） | 隐私最小化与 AML 通过第三方隔离兼容：制裁名单筛查 + 链上行为分析（无需身份明文），风险分级触发点走第三方强核验，事后可疑交易报告 + 合规官审查；合约紧急暂停仅作应急冻结。多为阶段二规划，当前无运行时拦截 |
@@ -98,10 +98,10 @@ These gaps are especially visible in fast-moving categories such as **3C product
 
 1. **Non-custodial by design** — 资金在参与方与合约间直接流转，平台零托管、零经手。
 2. **Verifiable trust layer** — 第三方验证与批次凭证哈希上链，公开可验，删除/篡改不可行。
-3. **Riba-free fixed pricing** — 固定明码标价，不随占款金额×时间增长，规避利息红线。
+3. **Riba-free nominal per-service pricing** — 按服务名目明码标价的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，规避按货值加成/按时间计息两类利息红线；费率参照服务成本基准（见 `FEE-COST-BASIS.md`）。
 4. **Open & neutral infrastructure** — 不与客户竞争、不做库存、不偏袒任何一方；合约与 API 全部开源。
 5. **Sidra-native & KYC-ready** — 基于 Sidra Chain，接入 KYCPort 身份层，合规身份内嵌。
-6. **Not a custodial escrow** — 区别于"平台代为保管资金、按占款金额或时长浮动收费"的托管型 escrow：MIZAN 平台**永不持有资金（never custodies funds，零经手）**，价值在参与方与合约之间直接锁定与释放；费用为固定明码标价，与占款金额、锁定时长均无关。这一设计规避了托管模式下常见的资金持有/释放不确定（Gharar）与浮动费用（Riba）风险。
+6. **Not a custodial escrow** — 区别于"平台代为保管资金、按占款金额或时长浮动收费"的托管型 escrow：MIZAN 平台**永不持有资金（never custodies funds，零经手）**，价值在参与方与合约之间直接锁定与释放；费用为按服务名目的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关。这一设计规避了托管模式下常见的资金持有/释放不确定（Gharar）与浮动费用（Riba）风险。
 
 ---
 
@@ -171,11 +171,12 @@ These gaps are especially visible in fast-moving categories such as **3C product
 MIZAN demonstrates **significant potential for Shariah compliance**, subject to review by a qualified Shariah board. 定位为固定收费、非托管的数字结算与信任验证基础设施；核心机制（不碰钱、固定费、不随金额×时间增长、链上可验）与 AAOIFI 无息、透明、公平原则方向一致。最终结论以平台 Shariah board 出具的正式评估为准，费用定性与代币机制尚待书面意见。
 
 **Violations & Reasoning（潜在违规点与应对）**
-1. *服务费的利息定性风险* — 若费用随占款金额或时间增长即构成 Riba。应对：合约实现固定费（`flatFee`），写入白皮书与 SHARIAH.md，不随金额/时间变化。→ AAOIFI Fiqh Std. No. 5（Financing）
+1. *服务费的利息定性风险* — 若费用随占款金额或时间增长、或按货值比例加成即构成 Riba。应对：合约实现按服务名目计价的名义定额（`flatFee` + `require(msg.value == fee)`），与金额、占款时长、成交结果均无关；费率参照已记录的服务与运营成本（见 `docs/FEE-COST-BASIS.md`），写入白皮书与 SHARIAH.md。→ AAOIFI Shariah Std. No. 2（Riba）
+   - ⚠️ **待补强**：AAOIFI 另要求利润须与实际服务交付挂钩（cost-plus 或 performance-linked）。当前 `pay()` 未与交付事件绑定，整改方案（预存 → 交付确认 → 条件放行）见 `docs/FEE-DELIVERY-BINDING-DESIGN.md`，**尚未实施**，不对外声称已满足。
 2. *合同不确定性（Gharar）* — 若结算/存证服务条款不清即构成 Gharar。应对：链上合约条款公开、服务枚举明码标价、争议裁决有链上记录。→ AAOIFI Shariah Std. No. 1（Contracts）
 3. *教法监督缺位* — 尚未有专职 Shariah board 监督。应对：聘顾问、设监督委员会（对接中）。→ AAOIFI GS 5/2020、6/2008
 4. *验证来源可信度与合规筛选缺位* — 若第三方验证结果无准入标准、不可追溯，可能出现虚假凭证或不合规资产混入（同类交易平台的通行风险点）。应对：建立第三方验证机构白名单，验证结果与批次凭证哈希上链、全流程可追溯且公开可验，平台自身不签发结论。→ AAOIFI Fiqh Std. No. 5、Shariah Std. No. 1
-5. *托管资金在锁定期间生息的定性风险* — 若结算通道锁定的资金在等待释放期间被存放生息、投资或产生任何归属平台的收益，即可能构成 Riba。应对：合约锁定的价值仅作原子化锁定与条件释放，不进入任何生息/投资结构、不产生利息，平台收入只来自与金额/时间无关的固定服务费。→ AAOIFI Fiqh Std. No. 5（Financing）
+5. *托管资金在锁定期间生息的定性风险* — 若结算通道锁定的资金在等待释放期间被存放生息、投资或产生任何归属平台的收益，即可能构成 Riba。应对：合约锁定的价值仅作原子化锁定与条件释放，不进入任何生息/投资结构、不产生利息，平台收入只来自与交易金额、占款金额、锁定时长、成交结果均无关的按服务名义定额服务费。→ AAOIFI Shariah Std. No. 2（Riba）
 6. *平台代币被当作交易/投机标的风险* — 若 MIZAN 代币被赋予交易、投机或固定收益预期，可能构成 Maisir 或引入 Gharar（同生态多起通关评估的点名风险）。应对：代币**严格限定为效用凭证（strictly utility-only）**，仅用于支付平台服务、换取存证/凭证等功能，**不作交易标的、不承诺回报、不用于投资增值**，功能范围在 TOKEN.md 与白皮书中明确界定。→ AAOIFI Shariah Std. No. 1（Contracts）
 
 **Recommendations**

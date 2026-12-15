@@ -47,7 +47,7 @@ MIZAN is a fully digital, on-chain settlement and trust-verification infrastruct
 
 1. On-chain settlement channel — a smart-contract escrow that locks and releases value directly between counterparties and contracts. The platform never holds, custodies, or touches funds.
 2. Trust attestation registry — third-party verification attestations and batch credentials are anchored on-chain as immutable hashes, while personal data remains encrypted off-chain.
-3. Transparent service layer — fixed, published fees for verification anchoring, credential issuance, dispute-resolution records, and settlement-channel access, priced independently of transaction amount or duration.
+3. Transparent service layer — published nominal fees charged per named service (verification anchoring, batch credential issuance, priority listing, dispute-resolution records, settlement-channel access), independent of transaction value, occupied amount, holding duration and settlement outcome; tariffs referenced to documented service costs.
 
 The first verification template targets 3C products (computers, communication and consumer electronics) and everyday practical goods — a replicable model for any category, not a limitation of the platform.
 
@@ -81,7 +81,7 @@ These gaps are especially visible in fast-moving categories such as 3C products 
 
 **填这段（可直接抄）：**
 ```
-As a fully digital settlement and trust infrastructure, MIZAN faces risks around custody, verification integrity, Shariah oversight, fee characterization, smart-contract security, data privacy and market adoption. Custody risk is mitigated because the platform never holds funds — value moves directly between counterparties and smart contracts, which are open-source and auditable. Verification fraud is mitigated by anchoring third-party attestations on-chain with human review; AI is assistive only. Shariah oversight will be addressed by appointing a qualified advisor and establishing a supervisory committee (AAOIFI GS 5/2020, 6/2008). The risk that fees are characterized as Riba is mitigated by fixed, published fees that do not scale with amount or time. Smart-contract risk is mitigated by a UUPS proxy design, 117 passing unit tests, 99.18% line and 87.06% branch coverage enforced in CI, and a planned external audit in phase 4. PII leakage is mitigated by keeping personal data off-chain and encrypted, with KYC handled through KYCPort. Market adoption risk is mitigated by validating first with a small-scale 3C products and everyday practical goods template and publishing digital progress each phase.
+As a fully digital settlement and trust infrastructure, MIZAN faces risks around custody, verification integrity, Shariah oversight, fee characterization, smart-contract security, data privacy and market adoption. Custody risk is mitigated because the platform never holds funds — value moves directly between counterparties and smart contracts, which are open-source and auditable. Verification fraud is mitigated by anchoring third-party attestations on-chain with human review; AI is assistive only. Shariah oversight will be addressed by appointing a qualified advisor and establishing a supervisory committee (AAOIFI GS 5/2020, 6/2008). The risk that fees are characterized as Riba is mitigated by published nominal fees per named service that do not scale with transaction value, occupied amount, duration or settlement outcome, with tariffs referenced to documented service costs; on-chain binding of payment to delivery remains a pending improvement. Smart-contract risk is mitigated by a UUPS proxy design, 117 passing unit tests, 99.18% line and 87.06% branch coverage enforced in CI, and a planned external audit in phase 4. PII leakage is mitigated by keeping personal data off-chain and encrypted, with KYC handled through KYCPort. Market adoption risk is mitigated by validating first with a small-scale 3C products and everyday practical goods template and publishing digital progress each phase.
 ```
 
 ---
@@ -95,7 +95,7 @@ As a fully digital settlement and trust infrastructure, MIZAN faces risks around
 MIZAN is non-custodial by design — funds move directly between counterparties and contracts, with zero custody by the platform. It provides a verifiable trust layer where third-party verification and batch credentials are anchored on-chain as immutable hashes. Its fixed, transparent pricing does not scale with amount or time, avoiding interest-based structures. It is open and neutral infrastructure — no inventory, no competition with users, with all contracts and APIs open-source. It is Sidra-native and KYC-ready, built on Sidra Chain with KYCPort identity integration.
 ```
 
-> 备选：若表单允许列表，可拆成五条——Non-custodial by design / Verifiable trust layer / Riba-free fixed pricing / Open & neutral infrastructure / Sidra-native & KYC-ready。
+> 备选：若表单允许列表，可拆成五条——Non-custodial by design / Verifiable trust layer / Riba-free nominal per-service pricing / Open & neutral infrastructure / Sidra-native & KYC-ready。
 
 ---
 
@@ -207,7 +207,7 @@ Team Contributors    34%
 
 ### Overall Assessment（可直接抄）
 ```
-MIZAN demonstrates significant potential for Shariah compliance, subject to review by a qualified Shariah board. Positioned as fixed-fee, non-custodial digital settlement and trust-verification infrastructure, its core mechanisms — no custody of funds, fixed fees, no scaling with amount or time, and on-chain verifiability — align in direction with AAOIFI principles of interest-freedom, transparency and fairness. Final determination rests with the platform's Shariah board.
+MIZAN demonstrates significant potential for Shariah compliance, subject to review by a qualified Shariah board. Positioned as a nominal-per-service-fee, non-custodial digital settlement and trust-verification infrastructure, its core mechanisms — no custody of funds, flat fees per named service, no scaling with value/duration/outcome, and on-chain verifiability — align in direction with AAOIFI principles of interest-freedom, transparency and fairness. On-chain binding of fee payment to service delivery remains a pending improvement. Final determination rests with the platform's Shariah board.
 ```
 
 ### Violations & Reasoning（可直接抄，三条）
@@ -221,7 +221,7 @@ MIZAN demonstrates significant potential for Shariah compliance, subject to revi
 
 ### Recommendations（可直接抄）
 ```
-- Document the fixed-fee structure (not scaling with amount or time) in contract comments and public materials as auditable evidence.
+- Document the nominal per-service fee structure (not scaling with value, amount, duration or outcome) in contract comments and public materials as auditable evidence.
 - Establish a Shariah supervisory committee and obtain written opinions on the fee structure and token mechanism.
 - Keep dispute-resolution proceedings on-chain to avoid arbitrary discretion.
 ```

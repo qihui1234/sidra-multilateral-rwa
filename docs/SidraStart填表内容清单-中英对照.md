@@ -52,7 +52,7 @@ MIZAN is a fully digital, on-chain settlement and trust-verification infrastruct
 
 1. On-chain settlement channel — a smart-contract escrow that locks and releases value directly between counterparties and contracts. The platform never holds, custodies, or touches funds.
 2. Trust attestation registry — third-party verification attestations and batch credentials are anchored on-chain as immutable hashes, while personal data remains encrypted off-chain.
-3. Transparent service layer — fixed, published fees for verification anchoring, credential issuance, dispute-resolution records, and settlement-channel access, priced independently of transaction amount or duration.
+3. Transparent service layer — published nominal fees charged per named service (verification anchoring, batch credential issuance, priority listing, dispute-resolution records, settlement-channel access), independent of transaction value, occupied amount, holding duration and settlement outcome; tariffs referenced to documented service costs.
 
 The first verification template targets 3C products (computers, communication and consumer electronics) and everyday practical goods — a replicable model for any category, not a limitation of the platform.
 
@@ -60,7 +60,7 @@ The platform is infrastructure only: counterparties handle the underlying goods 
 ```
 
 **中文对照 / Translation:**
-> MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，向网络参与方提供三项可验证的数字服务：①链上结算通道——智能合约托管，价值直接在参与方与合约之间锁定和释放，平台从不持有、保管或经手资金；②信任存证登记——第三方验证结果与批次凭证以不可篡改哈希上链，个人数据链下加密；③透明服务层——验证锚定、凭证签发、争议裁决记录、结算通道接入均固定明码标价，不随交易金额或时长变化。首个验证模板面向 3C 产品（计算机、通信与消费电子）与日常实用好物——这是可复制到任意品类的模式，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行处理；全部交付物均为数字资产——智能合约、API、链上记录——可在公开代码库与 Sidra Chain 区块浏览器验证。
+> MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，向网络参与方提供三项可验证的数字服务：①链上结算通道——智能合约托管，价值直接在参与方与合约之间锁定和释放，平台从不持有、保管或经手资金；②信任存证登记——第三方验证结果与批次凭证以不可篡改哈希上链，个人数据链下加密；③透明服务层——验证锚定、凭证签发、优先展示、争议裁决记录、结算通道接入均按服务名目明码标价的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，费率参照服务成本基准。首个验证模板面向 3C 产品（计算机、通信与消费电子）与日常实用好物——这是可复制到任意品类的模式，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行处理；全部交付物均为数字资产——智能合约、API、链上记录——可在公开代码库与 Sidra Chain 区块浏览器验证。
 
 **关键口径 / Key positioning:** 三项数字服务一字不动；3C 场景句必须有；结尾用 "infrastructure only" 收。
 Keep the three services verbatim; keep the 3C sentence; close with "infrastructure only."
@@ -83,7 +83,7 @@ These gaps are especially visible in fast-moving categories such as 3C products 
 ```
 
 **中文对照 / Translation:**
-> 跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、有对手方风险）；验证声明无法独立核验（凭证孤岛、易伪造、对手方拿不到）；收费结构不透明（按价值百分比或按时收费带来模糊地带，可能触碰伊斯兰金融原则 Riba/Gharar）；争议裁决没有中立记录（双方分歧时没有不可篡改、可审计的轨迹）。这些缺口在 3C 产品与日常实用好物这类流转快的品类中尤为明显——验证与结算必须跟上交易节奏而不是落后。MIZAN 用非托管结算合约、链上存证登记、固定明码标价、可审计争议记录来解决——全部开源可验。
+> 跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、有对手方风险）；验证声明无法独立核验（凭证孤岛、易伪造、对手方拿不到）；收费结构不透明（按价值百分比或按时收费带来模糊地带，可能触碰伊斯兰金融原则 Riba/Gharar）；争议裁决没有中立记录（双方分歧时没有不可篡改、可审计的轨迹）。这些缺口在 3C 产品与日常实用好物这类流转快的品类中尤为明显——验证与结算必须跟上交易节奏而不是落后。MIZAN 用非托管结算合约、链上存证登记、按服务名目明码标价的名义定额、可审计争议记录来解决——全部开源可验。
 
 ---
 
@@ -93,11 +93,11 @@ These gaps are especially visible in fast-moving categories such as 3C products 
 
 **填这段（可直接抄）/ Copy as-is:**
 ```
-As a fully digital settlement and trust infrastructure, MIZAN faces risks around custody, verification integrity, Shariah oversight, fee characterization, smart-contract security, data privacy and market adoption. Custody risk is mitigated because the platform never holds funds — value moves directly between counterparties and smart contracts, which are open-source and auditable. Verification fraud is mitigated by anchoring third-party attestations on-chain with human review; AI is assistive only. Shariah oversight will be addressed by appointing a qualified advisor and establishing a supervisory committee (AAOIFI GS 5/2020, 6/2008). The risk that fees are characterized as Riba is mitigated by fixed, published fees that do not scale with amount or time. Smart-contract risk is mitigated by a UUPS proxy design, 117 passing unit tests, 99.18% line and 87.06% branch coverage enforced in CI, and a planned external audit in phase 4. PII leakage is mitigated by keeping personal data off-chain and encrypted, with KYC handled through KYCPort. Market adoption risk is mitigated by validating first with a small-scale 3C products and everyday practical goods template and publishing digital progress each phase.
+As a fully digital settlement and trust infrastructure, MIZAN faces risks around custody, verification integrity, Shariah oversight, fee characterization, smart-contract security, data privacy and market adoption. Custody risk is mitigated because the platform never holds funds — value moves directly between counterparties and smart contracts, which are open-source and auditable. Verification fraud is mitigated by anchoring third-party attestations on-chain with human review; AI is assistive only. Shariah oversight will be addressed by appointing a qualified advisor and establishing a supervisory committee (AAOIFI GS 5/2020, 6/2008). The risk that fees are characterized as Riba is mitigated by published nominal fees per named service that do not scale with transaction value, occupied amount, duration or settlement outcome, with tariffs referenced to documented service costs; on-chain binding of payment to delivery remains a pending improvement. Smart-contract risk is mitigated by a UUPS proxy design, 117 passing unit tests, 99.18% line and 87.06% branch coverage enforced in CI, and a planned external audit in phase 4. PII leakage is mitigated by keeping personal data off-chain and encrypted, with KYC handled through KYCPort. Market adoption risk is mitigated by validating first with a small-scale 3C products and everyday practical goods template and publishing digital progress each phase.
 ```
 
 **中文对照 / Translation:**
-> 作为纯数字化的结算与信任基础设施，MIZAN 面临托管、验证真实性、教法监督、费用定性、智能合约安全、数据隐私与市场采用七类风险。托管风险：平台从不持有资金，价值直接在参与方与智能合约间流转，合约开源可审计。验证造假：第三方验证结果上链锚定并辅以人工审核，AI 仅作辅助。教法监督：聘请合格顾问并设监督委员会（AAOIFI GS 5/2020、6/2008）。费用被定性为 Riba：采用固定明码标价，不随金额或时间增长。合约漏洞：UUPS 代理设计 + 117 个单元测试全过 + CI 强制行覆盖 99.18%/分支 87.06% + 阶段 4 外部审计。隐私泄露：个人数据不上链且加密，KYC 走 KYCPort。市场采用不足：先用 3C 产品与日常实用好物模板做小范围验证，每阶段公开数字化进展。
+> 作为纯数字化的结算与信任基础设施，MIZAN 面临托管、验证真实性、教法监督、费用定性、智能合约安全、数据隐私与市场采用七类风险。托管风险：平台从不持有资金，价值直接在参与方与智能合约间流转，合约开源可审计。验证造假：第三方验证结果上链锚定并辅以人工审核，AI 仅作辅助。教法监督：聘请合格顾问并设监督委员会（AAOIFI GS 5/2020、6/2008）。费用被定性为 Riba：采用按服务名目的名义定额明码标价，不随交易金额、占款金额、时长或成交结果增长，非按货值加成，费率参照服务成本基准；收费与交付的链上绑定为待实施改进。合约漏洞：UUPS 代理设计 + 117 个单元测试全过 + CI 强制行覆盖 99.18%/分支 87.06% + 阶段 4 外部审计。隐私泄露：个人数据不上链且加密，KYC 走 KYCPort。市场采用不足：先用 3C 产品与日常实用好物模板做小范围验证，每阶段公开数字化进展。
 
 ---
 
@@ -113,7 +113,7 @@ MIZAN is non-custodial by design — funds move directly between counterparties 
 **中文对照 / Translation:**
 > MIZAN 天生非托管——资金在参与方与合约间直接流转，平台零托管。它提供可验证的信任层：第三方验证与批次凭证以不可篡改哈希上链。固定透明定价不随金额或时间增长，规避利息结构。它是开放中立的基础设施——无库存、不与用户竞争，合约与 API 全部开源。它原生于 Sidra、KYC 就绪：基于 Sidra Chain 构建并接入 KYCPort 身份层。
 
-> 备选 / Alternative: 若表单允许列表，可拆五条 / if the form allows a list, split into five: Non-custodial by design / Verifiable trust layer / Riba-free fixed pricing / Open & neutral infrastructure / Sidra-native & KYC-ready.
+> 备选 / Alternative: 若表单允许列表，可拆五条 / if the form allows a list, split into five: Non-custodial by design / Verifiable trust layer / Riba-free nominal per-service pricing / Open & neutral infrastructure / Sidra-native & KYC-ready.
 
 ---
 
@@ -235,7 +235,7 @@ Each role has four fields — role name / number filled / share% / 3 skill tags.
 
 ### Overall Assessment / 总体评估（可直接抄 / Copy as-is）
 ```
-MIZAN demonstrates significant potential for Shariah compliance, subject to review by a qualified Shariah board. Positioned as fixed-fee, non-custodial digital settlement and trust-verification infrastructure, its core mechanisms — no custody of funds, fixed fees, no scaling with amount or time, and on-chain verifiability — align in direction with AAOIFI principles of interest-freedom, transparency and fairness. Final determination rests with the platform's Shariah board.
+MIZAN demonstrates significant potential for Shariah compliance, subject to review by a qualified Shariah board. Positioned as a nominal-per-service-fee, non-custodial digital settlement and trust-verification infrastructure, its core mechanisms — no custody of funds, flat fees per named service, no scaling with value/duration/outcome, and on-chain verifiability — align in direction with AAOIFI principles of interest-freedom, transparency and fairness. On-chain binding of fee payment to service delivery remains a pending improvement. Final determination rests with the platform's Shariah board.
 ```
 **中文对照 / Translation:** MIZAN 展现出符合教法的显著潜力（significant potential），最终须经合格 Shariah board 审核。其定位为固定收费、非托管的数字结算与信任验证基础设施，核心机制——不碰钱、固定费、不随金额或时间增长、链上可验——在方向上与 AAOIFI 无息、透明、公平原则一致。最终结论由平台 Shariah board 出具。
 
@@ -251,7 +251,7 @@ MIZAN demonstrates significant potential for Shariah compliance, subject to revi
 
 ### Recommendations / 建议（可直接抄 / Copy as-is）
 ```
-- Document the fixed-fee structure (not scaling with amount or time) in contract comments and public materials as auditable evidence.
+- Document the nominal per-service fee structure (not scaling with value, amount, duration or outcome) in contract comments and public materials as auditable evidence.
 - Establish a Shariah supervisory committee and obtain written opinions on the fee structure and token mechanism.
 - Keep dispute-resolution proceedings on-chain to avoid arbitrary discretion.
 ```
