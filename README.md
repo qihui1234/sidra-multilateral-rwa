@@ -105,6 +105,7 @@ Smart Contracts (Sidra Chain)
 - 部署与测试命令：`scripts/Deploy.s.sol`（Foundry） / `scripts/deploy-hardhat.js`（Hardhat） / `./scripts/test.sh`
 - 单元测试：`test/` 目录（里程碑 2 交付，Foundry `.t.sol`）
 - 第三方验证结果上链哈希存证：`docs/AUDIT.md`（待填）
+- 希德拉官方入口（官网 / RPC / 浏览器 / 生态服务）：`docs/SIDRA-LINKS.md`
 - 每阶段 commit / release tag：本仓库 Git 历史
 
 ---
