@@ -46,12 +46,23 @@ contract MizanFeeTest is Test {
         fee.grantRole(FEE_MANAGER_ROLE, feeManager);
     }
 
+    function _deliverAndSettle(uint256 _id) internal {
+        fee.markDelivered(_id, keccak256("evidence"));
+        vm.warp(block.timestamp + 48 hours + 1);
+        fee.settleServiceFee(_id);
+    }
+
     // ===== Basic fee payment tests =====
     function testPay_InspectionOnChain_ExactFeeRequired() public {
         uint256 expected = 0.001 ether;
         vm.prank(user);
-        fee.pay{value: expected}(MizanFeeExample.Service.InspectionOnChain);
-        assertEq(treasury.balance, expected);
+        uint256 id = fee.pay{value: expected}(MizanFeeExample.Service.InspectionOnChain);
+        uint256 amount;
+        MizanFeeExample.ReceiptState state;
+        (, , amount, , , , , , , state) = fee.getReceipt(id);
+        assertEq(amount, expected);
+        assertEq(uint8(state), uint8(MizanFeeExample.ReceiptState.AwaitingDelivery));
+        assertEq(treasury.balance, 0, "fee must be reserved, not paid out before delivery");
     }
 
     function testPay_AllServices_HavePositiveFlatFee() public {
@@ -96,19 +107,24 @@ contract MizanFeeTest is Test {
         fee.pay{value: f + 1}(MizanFeeExample.Service.InspectionOnChain);
 
         // 时间推进后 fee 不变。
-        uint256 before = treasury.balance;
+        uint256 before = address(fee).balance;
         vm.warp(block.timestamp + 365 days);
         assertEq(fee.flatFee(MizanFeeExample.Service.InspectionOnChain), f);
         vm.prank(user);
-        fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
-        assertEq(treasury.balance, before + f);
+        uint256 id = fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+        uint256 amount;
+        (, , amount, , , , , , , ) = fee.getReceipt(id);
+        assertEq(amount, f);
+        assertEq(address(fee).balance, before + f);
     }
 
     function testTreasuryReceivesFees() public {
         uint256 before = treasury.balance;
         uint256 f = fee.flatFee(MizanFeeExample.Service.BatchMint);
         vm.prank(user);
-        fee.pay{value: f}(MizanFeeExample.Service.BatchMint);
+        uint256 id = fee.pay{value: f}(MizanFeeExample.Service.BatchMint);
+        assertEq(treasury.balance, before, "not settled before delivery");
+        _deliverAndSettle(id);
         assertEq(treasury.balance, before + f);
     }
 
@@ -238,8 +254,9 @@ contract MizanFeeTest is Test {
         fee.unpause();
 
         vm.prank(user);
-        fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
-        assertEq(treasury.balance, 0.001 ether);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        assertGt(id, 0);
+        assertEq(address(fee).balance, 0.001 ether);
     }
 
     function testPause_BlocksScheduleFeeChange() public {
@@ -279,13 +296,14 @@ contract MizanFeeTest is Test {
 
         uint256 f = fee.flatFee(MizanFeeExample.Service.InspectionOnChain);
         vm.prank(user);
-        fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+        uint256 id = fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+        _deliverAndSettle(id);
 
         assertEq(treasuryContract.deposits(), 1);
         assertEq(address(treasuryContract).balance, f);
     }
 
-    function testPay_ToRejectingTreasury_RevertsAndKeepsFunds() public {
+    function testSettle_ToRejectingTreasury_RevertsAndKeepsFunds() public {
         RejectTreasury rejecter = new RejectTreasury();
         vm.prank(admin);
         fee.updateTreasury(address(rejecter));
@@ -293,10 +311,36 @@ contract MizanFeeTest is Test {
         uint256 f = fee.flatFee(MizanFeeExample.Service.InspectionOnChain);
         uint256 userBalBefore = user.balance;
         vm.prank(user);
-        vm.expectRevert("ETH transfer failed");
-        fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+        uint256 id = fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+        assertEq(address(fee).balance, f);
 
-        // The whole call reverts: fee contract keeps nothing and the payer is refunded.
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.warp(block.timestamp + 48 hours + 1);
+        vm.expectRevert("ETH transfer failed");
+        fee.settleServiceFee(id);
+
+        // State rollback: funds stay in the contract, receipt stays Delivered.
+        assertEq(address(fee).balance, f);
+        assertEq(user.balance, userBalBefore - f);
+        (, , , , , , , , , MizanFeeExample.ReceiptState state) = fee.getReceipt(id);
+        assertEq(uint8(state), uint8(MizanFeeExample.ReceiptState.Delivered));
+    }
+
+    function testRejectingTreasury_FundsCanStillBeRefundedByArbitrator() public {
+        RejectTreasury rejecter = new RejectTreasury();
+        vm.prank(admin);
+        fee.updateTreasury(address(rejecter));
+
+        uint256 f = fee.flatFee(MizanFeeExample.Service.InspectionOnChain);
+        uint256 userBalBefore = user.balance;
+        vm.prank(user);
+        uint256 id = fee.pay{value: f}(MizanFeeExample.Service.InspectionOnChain);
+
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.prank(user);
+        fee.rejectDelivery(id, keccak256("reason"));
+        fee.resolveDeliveryDispute(id, false);
+
         assertEq(address(fee).balance, 0);
         assertEq(user.balance, userBalBefore);
     }
@@ -351,5 +395,227 @@ contract MizanFeeTest is Test {
         vm.prank(admin);
         vm.expectRevert("zero address");
         fee.setTimelock(address(0));
+    }
+
+    // ===== Delivery binding: settlement =====
+    function testSettle_BeforeDelivery_Reverts() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        vm.expectRevert("not delivered");
+        fee.settleServiceFee(id);
+    }
+
+    function testSettle_WithinDisputeWindow_Reverts() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        uint256 deliveredAt = block.timestamp;
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.expectRevert("dispute window active");
+        fee.settleServiceFee(id);
+        vm.warp(deliveredAt + 48 hours - 1);
+        vm.expectRevert("dispute window active");
+        fee.settleServiceFee(id);
+        vm.warp(deliveredAt + 48 hours);
+        fee.settleServiceFee(id);
+        assertEq(treasury.balance, 0.001 ether);
+    }
+
+    function testSettle_Twice_Reverts() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        _deliverAndSettle(id);
+        vm.expectRevert("not delivered");
+        fee.settleServiceFee(id);
+    }
+
+    function testPayForService_RecordsRefAndCustomDeadline() public {
+        bytes32 ref = keccak256("deal-42");
+        uint256 deadline = block.timestamp + 3 days;
+        vm.prank(user);
+        uint256 id = fee.payForService{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain, ref, deadline);
+        address payer;
+        uint256 amount;
+        bytes32 storedRef;
+        uint256 due;
+        MizanFeeExample.ReceiptState state;
+        (payer, , amount, storedRef, , , , due, , state) = fee.getReceipt(id);
+        assertEq(payer, user);
+        assertEq(amount, 0.001 ether);
+        assertEq(storedRef, ref);
+        assertEq(due, deadline);
+        assertEq(uint8(state), uint8(MizanFeeExample.ReceiptState.AwaitingDelivery));
+    }
+
+    function testPayForService_RejectsPastDeadline() public {
+        vm.prank(user);
+        vm.expectRevert("deadline must be future");
+        fee.payForService{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain, bytes32(0), block.timestamp);
+    }
+
+    // ===== Delivery confirmation =====
+    function testMarkDelivered_OnlyConfirmer() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, keccak256("DELIVERY_CONFIRMER_ROLE")));
+        fee.markDelivered(id, keccak256("evidence"));
+    }
+
+    function testMarkDelivered_AfterDeadline_Reverts() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        vm.warp(block.timestamp + 7 days + 1);
+        vm.expectRevert("delivery deadline passed");
+        fee.markDelivered(id, keccak256("evidence"));
+    }
+
+    function testMarkDelivered_RequiresEvidence() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        vm.expectRevert("evidence required");
+        fee.markDelivered(id, bytes32(0));
+    }
+
+    // ===== Refunds =====
+    function testRefund_AfterDeadline_Succeeds() public {
+        uint256 userBefore = user.balance;
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        vm.warp(block.timestamp + 7 days + 1);
+        vm.prank(user);
+        fee.refundIfUndelivered(id);
+        assertEq(treasury.balance, 0);
+        assertEq(address(fee).balance, 0);
+        assertEq(user.balance, userBefore);
+        (, , , , , , , , , MizanFeeExample.ReceiptState state) = fee.getReceipt(id);
+        assertEq(uint8(state), uint8(MizanFeeExample.ReceiptState.Refunded));
+    }
+
+    function testRefund_BeforeDeadline_Reverts() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        vm.prank(user);
+        vm.expectRevert("deadline not reached");
+        fee.refundIfUndelivered(id);
+    }
+
+    function testRefund_OnlyPayer() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        vm.warp(block.timestamp + 7 days + 1);
+        vm.prank(makeAddr("stranger"));
+        vm.expectRevert("only payer");
+        fee.refundIfUndelivered(id);
+    }
+
+    function testRefund_WhilePaused_StillWorks() public {
+        uint256 userBefore = user.balance;
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        vm.prank(admin);
+        fee.pause();
+        vm.warp(block.timestamp + 7 days + 1);
+        vm.prank(user);
+        fee.refundIfUndelivered(id);
+        assertEq(user.balance, userBefore);
+        assertEq(address(fee).balance, 0);
+    }
+
+    function testRefund_AfterMarkDelivered_Reverts() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.warp(block.timestamp + 8 days);
+        vm.prank(user);
+        vm.expectRevert("not awaiting delivery");
+        fee.refundIfUndelivered(id);
+    }
+
+    // ===== Dispute =====
+    function testRejectDelivery_EntersDisputed() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.prank(user);
+        fee.rejectDelivery(id, keccak256("reason"));
+        (, , , , , , , , , MizanFeeExample.ReceiptState state) = fee.getReceipt(id);
+        assertEq(uint8(state), uint8(MizanFeeExample.ReceiptState.Disputed));
+    }
+
+    function testRejectDelivery_AfterWindow_Reverts() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.warp(block.timestamp + 48 hours + 1);
+        vm.prank(user);
+        vm.expectRevert("dispute window closed");
+        fee.rejectDelivery(id, keccak256("reason"));
+    }
+
+    function testResolveDispute_ProviderWins() public {
+        uint256 before = treasury.balance;
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.prank(user);
+        fee.rejectDelivery(id, keccak256("reason"));
+        fee.resolveDeliveryDispute(id, true);
+        assertEq(treasury.balance, before + 0.001 ether);
+        assertEq(address(fee).balance, 0);
+    }
+
+    function testResolveDispute_PayerWins() public {
+        uint256 userBefore = user.balance;
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.prank(user);
+        fee.rejectDelivery(id, keccak256("reason"));
+        fee.resolveDeliveryDispute(id, false);
+        assertEq(user.balance, userBefore);
+        assertEq(address(fee).balance, 0);
+    }
+
+    function testResolveDispute_OnlyArbitrator() public {
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.prank(user);
+        fee.rejectDelivery(id, keccak256("reason"));
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, keccak256("FEE_ARBITRATOR_ROLE")));
+        fee.resolveDeliveryDispute(id, true);
+    }
+
+    function testResolveDispute_WhilePaused_StillWorks() public {
+        uint256 userBefore = user.balance;
+        vm.prank(user);
+        uint256 id = fee.pay{value: 0.001 ether}(MizanFeeExample.Service.InspectionOnChain);
+        fee.markDelivered(id, keccak256("evidence"));
+        vm.prank(user);
+        fee.rejectDelivery(id, keccak256("reason"));
+        vm.prank(admin);
+        fee.pause();
+        fee.resolveDeliveryDispute(id, false);
+        assertEq(user.balance, userBefore);
+    }
+
+    // ===== Roles and deadline config =====
+    function testDeliveryRoles_GrantedOnInitialize() public {
+        assertTrue(fee.hasRole(keccak256("DELIVERY_CONFIRMER_ROLE"), admin));
+        assertTrue(fee.hasRole(keccak256("FEE_ARBITRATOR_ROLE"), admin));
+        assertEq(fee.defaultDeliveryDeadline(), 7 days);
+    }
+
+    function testSetDefaultDeliveryDeadline_OnlyAdmin() public {
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AC_UNAUTHORIZED, user, DEFAULT_ADMIN_ROLE));
+        fee.setDefaultDeliveryDeadline(3 days);
+    }
+
+    function testSetDefaultDeliveryDeadline_RejectsTooShort() public {
+        vm.prank(admin);
+        vm.expectRevert("deadline too short");
+        fee.setDefaultDeliveryDeadline(1 minutes);
     }
 }

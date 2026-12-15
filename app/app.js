@@ -441,7 +441,7 @@ async function createDeal() {
   }
 }
 
-// ---- ② 链上服务付费 -------------------------------------------------------
+// ---- ② 链上服务费预存 -----------------------------------------------------
 async function payFee() {
   const el = $("feeMsg");
   try {
@@ -454,12 +454,61 @@ async function payFee() {
 
     setMsg(el, t("msg.payfee", { x: ethers.formatEther(feeWei), y: nativeSymbol() }), "muted");
     const tx = await fee.pay(service, { value: feeWei });
-    await tx.wait();
-    await postOrder({ kind: "fee", seller: account, buyer: account, service, amount: ethers.formatEther(feeWei), currency: nativeSymbol(), txHash: tx.hash });
-    setMsg(el, t("msg.paid", { x: shortHash(tx.hash) }) + " " + txLink(tx.hash), "ok");
+    const rcpt = await tx.wait();
+
+    // receiptId 是链上凭据，凭它查询交付状态或在超时后退款
+    let receiptId = "";
+    for (const log of rcpt.logs || []) {
+      try {
+        const parsed = fee.interface.parseLog(log);
+        if (parsed && parsed.name === "ServiceFeeReserved") {
+          receiptId = parsed.args.receiptId.toString();
+          break;
+        }
+      } catch (_) { /* 非本合约事件，跳过 */ }
+    }
+
+    await postOrder({ kind: "fee", seller: account, buyer: account, service, amount: ethers.formatEther(feeWei), currency: nativeSymbol(), txHash: tx.hash, receiptId });
+    setMsg(el, t("msg.paid", { id: receiptId || "?", x: shortHash(tx.hash) }) + " " + txLink(tx.hash), "ok");
+    if (receiptId) $("feeReceiptId").value = receiptId;
     refreshOrders();
   } catch (e) {
     setMsg(el, t("msg.payfail") + (e.shortMessage || e.message), "err");
+  }
+}
+
+const FEE_RECEIPT_STATES = ["AwaitingDelivery", "Delivered", "Settled", "Refunded", "Disputed"];
+
+async function queryFeeReceipt() {
+  const el = $("receiptMsg");
+  try {
+    if (!signer) return alert(t("alert.connectfirst"));
+    bindContracts();
+    if (!fee) return alert(t("alert.nofee"));
+    const raw = $("feeReceiptId").value.trim();
+    if (!raw || BigInt(raw) <= 0n) return setMsg(el, t("msg.noid"), "err");
+    const r = await fee.getReceipt(BigInt(raw));
+    const state = FEE_RECEIPT_STATES[Number(r.state)] || "?";
+    setMsg(el, t("msg.receiptstate", { id: raw, s: state, a: ethers.formatEther(r.amount), c: nativeSymbol() }), "muted");
+  } catch (e) {
+    setMsg(el, t("msg.queryfail") + (e.shortMessage || e.message), "err");
+  }
+}
+
+async function refundFeeReceipt() {
+  const el = $("receiptMsg");
+  try {
+    if (!signer) return alert(t("alert.connectfirst"));
+    bindContracts();
+    if (!fee) return alert(t("alert.nofee"));
+    const raw = $("feeReceiptId").value.trim();
+    if (!raw || BigInt(raw) <= 0n) return setMsg(el, t("msg.noid"), "err");
+    const tx = await fee.refundIfUndelivered(BigInt(raw));
+    await tx.wait();
+    setMsg(el, t("msg.refundok", { x: shortHash(tx.hash) }) + " " + txLink(tx.hash), "ok");
+    await queryFeeReceipt();
+  } catch (e) {
+    setMsg(el, t("msg.refundfail") + (e.shortMessage || e.message), "err");
   }
 }
 
@@ -871,6 +920,8 @@ window.addEventListener("DOMContentLoaded", () => {
   $("loadConfigBtn").addEventListener("click", loadConfig);
   $("createDealBtn").addEventListener("click", () => withLock($("createDealBtn"), createDeal));
   $("payFeeBtn").addEventListener("click", () => withLock($("payFeeBtn"), payFee));
+  $("queryReceiptBtn").addEventListener("click", () => withLock($("queryReceiptBtn"), queryFeeReceipt));
+  $("refundReceiptBtn").addEventListener("click", () => withLock($("refundReceiptBtn"), refundFeeReceipt));
   $("releaseBtn").addEventListener("click", () => withLock($("releaseBtn"), release));
   $("refreshOrdersBtn").addEventListener("click", refreshOrders);
   $("loadRwaBtn").addEventListener("click", loadRwa);

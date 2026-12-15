@@ -115,7 +115,7 @@ Smart Contracts (Sidra Chain)
 
 - 教法合规论证与 Shariah 顾问意见：`docs/SHARIAH.md`（顾问对接中，书面意见待出）
 - 服务费率成本基准（名义定额的成本参照 / 单位经济现实）：`docs/FEE-COST-BASIS.md`
-- 服务费与交付绑定接口方案（**待审，合约未改**）：`docs/FEE-DELIVERY-BINDING-DESIGN.md`
+- 服务费与交付绑定（**已实施**：预存 → 交付确认 → 48h 窗口 → 条件放行/超时退款）：`docs/FEE-DELIVERY-BINDING-DESIGN.md`
 - 数据驻留与隐私策略：`docs/PRIVACY.md`
 - 免责声明 8 条：`DISCLAIMER.md`
 - 安全与漏洞披露：`SECURITY.md`

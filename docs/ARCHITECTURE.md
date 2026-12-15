@@ -36,7 +36,7 @@
 
 ### MizanFee — 按服务名目的名义定额 + 时间锁治理 (UUPS + Pausable + AccessControl)
 - `pay(Service)` — 精确支付名义定额（`flatFee[Service]` + `require(msg.value == fee)`；**无 Riba**：与交易金额、占款金额、锁定时长、成交结果均无关，非按货值加成）
-- 费率参照服务与运营成本基准，见 `FEE-COST-BASIS.md`；⚠️ 收费与交付的链上绑定**尚未实施**，方案见 `FEE-DELIVERY-BINDING-DESIGN.md`
+- 费率参照服务与运营成本基准，见 `FEE-COST-BASIS.md`；收费与交付已链上绑定（预存 → 交付确认 → 48h 窗口 → 条件放行；超期原路退款），见 `FEE-DELIVERY-BINDING-DESIGN.md`；服务费对价托管 ≠ 货款托管
 - `scheduleFeeChange(Service, uint256 newFee)` — FEE_MANAGER_ROLE 提议，48h 时间锁
 - `executeFeeChange(Service)` — 时间锁过期后任意人可执行
 - `cancelFeeChange(Service)` — 撤销待执行变更

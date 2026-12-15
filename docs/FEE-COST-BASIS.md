@@ -83,5 +83,5 @@
 AAOIFI 审计原文给出的两条合规路径是 **cost-plus 或 performance-linked**。
 
 - 本文提供的是**成本依据**，支撑"费率非按货值加成、有成本参照"这一侧；
-- 真正的 performance-linked 结构（预存 → 交付确认 → 条件放行）见 `docs/FEE-DELIVERY-BINDING-DESIGN.md`，**尚未实施**；
+- 真正的 performance-linked 结构（预存 → 交付确认 → 条件放行）已落地于 `docs/FEE-DELIVERY-BINDING-DESIGN.md`（预存 → 交付确认 → 条件放行 + 超时退款）；
 - 两者都落地之前，对外表述应写"费率以服务成本为参照基准"，**不要写"已满足 cost-plus/performance-linked"**。

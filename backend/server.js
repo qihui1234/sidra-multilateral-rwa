@@ -2,14 +2,14 @@
  * MIZAN 最小后端 API
  *
  * 定位：链上结算与信任验证数字基础设施的链下索引服务。
- * 平台不持有货款、不持有库存、不安排物流；权威状态以链上合约为准。
+ * 平台不持有交易货款、不持有库存、不安排物流；服务费在交付前由合约条件托管（≠ 货款托管）。权威状态以链上合约为准。
  *
  * 职责（只做最小闭环）：
  *   1. 读取 deployments/latest.json，对外暴露链上合约地址与 chainId
  *   2. 链下结算记录索引（信息不上链，通过 data/orders.js 接口持久化，便于后续换库）
  *   3. 托管前端静态页面（同源，省去跨域与 file:// 钱包兼容问题）
  *
- * 注：API 字段命名（seller/buyer/amount 等）为内部稳定契约，保持不变；
+ * 注：API 字段命名（seller/buyer/amount 等）为内部稳定契约，保持不变；receiptId 为后加的可选字段；
  *     对外文案统一按"结算参与方 / 数字服务"口径表述，不出现实物、库存、物流业务。
  *
  * 启动：npm install && npm start   -> http://localhost:4000
@@ -95,7 +95,7 @@ const badRequest = (res, msg) => res.status(400).json({ ok: false, error: msg })
 
 // 新建结算记录（前端链上交易提交后回写；字段名为内部稳定契约保持不变）
 app.post("/api/orders", (req, res) => {
-  const { seller, buyer, amount, txHash, dealId, note, kind, service } = req.body || {};
+  const { seller, buyer, amount, txHash, dealId, note, kind, service, receiptId } = req.body || {};
   if (!ADDR_RE.test(String(seller || ""))) return badRequest(res, "seller 必须是 0x 开头的 40 位地址");
   if (buyer && !ADDR_RE.test(String(buyer))) return badRequest(res, "buyer 必须是 0x 开头的 40 位地址");
   if (amount === undefined || amount === null || !AMOUNT_RE.test(String(amount)) || Number(amount) <= 0) {
@@ -103,9 +103,10 @@ app.post("/api/orders", (req, res) => {
   }
   if (txHash && !HASH_RE.test(String(txHash))) return badRequest(res, "txHash 格式不正确");
   if (dealId !== undefined && dealId !== null && !/^\d+$/.test(String(dealId))) return badRequest(res, "dealId 必须是数字");
+  if (receiptId !== undefined && receiptId !== null && !/^\d+$/.test(String(receiptId))) return badRequest(res, "receiptId 必须是数字");
   if (note && String(note).length > 500) return badRequest(res, "note 过长");
   if (kind && !["settlement", "fee"].includes(String(kind))) return badRequest(res, "kind 不合法");
-  const result = ordersStore.create({ seller, buyer, amount, txHash, dealId, note, kind, service });
+  const result = ordersStore.create({ seller, buyer, amount, txHash, dealId, note, kind, service, receiptId });
   res.status(result.duplicate ? 200 : 201).json({ ok: true, duplicate: result.duplicate, order: result.order });
 });
 

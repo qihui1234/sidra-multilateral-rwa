@@ -17,7 +17,7 @@ jobs:
     env:
       # Enforced locally by scripts/check-coverage.py against lcov.info, so
       # coverage is verified even when Codecov is unavailable.
-      # Measured baseline (117 tests): 99.18% lines (242/244), 87.06% branches (74/85).
+      # Measured baseline (140 tests): 97.78% lines (308/315), 83.74% branches (103/123).
       # Thresholds keep the documented ">=90% lines / >=80% branches" promise honest.
       MIN_LINE_COVERAGE: "90"
       MIN_BRANCH_COVERAGE: "80"

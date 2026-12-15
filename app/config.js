@@ -1,6 +1,7 @@
 // MIZAN 前端配置：后端地址 + 合约 ABI（human-readable，ethers v6 直接可用）
 // 合约地址由后端 /api/config 拉取，也可在页面手动填写。
 // 定位：链上结算与信任验证基础设施；平台不持有货款、不持有库存、不安排物流。
+// 服务费对价在交付确认前由合约条件托管（≠ 货款托管），交付后放行，未交付原路退回。
 
 window.MIZAN_CONFIG = {
   // 后端 API：默认同源（页面与 API 由同一服务托管时用相对路径，手机/局域网访问均可用）。
@@ -38,10 +39,19 @@ window.MIZAN_CONFIG = {
   ],
 
   feeAbi: [
-    "function pay(uint8 _service) payable",
+    "function pay(uint8 _service) payable returns (uint256)",
+    "function payForService(uint8 _service, bytes32 _serviceRef, uint256 _deliveryDeadline) payable returns (uint256)",
     "function flatFee(uint8 _service) view returns (uint256)",
     "function treasury() view returns (address)",
+    "function defaultDeliveryDeadline() view returns (uint256)",
+    "function getReceipt(uint256 _receiptId) view returns (address payer, uint8 service, uint256 amount, bytes32 serviceRef, bytes32 evidenceHash, bytes32 reasonHash, uint256 createdAt, uint256 deliveryDeadline, uint256 deliveredAt, uint8 state)",
+    "function refundIfUndelivered(uint256 _receiptId)",
+    "function nextReceiptId() view returns (uint256)",
     "event FeePaid(address indexed payer, uint8 service, uint256 amount)",
+    "event ServiceFeeReserved(uint256 indexed receiptId, address indexed payer, uint8 service, uint256 amount, bytes32 serviceRef, uint256 deliveryDeadline)",
+    "event ServiceDelivered(uint256 indexed receiptId, address indexed confirmer, bytes32 evidenceHash, uint256 deliveredAt)",
+    "event ServiceFeeSettled(uint256 indexed receiptId, address indexed treasury, uint256 amount)",
+    "event ServiceFeeRefunded(uint256 indexed receiptId, address indexed payer, uint256 amount)",
   ],
 
   rwaAbi: [

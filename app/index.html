@@ -149,10 +149,19 @@
                 <label data-i18n="st.service">服务类型</label>
                 <select id="service"></select>
               </div>
+              <div>
+                <label data-i18n="st.receiptid">服务费凭据编号</label>
+                <input id="feeReceiptId" placeholder="1" />
+              </div>
             </div>
             <div class="row">
-              <button id="payFeeBtn" data-i18n="st.pay">支付服务费</button>
+              <button id="payFeeBtn" data-i18n="st.pay">预存服务费</button>
               <span id="feeMsg" class="muted"></span>
+            </div>
+            <div class="row">
+              <button id="queryReceiptBtn" data-i18n="st.queryReceipt">查询凭据</button>
+              <button id="refundReceiptBtn" data-i18n="st.refundReceipt">超时退款</button>
+              <span id="receiptMsg" class="muted"></span>
             </div>
           </section>
 

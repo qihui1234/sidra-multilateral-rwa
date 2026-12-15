@@ -85,8 +85,8 @@ These gaps are especially visible in fast-moving categories such as **3C product
 | 资金挪用 / Custody risk | 平台不持有货款，资金在参与方与智能合约之间直接流转；合约开源可审计 |
 | 验证结果造假 | 第三方验证哈希上链、人工审核；AI 仅辅助，不作最终判定 |
 | 教法监督缺位 | 设教法监督委员会（AAOIFI GS 5/2020、6/2008），聘 Shariah 顾问 |
-| 费用被视为利息（Riba） | 按服务名目收取的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，**不是按货值加成的百分比**；费率水平参照已记录的服务与运营成本（见 `FEE-COST-BASIS.md`），不含融资性交易、不涉及利息结构。⚠️ 交付与收费的链上绑定为待实施改进，见 `FEE-DELIVERY-BINDING-DESIGN.md` |
-| 智能合约漏洞 | UUPS 代理 + 117 个单元测试全过 + 行覆盖 99.18%/分支 87.06%（CI 强制）；阶段4 外部安全审计 |
+| 费用被视为利息（Riba） | 按服务名目收取的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，**不是按货值加成的百分比**；费率水平参照已记录的服务与运营成本（见 `FEE-COST-BASIS.md`），不含融资性交易、不涉及利息结构。收费与交付已链上绑定：预存 → 有 named role 附证据确认交付 → 48h 争议窗口 → 放行；未交付超期原路退回，见 `FEE-DELIVERY-BINDING-DESIGN.md`。服务费对价托管 ≠ 货款托管 |
+| 智能合约漏洞 | UUPS 代理 + 140 个单元测试全过 + 行覆盖 97.78%/分支 83.74%（CI 强制）；阶段4 外部安全审计 |
 | PII 泄露 | 个人身份信息不上链，链下加密；身份核验由独立第三方持有明文，平台只接收"已核验"结论与凭证哈希（架构设计，阶段二接入），数据驻留策略见 PRIVACY.md |
 | 反洗钱 / 非法资金（AML） | 隐私最小化与 AML 通过第三方隔离兼容：制裁名单筛查 + 链上行为分析（无需身份明文），风险分级触发点走第三方强核验，事后可疑交易报告 + 合规官审查；合约紧急暂停仅作应急冻结。多为阶段二规划，当前无运行时拦截 |
 | 合同不确定性与分期缺口 | 自然语言合同不由合约自动执行；`DealTerms` 提供合同哈希锚定与声明式分期/期限元数据，供链下索引与仲裁参考。跨单总额核对、按节点释放、强制关联存证凭证属阶段二；详见 ARCHITECTURE.md「已知缺口与阶段二路线图」 |
@@ -96,12 +96,12 @@ These gaps are especially visible in fast-moving categories such as **3C product
 
 ## 5. Unique Value Proposition / 独特价值主张
 
-1. **Non-custodial by design** — 资金在参与方与合约间直接流转，平台零托管、零经手。
+1. **Non-custodial by design** — 交易货款在参与方与合约间直接流转，平台零托管、零经手；服务费对价在交付确认前由合约条件托管，与货款严格分开。
 2. **Verifiable trust layer** — 第三方验证与批次凭证哈希上链，公开可验，删除/篡改不可行。
 3. **Riba-free nominal per-service pricing** — 按服务名目明码标价的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，规避按货值加成/按时间计息两类利息红线；费率参照服务成本基准（见 `FEE-COST-BASIS.md`）。
 4. **Open & neutral infrastructure** — 不与客户竞争、不做库存、不偏袒任何一方；合约与 API 全部开源。
 5. **Sidra-native & KYC-ready** — 基于 Sidra Chain，接入 KYCPort 身份层，合规身份内嵌。
-6. **Not a custodial escrow** — 区别于"平台代为保管资金、按占款金额或时长浮动收费"的托管型 escrow：MIZAN 平台**永不持有资金（never custodies funds，零经手）**，价值在参与方与合约之间直接锁定与释放；费用为按服务名目的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关。这一设计规避了托管模式下常见的资金持有/释放不确定（Gharar）与浮动费用（Riba）风险。
+6. **Not a custodial escrow** — 区别于"平台代为保管资金、按占款金额或时长浮动收费"的托管型 escrow：MIZAN 平台**永不持有交易货款（never custodies deal value，零经手）**，货款在参与方与合约之间直接锁定与释放；仅服务费对价在交付前条件托管，明确区别于货款托管；费用为按服务名目的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关。这一设计规避了托管模式下常见的资金持有/释放不确定（Gharar）与浮动费用（Riba）风险。
 
 ---
 
@@ -113,7 +113,7 @@ These gaps are especially visible in fast-moving categories such as **3C product
 | # | 阶段 | 周期 | 预算 | 数字交付物（可验） | 验证方式 |
 |---|---|---|---|---|---|
 | 1 | 研究与合规框架 | 2 月 | $2,000 | 合规框架文档、教法论证、系统架构设计、公开仓库初始化 | 本仓库 docs/ 提交历史 |
-| 2 | MVP 数字基础设施 | 2 月 | $7,000 | 结算托管/服务费/RWA 存证合约（测试网）、API、单元测试、部署脚本、CI | 测试网地址+交易哈希、覆盖率报告（行99.18%/分支87.06%）、部署记录 |
+| 2 | MVP 数字基础设施 | 2 月 | $7,000 | 结算托管/服务费/RWA 存证合约（测试网）、API、单元测试、部署脚本、CI | 测试网地址+交易哈希、覆盖率报告（行97.78%/分支83.74%）、部署记录 |
 | 3 | 试点启动与验证测试 | 1.5 月 | $4,500 | 3C 产品与实用好物验证模板、链上存证样本、试点报告 | 测试网交易哈希 + 报告 |
 | 4 | 基础设施扩展与安全 | 1.5 月 | $5,000 | 外部安全审计、监控脚本、覆盖率门禁 | 审计报告 + release tag |
 | 5 | 生产就绪与社区推广 | 1 月 | $4,000 | 生产就绪版本、主网迁移准备、社区文档 | Release tag + 版本发布记录 |
@@ -172,7 +172,7 @@ MIZAN demonstrates **significant potential for Shariah compliance**, subject to 
 
 **Violations & Reasoning（潜在违规点与应对）**
 1. *服务费的利息定性风险* — 若费用随占款金额或时间增长、或按货值比例加成即构成 Riba。应对：合约实现按服务名目计价的名义定额（`flatFee` + `require(msg.value == fee)`），与金额、占款时长、成交结果均无关；费率参照已记录的服务与运营成本（见 `docs/FEE-COST-BASIS.md`），写入白皮书与 SHARIAH.md。→ AAOIFI Shariah Std. No. 2（Riba）
-   - ⚠️ **待补强**：AAOIFI 另要求利润须与实际服务交付挂钩（cost-plus 或 performance-linked）。当前 `pay()` 未与交付事件绑定，整改方案（预存 → 交付确认 → 条件放行）见 `docs/FEE-DELIVERY-BINDING-DESIGN.md`，**尚未实施**，不对外声称已满足。
+   - **已落地**：AAOIFI 另要求利润须与实际服务交付挂钩（cost-plus 或 performance-linked）。`pay()` 现为预存并生成凭据，经 `DELIVERY_CONFIRMER_ROLE` 附证据哈希确认交付、过 48h 争议窗口后才放行；未交付超期由付款人原路退回，见 `docs/FEE-DELIVERY-BINDING-DESIGN.md`。边界：交付确认仍是人证，教法定性以书面顾问意见为准。
 2. *合同不确定性（Gharar）* — 若结算/存证服务条款不清即构成 Gharar。应对：链上合约条款公开、服务枚举明码标价、争议裁决有链上记录。→ AAOIFI Shariah Std. No. 1（Contracts）
 3. *教法监督缺位* — 尚未有专职 Shariah board 监督。应对：聘顾问、设监督委员会（对接中）。→ AAOIFI GS 5/2020、6/2008
 4. *验证来源可信度与合规筛选缺位* — 若第三方验证结果无准入标准、不可追溯，可能出现虚假凭证或不合规资产混入（同类交易平台的通行风险点）。应对：建立第三方验证机构白名单，验证结果与批次凭证哈希上链、全流程可追溯且公开可验，平台自身不签发结论。→ AAOIFI Fiqh Std. No. 5、Shariah Std. No. 1
@@ -202,7 +202,7 @@ MIZAN demonstrates **significant potential for Shariah compliance**, subject to 
 - **GSO Standards Compliance**：待平台生成。
 - **SMIIC Standards Compliance**：待平台生成。
 - **公开代码库**：https://github.com/qihui1234/sidra-multilateral-rwa （Public，分支 main，含合约、测试、部署脚本、CI）
-- **技术验证**：`forge test` 117 passed / 0 failed；行覆盖 99.18%、分支 87.06%；Hardhat 3 passing；Solhint 通过。
+- **技术验证**：`forge test` 140 passed / 0 failed；行覆盖 97.78%、分支 83.74%；Hardhat 3 passing；Solhint 通过。
 
 ---
 

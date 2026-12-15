@@ -44,7 +44,7 @@ function getAll(opts = {}) {
 }
 
 /** 创建订单；同一 txHash 只入账一次（幂等） */
-function create({ seller, buyer, amount, txHash, dealId, note, kind, currency, service }) {
+function create({ seller, buyer, amount, txHash, dealId, note, kind, currency, service, receiptId }) {
   const orders = readAll();
   if (txHash) {
     const dup = orders.find((o) => o.txHash && o.txHash.toLowerCase() === String(txHash).toLowerCase());
@@ -62,6 +62,7 @@ function create({ seller, buyer, amount, txHash, dealId, note, kind, currency, s
     dealId: dealId === undefined || dealId === null ? null : String(dealId),
     txHash: txHash || null,
     service: service === undefined ? null : Number(service),
+    receiptId: receiptId === undefined || receiptId === null ? null : String(receiptId),
     note: note || "",
     lastError: null,
     createdAt: now,

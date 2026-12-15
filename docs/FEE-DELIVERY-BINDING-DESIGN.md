@@ -1,6 +1,6 @@
-# 服务费与交付绑定：接口改动方案（待审，未实施）
+# 服务费与交付绑定：接口改动说明（已实施）
 
-> 状态：**方案稿，合约未改**。本文只描述拟议接口与影响面，等确认后才动 `MizanFee.sol`。
+> 状态：**已实施**（commit 见 Git 历史）。`MizanFee.sol` 已按本文落地，`forge test` 140 passed；本文保留原设计论证与代价说明。
 > 触发原因：AAOIFI 对最接近项目的审计原文第三条 —— "Any profit that is **guaranteed irrespective of actual service rendered** resembles Riba or an unlawful profit-sharing model. Fees must be **cost-plus or performance-based**."
 
 ---
@@ -68,6 +68,8 @@ uint256 public constant DELIVERY_DISPUTE_WINDOW = 48 hours;
 | `rejectDelivery(uint256, bytes32 reasonHash)` | 付款人，仅本人 | 48h 窗口内拒绝已标记交付的服务 → 冻结待裁 |
 | `resolveDeliveryDispute(uint256, bool providerWins)` | `FEE_ARBITRATOR_ROLE` | 裁决：放行或退款，**暂停时仍可用** |
 | `getReceipt(uint256)` | 任意人 | 查凭据状态 |
+| `setDefaultDeliveryDeadline(uint256)` | `DEFAULT_ADMIN_ROLE` | 调整默认交付期限（下限 1 小时） |
+| `nextReceiptId()` | 任意人 | 查询下一个凭据编号 |
 
 ### 3.3 关键实现骨架
 
@@ -92,6 +94,7 @@ function _reserve(Service _service, bytes32 _ref, uint256 _deadline)
 function settleServiceFee(uint256 _id) external whenNotPaused nonReentrant {
     ServiceReceipt storage r = receipts[_id];
     require(r.state == ReceiptState.Delivered, "not delivered");
+    require(block.timestamp >= r.deliveredAt + DELIVERY_DISPUTE_WINDOW, "dispute window active"); // 否则 rejectDelivery 形同虚设
     r.state = ReceiptState.Settled;                 // 先改状态再转账，防重入
     (bool ok, ) = payable(treasury).call{value: r.amount}("");
     require(ok, "ETH transfer failed");
@@ -110,7 +113,7 @@ function refundIfUndelivered(uint256 _id) external nonReentrant {   // 故意不
 }
 ```
 
-状态机：`AwaitingDelivery → Delivered → Settled →(平台收入)`；`AwaitingDelivery → Refunded →(原路退回付款人)`；`Delivered → Disputed → Delivered 或 Refunded`。
+状态机：`AwaitingDelivery → Delivered →(48h 争议窗口)→ Settled →(平台收入)`；`AwaitingDelivery → Refunded →(原路退回付款人)`；`Delivered → Disputed → Settled 或 Refunded`。
 
 ---
 
@@ -144,7 +147,7 @@ pause 期间 `settleServiceFee` 停摆，但 `refundIfUndelivered` 与仲裁执�
 
 **合约**：仅 `MizanFee.sol`。`MizanEscrow.sol` / `MizanRWA.sol` 零改动。
 
-**测试**（现有 117 个中受影响约 6–8 个，需改断言而非删测试）：
+**测试**（已改造 6 处旧断言、新增 23 条，合计 140 passed）：
 - `testPay_InspectionOnChain_ExactFeeRequired` → 断言从 `treasury.balance` 改为 `receipts(1).state == AwaitingDelivery`
 - `testPay_AllServices_HavePositiveFlatFee` → 5 次预存生成 5 个凭据
 - `testFeeDoesNotDependOnAmountOrTime` → treasury 断言改为凭据金额恒定
@@ -172,11 +175,11 @@ pause 期间 `settleServiceFee` 停摆，但 `refundIfUndelivered` 与仲裁执�
 
 ---
 
-## 7. 待老王拍板的三个点
+## 7. 已采用的三个决策（实施记录）
 
-1. **口径边界**：接受"平台永不持有货款；服务费条件托管"这个精确化表述吗？这是方案成立的前提。
-2. **确认角色**：`DELIVERY_CONFIRMER_ROLE` 初期由谁持有？（建议：平台运营方；阶段二移交第三方机构白名单）
-3. **交付期限**：默认 7 天是否合适？（3 个月履约期与单笔服务费不是同一时间尺度，服务费针对的是单项数字服务，不是整笔交易）
+1. **口径边界**：采用"平台永不持有货款；服务费在交付前条件托管"。对外材料必须同时写"**服务费对价托管 ≠ 货款托管**"；两者金额差三个数量级、不同池。
+2. **确认角色**：`DELIVERY_CONFIRMER_ROLE` 与 `FEE_ARBITRATOR_ROLE` 初期均授予部署方（平台运营方）；阶段二移交第三方机构白名单。
+3. **交付期限**：默认 7 天；`setDefaultDeliveryDeadline` 可调整（下限 1 小时），付款人可用 `payForService` 传自定义期限。服务费针对单项数字服务，与 3 个月履约期不是同一时间尺度。
 
 ---
 
@@ -184,4 +187,4 @@ pause 期间 `settleServiceFee` 停摆，但 `refundIfUndelivered` 与仲裁执�
 
 - ✅ **铁证**：AAOIFI 审计原文来自 SidraStart 官方项目详情接口；代码行为来自本地逐行读取 `MizanFee.sol` / `MizanEscrow.sol` / `MizanRWA.sol` 与 `test/fee/MizanFee.t.sol`。
 - ⚠️ **推断**：把 AAOIFI 对"escrow fixed markup"的判词套用到我们的"按服务定额"上，是**解释性推演**，不是 AAOIFI 对我们的正式裁定。最终定性仍以平台 Shariah board 书面意见为准。
-- ❌ **未做**：合约未改、测试未改、APP 未改。本文是预案。
+- ✅ **已实施**：`MizanFee.sol`、6 处测试断言改造 + 23 条新增测试、APP 五语界面与用户须知、提案/一页纸/SHARIAH/架构等文档口径，均已落地。`forge test` 140 passed / 0 failed。

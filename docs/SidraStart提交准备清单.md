@@ -13,7 +13,7 @@
 | 2 | **Minimum 2000 SDA** — 截止日前参与者贡献至少 2000 SDA | 未落实 | 上线后招募 KYC 出资人时凑够。**当前不预设、不代填** |
 | 3 | **Team Members from 5+ Countries** | 提案第 7.2 节规划了 5 国区域代表岗 | 只有规划岗，无实名。招募认领后按真实国籍填报 |
 | 4 | **Complete Team Structure** — "All key team positions must be filled" | 提案规划 14 类岗位 / 18 人，share 合计 100% | 表单上的 `filled` 状态目前是 0/N。招募认领完成后才能填 Full |
-| 5 | **Digital Verification Required** — 纯数字、公开仓库可验、链上可验、定期 proof-of-work | ✅ 已满足：仓库 Public、合约+测试+CI 齐全、117 tests 通过、文档口径统一 | 后续按里程碑补 proof-of-work 更新（见第四节） |
+| 5 | **Digital Verification Required** — 纯数字、公开仓库可验、链上可验、定期 proof-of-work | ✅ 已满足：仓库 Public、合约+测试+CI 齐全、140 tests 通过、文档口径统一 | 后续按里程碑补 proof-of-work 更新（见第四节） |
 
 > 判断：**第 5 条我们已经过关，第 1 条等平台审核，第 2–4 条卡在"上线后招募"——这三项目前不是文档问题，是人到位的问题。** 这也是为什么现在能做的是"把材料备到随时可交"。
 
@@ -64,7 +64,7 @@ FLND 项目页 Reports 下有三块：
 | 材料 | 本地文件 | 状态 | 补齐时机 |
 |---|---|---|---|
 | 公开代码库 | `github.com/qihui1234/sidra-multilateral-rwa` | ✅ 已 Public，线上可验 | — |
-| 测试/覆盖率证据 | `forge test` 117 passed；行 99.18% / 分支 87.06% | ✅ 可验 | — |
+| 测试/覆盖率证据 | `forge test` 140 passed；行 97.78% / 分支 83.74% | ✅ 可验 | — |
 | **测试网部署记录** | `contracts/DEPLOYMENTS.md`、`deployments/latest.json` | ❌ 全"待填"，无真实 Sidra 测试网地址/交易哈希 | 拿到测试网 RPC + 私钥后部署并回填（里程碑 2） |
 | **安全审计报告** | `docs/AUDIT.md` | ❌ 三个合约全"未审计" | 里程碑 4 外部审计后补 |
 | **第三方验证存证哈希** | `docs/AUDIT.md` | ❌ 占位 | 里程碑 3 试点验证后补 |

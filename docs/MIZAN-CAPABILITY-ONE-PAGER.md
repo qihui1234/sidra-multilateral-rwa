@@ -25,7 +25,7 @@
 | 名义定额服务付费 `MizanFee` | 按服务名目明码定额，与货值/时长/结果无关；费率参照成本基准、变更 48 小时时间锁、金库管理 |
 | APP（`app/`，当前演示入口） | 六个可用栏目：总览 / 结算托管 / 信任存证 / 争议仲裁 / 网络 / 设置；EIP-6963 钱包发现、无钱包只读、文件 SHA-256、订单状态机与钱包过滤、超时倒计时、五语含阿语 RTL |
 | 后端（`backend/`） | 同源 Express API + 订单簿；地址/金额/交易哈希校验、幂等、分页、写令牌鉴权、限流 |
-| 工程验证 | 主线 `createDeal → payFee → release` 本地跑通；117 单元测试全过，行覆盖 99.18% / 分支 87.06%；Foundry + Hardhat + CI + Solhint |
+| 工程验证 | 主线 `createDeal → payFee → release` 本地跑通；140 单元测试全过，行覆盖 97.78% / 分支 83.74%；Foundry + Hardhat + CI + Solhint |
 
 主线资金流：参与方 A →（结算币种申请阶段不预设）→ MizanEscrow 合约 → 条件释放 / 裁决 / 超时退款 → 参与方 B。**平台不持有、不经手货款。**
 
@@ -38,7 +38,7 @@
 | Nominal per-service fee `MizanFee` | Published flat amount per named service, independent of value / duration / outcome; cost-referenced tariff, 48h timelock on changes, treasury management |
 | Web App (`app/`, live demo entry) | Six working sections: overview / settlement / attestation / dispute / network / settings; EIP-6963 wallet discovery, read-only mode, file SHA-256, order state machine & wallet filter, timeout countdown, five languages incl. Arabic RTL |
 | Backend (`backend/`) | Same-origin Express API + order book; address/amount/tx-hash validation, idempotency, pagination, bearer write-token, rate limit |
-| Engineering | Main flow `createDeal → payFee → release` runs locally; 117 unit tests passing, 99.18% line / 87.06% branch coverage; Foundry + Hardhat + CI + Solhint |
+| Engineering | Main flow `createDeal → payFee → release` runs locally; 140 unit tests passing, 97.78% line / 83.74% branch coverage; Foundry + Hardhat + CI + Solhint |
 
 Value flow: Counterparty A → (settlement currency not preset at application stage) → MizanEscrow contract → conditional release / arbitration / timeout refund → Counterparty B. **The platform never holds or custodies funds.**
 
@@ -48,7 +48,7 @@ Value flow: Counterparty A → (settlement currency not preset at application st
 
 **中文**
 
-- **非托管**：资金在参与方与合约间直接流转，平台零经手、零保管。
+- **非托管**：交易货款在参与方与合约间直接流转，平台零经手、零保管；服务费对价在交付确认前由合约条件托管（≠ 货款托管），交付后放行、未交付原路退回。
 - **名义定额 Riba-free**：按服务名目明码标价，**与交易金额、占款金额、锁定时长、成交结果均无关**，非按货值加成；费率参照服务成本基准（见 `FEE-COST-BASIS.md`）；代币严格限定效用，不作交易标的、不承诺回报。
 - **PII 不上链**：①验证报告与凭证——原件链下加密，仅哈希上链；校验闭环为两步：验证方对报告**原始字节**重算 SHA-256 与链上哈希比对（证明文件未被改过/掉包），再独立查链上该哈希的登记记录、登记人与时间（证明该哈希确为真实登记而非自称）。哈希作用于字节而非语义，内容层面的复制（重排、扫描、格式转换）无法通过校验。②身份数据（KYC）——全程链下加密存储，不上链、也不存哈希，仅供核验。两类数据严格分离：上链的哈希只对应存证报告，不含身份信息。**边界**：链上登记只证明"某哈希被登记"，不证明出具报告的机构权威（依赖第三方白名单与准入标准，属阶段二）；且当前放款环节**未强制**验证方先验真，依赖参与方自觉。
 - **争议链上裁决留痕**：具名仲裁 + 超时退款，避免任意裁量，资金不被永久锁定。
