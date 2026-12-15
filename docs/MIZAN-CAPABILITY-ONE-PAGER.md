@@ -50,7 +50,7 @@ Value flow: Counterparty A → (settlement currency not preset at application st
 
 - **非托管**：资金在参与方与合约间直接流转，平台零经手、零保管。
 - **固定费 Riba-free**：明码标价，不随占款金额×时间增长，规避利息红线；代币严格限定效用，不作交易标的、不承诺回报。
-- **PII 不上链**：①验证报告与凭证——原件链下加密，仅哈希上链，任何人可独立校验完整性；②身份数据（KYC）——全程链下加密存储，不上链、也不存哈希，仅供核验。两类数据严格分离：上链的哈希只对应存证报告，不含身份信息。
+- **PII 不上链**：①验证报告与凭证——原件链下加密，仅哈希上链；校验闭环为两步：验证方对报告**原始字节**重算 SHA-256 与链上哈希比对（证明文件未被改过/掉包），再独立查链上该哈希的登记记录、登记人与时间（证明该哈希确为真实登记而非自称）。哈希作用于字节而非语义，内容层面的复制（重排、扫描、格式转换）无法通过校验。②身份数据（KYC）——全程链下加密存储，不上链、也不存哈希，仅供核验。两类数据严格分离：上链的哈希只对应存证报告，不含身份信息。**边界**：链上登记只证明"某哈希被登记"，不证明出具报告的机构权威（依赖第三方白名单与准入标准，属阶段二）；且当前放款环节**未强制**验证方先验真，依赖参与方自觉。
 - **争议链上裁决留痕**：具名仲裁 + 超时退款，避免任意裁量，资金不被永久锁定。
 - **安全与治理**：UUPS 可升级（仅管理员授权）、重入防护、角色权限、紧急暂停、费用变更时间锁。
 - **开源可验**：全部交付物在公开仓库与区块浏览器可查；五语 PWA 界面。
@@ -59,7 +59,7 @@ Value flow: Counterparty A → (settlement currency not preset at application st
 
 - **Non-custodial**: value moves directly between counterparties and the contract; the platform never holds or custodies funds.
 - **Riba-free fixed fees**: published fees independent of amount × time; token strictly utility-only — not a tradable asset, no promised return.
-- **PII stays off-chain**: (1) Verification reports & credentials — originals encrypted off-chain, only their hashes anchored on-chain, so anyone can independently verify integrity; (2) Identity data (KYC) — stored encrypted off-chain end-to-end, never written on-chain and never hashed on-chain, used solely for identity verification. The two data classes are strictly separated: on-chain hashes correspond only to attestation reports, never to identity data.
+- **PII stays off-chain**: (1) Verification reports & credentials — originals encrypted off-chain, only their hashes anchored on-chain. Verification is a **two-step loop**: the verifier recomputes SHA-256 over the report's **raw bytes** and compares it with the on-chain hash (proving the file was not altered or swapped), then independently checks the on-chain registration record — hash, producer, timestamp — (proving the hash is a genuine registration, not a self-asserted one). Hashes cover bytes, not meaning: content-level copies (re-layout, re-scan, format conversion) cannot pass verification. (2) Identity data (KYC) — stored encrypted off-chain end-to-end, never written on-chain and never hashed on-chain, used solely for identity verification. The two data classes are strictly separated: on-chain hashes correspond only to attestation reports, never to identity data. **Boundaries**: an on-chain registration proves only that *a hash was registered*, not that the issuing institution is authoritative (depends on the third-party whitelist and admission standard — phase two); and the release step currently **does not require** the verifier to have checked, relying on participant discipline.
 - **On-chain dispute trail**: named arbitration + timeout refund — no arbitrary discretion, funds never permanently locked.
 - **Security & governance**: UUPS upgrade (admin-authorized), reentrancy guard, role-based access, emergency pause, timelocked fee changes.
 - **Open & verifiable**: all deliverables in a public repository and on the chain explorer; five-language PWA interface.
