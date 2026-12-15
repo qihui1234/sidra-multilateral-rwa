@@ -54,10 +54,10 @@ The first verification template targets **3C products (computers, communication 
 
 The platform is infrastructure only: counterparties handle the underlying goods themselves. All deliverables are digital assets — smart contracts, APIs, and on-chain records — publicly verifiable in the open-source repository and on the Sidra Chain explorer.
 
-**Data architecture & integrity** — personally identifiable information (PII) is kept encrypted off-chain and never written to the ledger; only immutable hashes of verification results and batch credentials are anchored on-chain, so any counterparty can independently verify integrity without exposing personal data. This mirrors the SMIIC "off-chain PII with hash-linked on-chain integrity" approach.
+**Data architecture & integrity** — two data classes are strictly separated. (1) Verification reports & batch credentials: originals are encrypted off-chain; only their immutable hashes are anchored on-chain, so any counterparty can independently verify integrity without exposing personal data. (2) Identity data (KYC): kept encrypted off-chain end-to-end, never written on-chain and never hashed on-chain, used solely for identity verification — because low-entropy identifiers (ID numbers, phone numbers) can be reverse-engineered from their hashes by enumeration. On-chain hashes correspond only to attestation reports, never to identity data. This mirrors the SMIIC "off-chain PII with hash-linked on-chain integrity" approach.
 
 **中文对照：**
-MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，提供三项可验证的数字服务：①链上结算通道（合约托管，平台不碰钱）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。首个验证模板场景为 **3C 产品与实用好物**（计算机、通信、消费电子及日常实用商品），是可复制至任意品类的模板，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行交割；全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。**数据架构与完整性**：个人身份信息（PII）链下加密、绝不上链，仅将验证结果与批次凭证的不可篡改哈希锚定上链，任何参与方都能在不暴露个人数据的前提下独立校验完整性，对齐 SMIIC「链下 PII + 链上哈希完整性」的思路。
+MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，提供三项可验证的数字服务：①链上结算通道（合约托管，平台不碰钱）；②信任存证登记（第三方验证结果与批次凭证哈希上链，隐私数据链下加密）；③透明服务层（固定明码标价，不随金额/时间增长）。首个验证模板场景为 **3C 产品与实用好物**（计算机、通信、消费电子及日常实用商品），是可复制至任意品类的模板，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行交割；全部交付物为数字资产——智能合约、API、链上记录——均在公开代码库与区块浏览器可验证。**数据架构与完整性**：两类数据严格分离。①验证报告与批次凭证——原件链下加密，仅将其不可篡改哈希锚定上链，任何参与方都能在不暴露个人数据的前提下独立校验完整性；②身份数据（KYC）——全程链下加密、绝不上链，也不存哈希，仅用于实名核验（证件号、手机号等低熵标识即便只存哈希也可被枚举反推）。上链哈希只对应存证报告，不含身份信息。对齐 SMIIC「链下 PII + 链上哈希完整性」的思路。
 
 ---
 

@@ -50,7 +50,7 @@ Value flow: Counterparty A → (settlement currency not preset at application st
 
 - **非托管**：资金在参与方与合约间直接流转，平台零经手、零保管。
 - **固定费 Riba-free**：明码标价，不随占款金额×时间增长，规避利息红线；代币严格限定效用，不作交易标的、不承诺回报。
-- **PII 不上链**：个人身份链下加密，链上只存不可篡改哈希，任何参与方可在不暴露隐私的前提下独立校验完整性。
+- **PII 不上链**：①验证报告与凭证——原件链下加密，仅哈希上链，任何人可独立校验完整性；②身份数据（KYC）——全程链下加密存储，不上链、也不存哈希，仅供核验。两类数据严格分离：上链的哈希只对应存证报告，不含身份信息。
 - **争议链上裁决留痕**：具名仲裁 + 超时退款，避免任意裁量，资金不被永久锁定。
 - **安全与治理**：UUPS 可升级（仅管理员授权）、重入防护、角色权限、紧急暂停、费用变更时间锁。
 - **开源可验**：全部交付物在公开仓库与区块浏览器可查；五语 PWA 界面。
@@ -59,7 +59,7 @@ Value flow: Counterparty A → (settlement currency not preset at application st
 
 - **Non-custodial**: value moves directly between counterparties and the contract; the platform never holds or custodies funds.
 - **Riba-free fixed fees**: published fees independent of amount × time; token strictly utility-only — not a tradable asset, no promised return.
-- **PII stays off-chain**: personal data encrypted off-chain; only immutable hashes on-chain, so integrity is independently verifiable without exposing privacy.
+- **PII stays off-chain**: (1) Verification reports & credentials — originals encrypted off-chain, only their hashes anchored on-chain, so anyone can independently verify integrity; (2) Identity data (KYC) — stored encrypted off-chain end-to-end, never written on-chain and never hashed on-chain, used solely for identity verification. The two data classes are strictly separated: on-chain hashes correspond only to attestation reports, never to identity data.
 - **On-chain dispute trail**: named arbitration + timeout refund — no arbitrary discretion, funds never permanently locked.
 - **Security & governance**: UUPS upgrade (admin-authorized), reentrancy guard, role-based access, emergency pause, timelocked fee changes.
 - **Open & verifiable**: all deliverables in a public repository and on the chain explorer; five-language PWA interface.
