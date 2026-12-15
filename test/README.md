@@ -15,7 +15,7 @@ test/
 └── README.md                   # 本文件
 ```
 
-## 测试点清单（对应合约 .example 文件）
+## 测试点清单（对应合约 .sol 文件）
 
 ### MizanRWA (RWA 证书)
 - [x] `mintBatch` 触发事件、存储数据、自增 ID
@@ -63,33 +63,29 @@ forge coverage --report lcov
 ```
 
 ### Hardhat（JS/TS 生态）
+
+Hardhat 配置与测试已就位（根目录 `hardhat.config.js`、`test-hardhat/`），无需再初始化：
+
 ```bash
-# 初始化（首次）
-npm init -y
-npm install --save-dev hardhat @nomicfoundation/hardhat-toolbox
-npx hardhat init
+# 安装 Node 依赖
+npm ci
 
-# 将 contracts/ 下的 .example 重命名为 .sol 并放入 contracts/
-# 将 test/ 下的 .t.sol 适配为 JS/TS 测试（或用 hardhat-forge 插件直跑）
-
-npx hardhat test
-npx hardhat coverage
+# 运行 Hardhat 测试（ethers v6，走真实 ERC1967Proxy 部署）
+npm test
 ```
 
-## CI 集成建议（.github/workflows/test.yml）
+## CI 集成（`.github/workflows/test.yml`）
 
-```yaml
-name: Unit Tests
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: foundry-rs/foundry-toolchain@v1
-        with: { version: nightly }
-      - run: forge test -vvv
-```
+CI 流水线已就位，包含 4 个 job：
+
+| Job | 内容 |
+|-----|------|
+| Foundry Unit Tests | `forge test -vvv` → `forge coverage --report lcov` → `scripts/check-coverage.py` 强制覆盖率下限（行 ≥ 90% / 分支 ≥ 80%），可选上传 Codecov |
+| Hardhat Tests | `npm ci` + `npx hardhat test` |
+| Solidity Lint (Solhint) | `find contracts ... \| xargs solhint` |
+| Frontend static checks | 前端静态检查 |
+
+覆盖率由 `scripts/check-coverage.py` 直接从 `lcov.info` 解析并强制下限，不依赖 Codecov 或任何外部服务。详见 [QUICKSTART.md](../QUICKSTART.md)。
 
 ## 里程碑 2 验收标准
 
@@ -102,6 +98,6 @@ jobs:
 
 ## 注意事项
 
-- 当前 `contracts/` 下为 `.example` 后缀，**未审计、勿部署主网**
-- 测试编译需将 `.example` 重命名为 `.sol`，或在 `foundry.toml` 配置 `src = "contracts"` + 文件名匹配
+- `contracts/` 下为标准 `.sol` 合约，**未审计、勿部署主网**
+- `foundry.toml` 已配置 `src = "contracts"`，Foundry 直接编译这些 `.sol` 合约，无需任何重命名
 - 正式审计前，所有测试必须在**独立审计环境**重跑通过
