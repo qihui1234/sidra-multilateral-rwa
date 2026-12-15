@@ -1,7 +1,7 @@
 # On-Chain Trade Settlement & Trust Verification Infrastructure
 # 链上贸易结算与信任验证数字基础设施
 
-> SidraStart 项目公开仓库 ｜ 状态：**准备期（Prep）/ 仓库已上线** ｜ 最近更新：2026-12-07
+> SidraStart 项目公开仓库 ｜ 状态：**准备期（Prep）/ 仓库已上线** ｜ 最近更新：2026-12-15
 > 申请提案见 `docs/SIDRA-START-APPLICATION.md`（按 SidraStart 申请表字段准备，定位为纯数字化基础设施）。
 > 线上地址：https://github.com/qihui1234/sidra-multilateral-rwa （Public，分支 `main`）
 > 本仓库用于让社区与审核方**验证数字交付物**。当前内容为准备期骨架，合约与 App 均为未审计的示例/占位，**不代表已上线的生产系统**。

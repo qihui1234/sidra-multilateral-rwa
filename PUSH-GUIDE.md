@@ -11,6 +11,7 @@
 - **线上仓库已建立并持续更新**：`https://github.com/qihui1234/sidra-multilateral-rwa`，Public、默认分支 `main`。截至 2026-12-06 已有多笔增量提交，CI（Foundry 单测、Hardhat 测试、Solhint）全绿。
 - **推送方式**：本环境 `github.com` 主站与 git 传输经常被重置，只有 `api.github.com` 稳定可达，因此改动走 **GitHub REST API 增量提交**（blob → tree → commit → 更新 ref），不依赖 `git push`。
   ⚠️ 由此产生一个长期事实：**远程提交对象与本地提交内容一致，但哈希不同、历史不同步**。所以本地 HEAD 不能当作远程的祖先，**不要从本地强推**（见第三节）。
+  - ✅ **2026-12-15 更新**：实测 git 传输可用（`git clone` / 快进 `git push` 成功，仅间歇性重置、重试可恢复）；而本环境 api.github.com 的部分端点异常（`PUT /git/refs` 报 422 "Reference does not exist"、`POST /git/refs` 假 201 未建 ref、`pulls/merge` 报 404）。**此后推送以 `git push`（快进）为主、REST API 兜底**；"禁止 force push" 规矩不变。工作副本：`F:\WorkBuddy\mizan-adoption\git-work\sidra-multilateral-rwa\`。
 - 仓库内容：README（中英）、白皮书/架构/里程碑/代币/教法/隐私/FAQ 等文档、免责声明、安全与贡献规范、MIT 协议、三个合约示例（明确标注未审计）、Foundry/Hardhat 单测与部署脚本、CI 流水线、视觉素材。全程不碰任何真实资产、不涉及私钥。
 
 ## 二、仓库内容清单
@@ -19,7 +20,7 @@
 sidra-multilateral-rwa/
 ├── README.md              # 项目概览（中英）、架构、收费、代币、里程碑、验证
 ├── QUICKSTART.md          # 环境安装、测试、部署、覆盖率、CI 说明
-├── LICENSE                # MIT（仅覆盖文档与示例代码，不构成投资要约）
+├── LICENSE                # 标准 MIT（2026-12-15 起；许可范围与"不构成投资要约"说明见 DISCLAIMER「许可声明」）
 ├── DISCLAIMER.md          # 免责声明 8 条（中英）
 ├── SECURITY.md            # 安全策略 + 漏洞披露
 ├── CONTRIBUTING.md        # 贡献指南 + 口径红线
