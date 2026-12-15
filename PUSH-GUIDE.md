@@ -76,6 +76,6 @@ cd sidra-multilateral-rwa
 
 ## 六、已完成 / 下一步
 
-已完成：正式主图与 Logo、线上仓库建立与上传；Foundry 111 个单测 + Hardhat 3 个烟测 + Solhint 全绿；UUPS 代理部署、覆盖率本地校验、Codecov 条件上传、文档与代码对齐。
+已完成：正式主图与 Logo、线上仓库建立与上传；Foundry 117 个单测 + Hardhat 3 个烟测 + Solhint 全绿；UUPS 代理部署、覆盖率本地校验、Codecov 条件上传、文档与代码对齐。
 
 下一步（老王点头再做）：测试网真实 RPC/chainId 接入与部署、第三方安全审计、SDA 出资计划 ≥2000、Shariah 顾问书面意见（唯一红灯）。

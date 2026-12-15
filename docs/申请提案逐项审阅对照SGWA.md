@@ -55,14 +55,14 @@ SGWA 项目页原文里明明白白写着：
 
 ## 3. Risks & Mitigations / 风险与应对
 
-**我方现状**：7 行表格，每行"风险 → 应对"，含具体技术数据（111 tests、99.15%/86.90%、UUPS、KYCPort、PRIVACY.md）。
+**我方现状**：7 行表格，每行"风险 → 应对"，含具体技术数据（117 tests、99.18%/87.06%、UUPS、KYCPort、PRIVACY.md）。
 
 **SGWA 写法**：6 条纯短标签，无应对：Competition / Regulatory Challenges / Market Adoption / Cybersecurity Threats / Technical Challenges (Integrating blockchain with IoT) / Economic Fluctuations。
 
 **差距与建议**：
 
 - SGWA 的"风险"是**商业风险**，我们的是**合规与技术风险**。审核方想看的是项目方有没有商业头脑。建议**保留现有表格，但前面加 3 条 SGWA 式商业风险**：市场竞争（既有结算平台）、监管差异（多法域）、市场采用（参与方不上链）。
-- "111 个单元测试""覆盖率 99.15%"这种细节放 Risks 表格里过技术了，挪到第 9 节 Reports 的技术验证即可。
+- "117 个单元测试""覆盖率 99.18%"这种细节放 Risks 表格里过技术了，挪到第 9 节 Reports 的技术验证即可。
 - "门槛第5条合规风险"这行**必须删**——把审核规则写进自己的风险表，等于提醒对方来查。内部对照表第 0 节提交时删，这行同理。
 
 ## 4. UVP / 独特价值主张
@@ -128,7 +128,7 @@ SGWA 项目页原文里明明白白写着：
 
 ## 9. 附带：Reports / 技术验证
 
-我方第 9 节写 `forge test` 111 passed、行覆盖 99.15%/分支 86.90%、Hardhat 3 passing、Solhint 通过。SGWA 没有这一节（项目页 Reports 只有 AAOIFI）。**这是我们的差异化优势**——把第 3 节风险表里的技术数字挪到这里，形成"数字交付物可验证"的硬证据，正对着准入第 5 条。
+我方第 9 节写 `forge test` 117 passed、行覆盖 99.18%/分支 87.06%、Hardhat 3 passing、Solhint 通过。SGWA 没有这一节（项目页 Reports 只有 AAOIFI）。**这是我们的差异化优势**——把第 3 节风险表里的技术数字挪到这里，形成"数字交付物可验证"的硬证据，正对着准入第 5 条。
 
 ---
 

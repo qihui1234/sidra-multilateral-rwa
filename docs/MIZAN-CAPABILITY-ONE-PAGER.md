@@ -25,7 +25,7 @@
 | 固定服务付费 `MizanFee` | 按服务明码收费、费用变更 48 小时时间锁、金库管理 |
 | APP（`app/`，当前演示入口） | 六个可用栏目：总览 / 结算托管 / 信任存证 / 争议仲裁 / 网络 / 设置；EIP-6963 钱包发现、无钱包只读、文件 SHA-256、订单状态机与钱包过滤、超时倒计时、五语含阿语 RTL |
 | 后端（`backend/`） | 同源 Express API + 订单簿；地址/金额/交易哈希校验、幂等、分页、写令牌鉴权、限流 |
-| 工程验证 | 主线 `createDeal → payFee → release` 本地跑通；111 单元测试全过，行覆盖 99.15% / 分支 86.90%；Foundry + Hardhat + CI + Solhint |
+| 工程验证 | 主线 `createDeal → payFee → release` 本地跑通；117 单元测试全过，行覆盖 99.18% / 分支 87.06%；Foundry + Hardhat + CI + Solhint |
 
 主线资金流：参与方 A →（结算币种申请阶段不预设）→ MizanEscrow 合约 → 条件释放 / 裁决 / 超时退款 → 参与方 B。**平台不持有、不经手货款。**
 
@@ -38,7 +38,7 @@
 | Fixed-fee `MizanFee` | Published per-service fees, 48h timelock on fee changes, treasury management |
 | Web App (`app/`, live demo entry) | Six working sections: overview / settlement / attestation / dispute / network / settings; EIP-6963 wallet discovery, read-only mode, file SHA-256, order state machine & wallet filter, timeout countdown, five languages incl. Arabic RTL |
 | Backend (`backend/`) | Same-origin Express API + order book; address/amount/tx-hash validation, idempotency, pagination, bearer write-token, rate limit |
-| Engineering | Main flow `createDeal → payFee → release` runs locally; 111 unit tests passing, 99.15% line / 86.90% branch coverage; Foundry + Hardhat + CI + Solhint |
+| Engineering | Main flow `createDeal → payFee → release` runs locally; 117 unit tests passing, 99.18% line / 87.06% branch coverage; Foundry + Hardhat + CI + Solhint |
 
 Value flow: Counterparty A → (settlement currency not preset at application stage) → MizanEscrow contract → conditional release / arbitration / timeout refund → Counterparty B. **The platform never holds or custodies funds.**
 

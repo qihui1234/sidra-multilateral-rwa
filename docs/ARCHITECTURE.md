@@ -23,7 +23,9 @@
 - UUPS 可升级，`_authorizeUpgrade` 仅 DEFAULT_ADMIN_ROLE
 
 ### MizanEscrow — 结算托管 + 争议裁决 + 超时退款 (UUPS + Pausable + ReentrancyGuard + AccessControl)
-- `createDeal(address counterparty)` — 参与方 A 创建结算托管，资金锁定；默认 30 天超时
+- `createDeal(address counterparty)` — 参与方 A 创建结算托管，资金锁定；默认 30 天超时（向后兼容，术语层无结构化参数）
+- `createDealWithTerms(address seller, uint256 timeout, bytes32 contractHash, bytes32 verificationHash, uint256 totalAmount, uint256 installmentIndex, uint256 installmentCount)` — 结构化建单入口：支持逐单超时（预付/尾款拆单、对齐 3 个月合同期限）与声明式元数据；`timeout=0` 用默认值。第三个核验哈希字段为第三方 KYC/KYB 结论哈希（链上只放哈希、无明文身份），当前仅占位待接入
+- `getDealTerms(uint256 dealId)` — 读取结构化元数据（`DealTerms`）
 - `release(uint256 dealId)` — 参与方确认后，资金直达参与方 B（**平台不托管**）
 - `dispute(uint256 dealId)` — 任意一方发起争议
 - `arbitrate(uint256 dealId, bool buyerWins)` — ARBITRATOR_ROLE 裁决：买家胜→退款；卖家胜→放款
@@ -63,6 +65,27 @@
 - ⚠️ 结算货币申请阶段不预设，成为平台项目后按官方口径对接
 - ⚠️ Shariah 顾问书面意见待补齐 (里程碑 2 红线项)
 
+## 已知缺口与阶段二路线图 / Known Gaps & Phase-2 Roadmap
+
+> 以下为准备期已识别、但当前代码未完全覆盖的真实贸易缺口。已就其中一部分做出**结构预留**（`createDealWithTerms` / `DealTerms`），但"预留字段 ≠ 已实现业务流程"，对外不得表述为已交付。
+
+**1. 链下合同与链上结算的桥接**
+- 自然语言合同（交货期、运输、违约办法）无法被智能合约读取。当前 `DealTerms` 只提供 `contractHash`（链下合同正文哈希锚定）+ 声明式金额/期数元数据，供链下索引与仲裁参考。
+- 合约不核验合同真伪、不强制关联存证凭证；合同结构化上链、与 `MizanRWA` 存证凭证的强制挂钩属阶段二。
+- 根本边界不变：合约只认事先结构化的数字参数，不认合同文本。
+
+**2. 分期 / 预付款 + 尾款**
+- `createDealWithTerms` 已支持逐单超时与 `installmentIndex/installmentCount` 元数据，可把一张合同拆成多张独立单据（预付一张、尾款一张，各锁各的钱、各设各的到期日）。
+- 当前为**声明式**：合约不校验期数连续性、不跨单汇总、不自动释放尾款。跨单合同总额核对与按节点释放属阶段二。
+
+**3. 实体类型（企业/个人）与 AML**
+- 平台当前不区分钱包归属个人还是公司，也不采集任何身份明文。公对公（KYB）合规要求与隐私最小化并不必然冲突：方向是**第三方核验方持有明文，平台只接收"已核验通过"结论 + 凭证哈希**。
+- `DealTerms.verificationHash` 为该结论哈希的预留位，当前为空占位，待第三方核验服务接入后填充。
+- AML 能力当前无运行时拦截：制裁名单筛查、链上行为分析、风险分级、可疑交易报告 + 合规官审查均为阶段二；合约 `pause()` 仅可作应急冻结（只冻后续放款，追不回已放款）。详见提案 §4 风险表、§10 待专业确认清单与 PRIVACY.md。
+
+**4. 税务**
+- 跨境货款（关税/进口 VAT/所得税）归参与方各自法域；平台服务费按其注册地法律纳税。是否构成平台代扣代缴义务取决于注册地与交易结构，**须专业法律意见确认**，本材料不替律师定性。提案 §7.2 已设 Legal Advisor 规划岗。
+
 ## 部署拓扑 / Deployment Topology
 
 ```
@@ -85,7 +108,7 @@
 
 所有关键状态变更均发射事件，供后端索引器监听：
 - `BatchMinted`, `BatchTransferred`, `BatchBurned` (RWA)
-- `DealCreated`, `DealReleased`, `DealDisputed`, `DealArbitrated`, `DealRefunded` (Escrow)
+- `DealCreated`, `DealTermsSet`, `DealReleased`, `DealDisputed`, `DealArbitrated`, `DealRefunded` (Escrow)
 - `FeePaid`, `FeeScheduled`, `FeeExecuted`, `FeeCancelled` (Fee)
 
 ## 升级路径 / Upgrade Path

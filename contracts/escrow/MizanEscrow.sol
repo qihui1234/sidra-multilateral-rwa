@@ -30,16 +30,33 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
         bool exists;
     }
 
+    // Structured, declaration-only commercial parameters linked by dealId.
+    // Supplied by the buyer, NOT verified on-chain: they exist for off-chain
+    // indexing and for the arbitrator to consult alongside the off-chain contract.
+    // No identity, goods or logistics plaintext is stored here — only hashes and
+    // numbers. The contract still only moves Deal.amount (msg.value).
+    struct DealTerms {
+        bytes32 contractHash;      // hash of off-chain contract text (no PII, no full text)
+        bytes32 verificationHash;  // hash of a third-party KYC/KYB credential (placeholder; no plaintext)
+        uint256 totalAmount;       // declared contract total (informational; locked amount is Deal.amount)
+        uint256 installmentIndex;  // which installment (1-based; 0 = single/unspecified)
+        uint256 installmentCount;  // total installments (0 = single/unspecified)
+        bool structured;           // true when structured terms were supplied at creation
+    }
+
     mapping(uint256 => Deal) public deals;
     uint256 public nextDealId = 1;
     // Appended at the end of storage for UUPS layout safety.
     uint256 public defaultTimeout;
+    // Appended AFTER defaultTimeout — never reorder existing storage variables.
+    mapping(uint256 => DealTerms) public dealTerms;
 
     function getDeal(uint256 _dealId) external view returns (Deal memory) {
         return deals[_dealId];
     }
 
     event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount, uint256 timeoutAt);
+    event DealTermsSet(uint256 indexed dealId, bytes32 contractHash, bytes32 verificationHash, uint256 totalAmount, uint256 installmentIndex, uint256 installmentCount);
     event DealReleased(uint256 indexed dealId, address indexed seller, uint256 amount);
     event DealDisputed(uint256 indexed dealId, address indexed initiator);
     event DealArbitrated(uint256 indexed dealId, address indexed arbitrator, bool buyerWins);
@@ -72,6 +89,44 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
     }
 
     function createDeal(address _seller) external payable whenNotPaused nonReentrant returns (uint256 dealId) {
+        dealId = _createDeal(_seller, defaultTimeout, false, bytes32(0), bytes32(0), 0, 0, 0);
+    }
+
+    // Structured entry point: same escrow mechanics, plus declaration-only terms
+    // and a per-deal timeout (enables 预付/尾款拆单 & 3-month contract deadlines).
+    // _timeout == 0 means "use defaultTimeout". Terms are NEVER verified on-chain —
+    // they are metadata for indexing/arbitration; only msg.value is locked & moved.
+    function createDealWithTerms(
+        address _seller,
+        uint256 _timeout,
+        bytes32 _contractHash,
+        bytes32 _verificationHash,
+        uint256 _totalAmount,
+        uint256 _installmentIndex,
+        uint256 _installmentCount
+    ) external payable whenNotPaused nonReentrant returns (uint256 dealId) {
+        dealId = _createDeal(
+            _seller,
+            _timeout == 0 ? defaultTimeout : _timeout,
+            true,
+            _contractHash,
+            _verificationHash,
+            _totalAmount,
+            _installmentIndex,
+            _installmentCount
+        );
+    }
+
+    function _createDeal(
+        address _seller,
+        uint256 _timeout,
+        bool _structured,
+        bytes32 _contractHash,
+        bytes32 _verificationHash,
+        uint256 _totalAmount,
+        uint256 _installmentIndex,
+        uint256 _installmentCount
+    ) internal returns (uint256 dealId) {
         require(msg.value > 0, "zero amount");
         dealId = nextDealId++;
         deals[dealId] = Deal({
@@ -82,10 +137,25 @@ contract MizanEscrowExample is Initializable, OwnableUpgradeable, PausableUpgrad
             disputed: false,
             refunded: false,
             createdAt: block.timestamp,
-            timeoutAt: block.timestamp + defaultTimeout,
+            timeoutAt: block.timestamp + _timeout,
             exists: true
         });
+        if (_structured) {
+            dealTerms[dealId] = DealTerms({
+                contractHash: _contractHash,
+                verificationHash: _verificationHash,
+                totalAmount: _totalAmount,
+                installmentIndex: _installmentIndex,
+                installmentCount: _installmentCount,
+                structured: true
+            });
+            emit DealTermsSet(dealId, _contractHash, _verificationHash, _totalAmount, _installmentIndex, _installmentCount);
+        }
         emit DealCreated(dealId, msg.sender, _seller, msg.value, deals[dealId].timeoutAt);
+    }
+
+    function getDealTerms(uint256 _dealId) external view returns (DealTerms memory) {
+        return dealTerms[_dealId];
     }
 
     // Buyer releases funds to seller

@@ -58,6 +58,7 @@ contract MizanEscrowTest is Test {
     address admin = address(this);
 
     event DealCreated(uint256 indexed dealId, address indexed buyer, address indexed seller, uint256 amount, uint256 timeoutAt);
+    event DealTermsSet(uint256 indexed dealId, bytes32 contractHash, bytes32 verificationHash, uint256 totalAmount, uint256 installmentIndex, uint256 installmentCount);
     event DealArbitrated(uint256 indexed dealId, address indexed arbitrator, bool buyerWins);
     event DealRefunded(uint256 indexed dealId, address indexed buyer, uint256 amount);
 
@@ -632,5 +633,76 @@ contract MizanEscrowTest is Test {
         vm.prank(admin);
         vm.expectRevert("timeout must be > 0");
         escrow.updateDefaultTimeout(0);
+    }
+
+    // ===== Structured deal terms (contract hash / installment / custom timeout) =====
+    function testCreateDealWithTerms_StoresStructuredMetadata() public {
+        bytes32 contractHash = keccak256("off-chain contract v1");
+        bytes32 verificationHash = keccak256("kyb credential hash");
+        uint256 total = 10 ether; // declared contract total, NOT the locked amount
+        uint256 locked = 2 ether; // prepayment installment
+
+        vm.prank(buyer);
+        uint256 dealId = escrow.createDealWithTerms{value: locked}(
+            seller, 0, contractHash, verificationHash, total, 1, 3
+        );
+
+        MizanEscrowExample.DealTerms memory t = escrow.getDealTerms(dealId);
+        assertTrue(t.structured);
+        assertEq(t.contractHash, contractHash);
+        assertEq(t.verificationHash, verificationHash);
+        assertEq(t.totalAmount, total);
+        assertEq(t.installmentIndex, 1);
+        assertEq(t.installmentCount, 3);
+        // Only msg.value is locked; declared total is metadata.
+        assertEq(escrow.getDeal(dealId).amount, locked);
+        assertEq(address(escrow).balance, locked);
+    }
+
+    function testCreateDealWithTerms_CustomTimeoutOverridesDefault() public {
+        uint256 custom = 90 days;
+        vm.prank(buyer);
+        uint256 dealId = escrow.createDealWithTerms{value: 1 ether}(
+            seller, custom, bytes32(0), bytes32(0), 0, 0, 0
+        );
+        assertEq(escrow.getDeal(dealId).timeoutAt, block.timestamp + custom);
+        assertEq(escrow.defaultTimeout(), 30 days); // global default unchanged
+    }
+
+    function testCreateDealWithTerms_ZeroTimeoutUsesDefault() public {
+        vm.prank(buyer);
+        uint256 dealId = escrow.createDealWithTerms{value: 1 ether}(
+            seller, 0, bytes32(0), bytes32(0), 0, 0, 0
+        );
+        assertEq(escrow.getDeal(dealId).timeoutAt, block.timestamp + 30 days);
+    }
+
+    function testCreateDeal_Legacy_LeavesTermsUnstructured() public {
+        vm.prank(buyer);
+        uint256 dealId = escrow.createDeal{value: 1 ether}(seller);
+        MizanEscrowExample.DealTerms memory t = escrow.getDealTerms(dealId);
+        assertFalse(t.structured);
+        assertEq(t.contractHash, bytes32(0));
+    }
+
+    function testCreateDealWithTerms_EmitsTermsEvent() public {
+        bytes32 contractHash = keccak256("c");
+        bytes32 verificationHash = keccak256("v");
+        vm.expectEmit(true, false, false, true);
+        emit DealTermsSet(1, contractHash, verificationHash, 5 ether, 2, 2);
+        vm.prank(buyer);
+        escrow.createDealWithTerms{value: 1 ether}(seller, 0, contractHash, verificationHash, 5 ether, 2, 2);
+    }
+
+    function testCreateDealWithTerms_ReleaseStillWorks() public {
+        vm.prank(buyer);
+        uint256 dealId = escrow.createDealWithTerms{value: 2 ether}(
+            seller, 60 days, keccak256("c"), bytes32(0), 10 ether, 1, 2
+        );
+        uint256 before = seller.balance;
+        vm.prank(buyer);
+        escrow.release(dealId);
+        assertEq(seller.balance, before + 2 ether);
+        assertEq(address(escrow).balance, 0);
     }
 }
