@@ -93,11 +93,11 @@ Cross-border trade participants lack a neutral, verifiable settlement and trust 
 - Fee structures are opaque — percentage-of-value or time-based charges create ambiguity and may conflict with Islamic finance principles (Riba, Gharar).
 - No neutral record of dispute resolution — when parties disagree, there is no immutable, auditable trail.
 
-These gaps are especially visible in fast-moving categories such as 3C products and everyday practical goods, where verification and settlement must move at the pace of trade rather than behind it. MIZAN addresses them with a non-custodial settlement contract, an on-chain attestation registry, fixed published fees, and an auditable dispute record — all open-source and verifiable.
+These gaps are not specific to any product category: they are properties of cross-border physical trade itself, wherever a counterparty cannot rely on the seller's own assurance and there is no third party both parties trust to hold value and record what was verified. Categories with fast turnover and thin margins — from 3C components to agricultural produce and minerals — expose the gap sooner, because a verification cycle that outlasts the price cycle makes the trade uneconomic. MIZAN addresses them with a non-custodial settlement contract, an on-chain attestation registry, fixed published fees, and an auditable dispute record — all open-source and verifiable.
 ```
 
 **中文对照 / Translation:**
-> 跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、有对手方风险）；验证声明无法独立核验（凭证孤岛、易伪造、对手方拿不到）；收费结构不透明（按价值百分比或按时收费带来模糊地带，可能触碰伊斯兰金融原则 Riba/Gharar）；争议裁决没有中立记录（双方分歧时没有不可篡改、可审计的轨迹）。这些缺口在 3C 产品与日常实用好物这类流转快的品类中尤为明显——验证与结算必须跟上交易节奏而不是落后。MIZAN 用非托管结算合约、链上存证登记、按服务名目明码标价的名义定额、可审计争议记录来解决——全部开源可验。
+> 跨境贸易参与方缺少中立、可验证的结算与信任层：资金被中介托管（慢、贵、有对手方风险）；验证声明无法独立核验（凭证孤岛、易伪造、对手方拿不到）；收费结构不透明（按价值百分比或按时收费带来模糊地带，可能触碰伊斯兰金融原则 Riba/Gharar）；争议裁决没有中立记录（双方分歧时没有不可篡改、可审计的轨迹）。这些缺口并不专属于某一个品类：它们是跨境实物贸易本身的属性——只要交易对手无法依赖卖方自己的保证，且不存在一个双方都信任、既能持有价值又能记录“验过什么”的第三方，缺口就存在。周转快、利润薄的品类（从 3C 元件到农产品、矿产）会更早暴露这个问题，因为一旦验证周期长于价格周期，这笔交易就不经济了。MIZAN 用非托管结算合约、链上存证登记、按服务名目明码标价的名义定额、可审计争议记录来解决——全部开源可验。
 
 ---
 

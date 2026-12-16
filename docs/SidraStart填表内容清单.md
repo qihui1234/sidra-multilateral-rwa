@@ -80,7 +80,7 @@ Cross-border trade participants lack a neutral, verifiable settlement and trust 
 - Fee structures are opaque — percentage-of-value or time-based charges create ambiguity and may conflict with Islamic finance principles (Riba, Gharar).
 - No neutral record of dispute resolution — when parties disagree, there is no immutable, auditable trail.
 
-These gaps are especially visible in fast-moving categories such as 3C products and everyday practical goods, where verification and settlement must move at the pace of trade rather than behind it. MIZAN addresses them with a non-custodial settlement contract, an on-chain attestation registry, fixed published fees, and an auditable dispute record — all open-source and verifiable.
+These gaps are not specific to any product category: they are properties of cross-border physical trade itself, wherever a counterparty cannot rely on the seller's own assurance and there is no third party both parties trust to hold value and record what was verified. Categories with fast turnover and thin margins — from 3C components to agricultural produce and minerals — expose the gap sooner, because a verification cycle that outlasts the price cycle makes the trade uneconomic. MIZAN addresses them with a non-custodial settlement contract, an on-chain attestation registry, fixed published fees, and an auditable dispute record — all open-source and verifiable.
 ```
 
 ---
