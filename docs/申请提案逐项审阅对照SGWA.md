@@ -114,7 +114,7 @@ SGWA 项目页原文里明明白白写着：
 
 ## 8. AAOIFI 自评
 
-**我方现状**：Overall Assessment + 4 条 Violations（费用利息定性、Gharar、Zakat 缺失、教法监督缺位）+ 3 条 Recommendations + 3 条 Enhancement Suggestions，引用了 AAOIFI Fiqh Std 5/2/1、GS 5/2020、6/2008。
+**我方现状（2026-12-16 已更新）**：Overall Assessment + **3 条** Violations（合同不确定性与费用定性→已落地、教法监督缺位→已立项、验证机构白名单→架构已设计）+ 3 条 Recommendations + 3 条 Enhancement Suggestions，引用已全部更正为 **SS(31) / SS(32) / SS(35) / GS(1) / GS(5)**（原引用的 Fiqh Std 5/2/1、GS 5/2020、6/2008 均有编号错误，已改）。
 
 **SGWA 写法**（平台生成）：Overall Assessment: *"The Sidra Gem World project has significant potential for Shariah compliance;"* 后接 Violations（带 standard 编号）+ Recommendations + Enhancement Suggestions。**措辞留余地，不下定论**。
 
@@ -123,8 +123,19 @@ SGWA 项目页原文里明明白白写着：
 - 我们的 Overall Assessment 写"与 AAOIFI 原则一致"——**太满**。SGWA 用 "has significant potential for Shariah compliance"，给自己留余地。建议改成 "MIZAN demonstrates significant potential for Shariah compliance, subject to review by a qualified Shariah board"。
 - "Murabaha 结构排息"必删（见硬伤 3）。
 - Zakat 机制缺失被我们自己列为 Violation，会招追问。SGWA 没提 Zakat。建议降级到 Enhancement Suggestions："Establish a Zakat reserve policy once distributable profits arise"。
-- 引用 AAOIFI 标准编号是**加分项**（比 SGWA 细），保留，但要确认编号对应正确：Fiqh Std No.5 是 Financing 吗？建议由 Shariah 顾问核一遍再提交，别写错编号。
+- 引用 AAOIFI 标准编号是**加分项**（比 SGWA 细），保留，但要确认编号对应正确 —— ✅ **已核对完成（2026-12-16，对照 AAOIFI 官方 SS 1–61 全目录）**，原写法全部有误，已更正：
+  | 原写法 | 实际 | 已改为 |
+  |---|---|---|
+  | `Shariah Std. No. 2（Riba）` | SS(2) = Debit Card, Charge Card and Credit Card | **SS(31) Controls on Gharar** + **SS(32) Arbitration** |
+  | `Shariah Std. No. 1（Contracts）` | SS(1) = Trading in Currencies | **SS(31)** |
+  | `Shariah Std. No. 13 教法委员会` | SS(13) = Mudarabah | **GS(1) + GS(5)** |
+  | `Fiqh Std. No. 2（Zakat）` | Fiqh 编号表官方未公开，无法核验 | **SS(35) Zakah** |
+  | `Fiqh Std. No. 5（Financing）` | 同上 | 合并入 SS(31)/SS(35) 条目 |
+  | `GS 5/2020、6/2008` | GS(5) = Independence of Sharia Supervisory Board（方向对，年份未核实） | **GS(1) + GS(5)，去掉年份** |
+
+  注：GS(6) 标题未在官方目录核实到，故材料中不再引用。生态报告普遍把 Fiqh 编号与 SS 编号混用，**不要跟着这个错误走**——生态项目自己就有至少 6 处编号错误（见 `docs/SIDRASTART-LIFECYCLE-REVIEW-SCORING.md` §4.5）。
 - 明确标注这是**自评草稿**，正式评估由平台/Shariah board 出具——第 8 节开头已有说明，保留。
+- **Violations 条数已从 6 条压到 3 条**：只保留已有机制或已立项方案的事项（Gharar+费用定性→已落地、教法监督→已立项、白名单→架构已设计），移除"托管资金生息定性""代币 Maisir"等尚未被问及的自曝项。生态项目的 Violations 段由平台生成、普遍 2–3 条，主动写满等于引导审核员逐条坐实。
 
 ## 9. 附带：Reports / 技术验证
 

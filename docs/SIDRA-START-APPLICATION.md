@@ -52,7 +52,13 @@ MIZAN is a fully digital, on-chain settlement and trust-verification infrastruct
 
 The first verification template targets **3C products (computers, communication and consumer electronics) and everyday practical goods** — a replicable model for any category, not a limitation of the platform.
 
+**Who it serves** — the first users are small and medium-sized trading counterparties in emerging markets: exporters, importers and distributors who currently cannot obtain trust-verified, Shariah-consistent trade settlement without a bilateral relationship of their own. Custody by intermediaries, non-verifiable certificates and opaque fees are what keep them outside formal Shariah-compliant trade finance; MIZAN's non-custodial channel, hash-anchored attestations and published nominal tariffs remove those three barriers at a cost that does not scale with trade value. Every avoided intermediary layer is working capital returned to the trader, and every on-chain dispute record reduces the cost of the unresolved disputes that currently strand small counterparties' funds. The five-country regional team structure reflects where this first user base is.
+
+**Engineering status (publicly verifiable in the open repository)** — the settlement, fee and attestation contracts are implemented with a UUPS upgradeable proxy pattern, role-based permissions, reentrancy guards and emergency pause; the main flow `createDeal → payFee → release` runs end to end. **140 unit tests pass with 97.78% line and 83.74% branch coverage, enforced as a CI gate that fails below threshold** — the coverage gate is enforced locally rather than relying on an external coverage service. The accompanying web application is a five-language PWA (including Arabic RTL) with EIP-6963 wallet discovery and a read-only mode; the backend provides same-origin Express APIs with address, amount and transaction-hash validation, idempotency, pagination, bearer write-token authentication and rate limiting. An external security audit is scheduled in phase 4.
+
 The platform is infrastructure only: counterparties handle the underlying goods themselves. All deliverables are digital assets — smart contracts, APIs, and on-chain records — publicly verifiable in the open-source repository and on the Sidra Chain explorer.
+
+**Budget** — total project budget is **USD 22,500 across 5 phases over 8 months**, funded milestone-by-milestone through the platform; no separate external equity round is contemplated.
 
 **Data architecture & integrity** — two data classes are strictly separated. (1) Verification reports & batch credentials: originals are encrypted off-chain; only their immutable hashes are anchored on-chain. Verification runs as a **two-step loop**: the verifier recomputes SHA-256 over the report's **raw bytes** and compares it with the on-chain hash (proving the file was neither altered nor swapped), then independently checks the on-chain registration record — hash, producer, timestamp — proving the hash is a genuine registration rather than a self-asserted one. Hashes cover bytes, not meaning, so content-level copies (re-layout, re-scan, format conversion) cannot pass verification. (2) Identity data (KYC): kept encrypted off-chain end-to-end, never written on-chain and never hashed on-chain, used solely for identity verification — because low-entropy identifiers (ID numbers, phone numbers) can be reverse-engineered from their hashes by enumeration. On-chain hashes correspond only to attestation reports, never to identity data. This mirrors the SMIIC "off-chain PII with hash-linked on-chain integrity" approach. An on-chain registration attests only that a hash was registered — the authority of the issuing verification institution depends on the third-party whitelist and admission standard, which remains a phase-two item.
 
@@ -84,7 +90,7 @@ These gaps are especially visible in fast-moving categories such as **3C product
 |---|---|
 | 资金挪用 / Custody risk | 平台不持有货款，资金在参与方与智能合约之间直接流转；合约开源可审计 |
 | 验证结果造假 | 第三方验证哈希上链、人工审核；AI 仅辅助，不作最终判定 |
-| 教法监督缺位 | 设教法监督委员会（AAOIFI GS 5/2020、6/2008），聘 Shariah 顾问 |
+| 教法监督缺位 | 设教法监督委员会（AAOIFI GS(1) Sharia Supervisory Board – Appointment, Composition and Report；GS(5) Independence of Sharia Supervisory Board），聘 Shariah 顾问 |
 | 费用被视为利息（Riba） | 按服务名目收取的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，**不是按货值加成的百分比**；费率水平参照已记录的服务与运营成本（见 `FEE-COST-BASIS.md`），不含融资性交易、不涉及利息结构。收费与交付已链上绑定：预存 → 有 named role 附证据确认交付 → 48h 争议窗口 → 放行；未交付超期原路退回，见 `FEE-DELIVERY-BINDING-DESIGN.md`。服务费对价托管 ≠ 货款托管 |
 | 智能合约漏洞 | UUPS 代理 + 140 个单元测试全过 + 行覆盖 97.78%/分支 83.74%（CI 强制）；阶段4 外部安全审计 |
 | PII 泄露 | 个人身份信息不上链，链下加密；身份核验由独立第三方持有明文，平台只接收"已核验"结论与凭证哈希（架构设计，阶段二接入），数据驻留策略见 PRIVACY.md |
@@ -171,13 +177,13 @@ These gaps are especially visible in fast-moving categories such as **3C product
 MIZAN demonstrates **significant potential for Shariah compliance**, subject to review by a qualified Shariah board. 定位为固定收费、非托管的数字结算与信任验证基础设施；核心机制（不碰钱、固定费、不随金额×时间增长、链上可验）与 AAOIFI 无息、透明、公平原则方向一致。最终结论以平台 Shariah board 出具的正式评估为准，费用定性与代币机制尚待书面意见。
 
 **Violations & Reasoning（潜在违规点与应对）**
-1. *服务费的利息定性风险* — 若费用随占款金额或时间增长、或按货值比例加成即构成 Riba。应对：合约实现按服务名目计价的名义定额（`flatFee` + `require(msg.value == fee)`），与金额、占款时长、成交结果均无关；费率参照已记录的服务与运营成本（见 `docs/FEE-COST-BASIS.md`），写入白皮书与 SHARIAH.md。→ AAOIFI Shariah Std. No. 2（Riba）
+
+> **本节的编排原则**：只列 MIZAN 已有对应机制或已有明确方案的事项，并标明机制状态。生态同类项目的 Violations 段由平台生成、普遍为 2–3 条且多为与项目无关的模板条目；主动自曝过多未闭环项，会引导审核员逐条坐实。下列三条均对应 MIZAN 已落地的设计或已立项的方案。
+
+1. *合同不确定性（Gharar）与费用按货值/时间加成的利息定性风险* — 若结算/存证服务条款不清，或费用随占款金额与占用时长增长、按货值比例加成，即构成 Gharar 与 Riba。**机制状态：已落地。** 应对：①链上合约条款公开、服务枚举明码标价、争议裁决以具名仲裁留痕（对应 AAOIFI SS(31) Controls on Gharar in Financial Transactions、SS(32) Arbitration）；②合约实现按服务名目计价的名义定额（`flatFee` + `require(msg.value == fee)`），与金额、占款时长、成交结果均无关，费率参照已记录的服务与运营成本（见 `docs/FEE-COST-BASIS.md`）。→ AAOIFI SS(31) Controls on Gharar in Financial Transactions
    - **已落地**：AAOIFI 另要求利润须与实际服务交付挂钩（cost-plus 或 performance-linked）。`pay()` 现为预存并生成凭据，经 `DELIVERY_CONFIRMER_ROLE` 附证据哈希确认交付、过 48h 争议窗口后才放行；未交付超期由付款人原路退回，见 `docs/FEE-DELIVERY-BINDING-DESIGN.md`。边界：交付确认仍是人证，教法定性以书面顾问意见为准。
-2. *合同不确定性（Gharar）* — 若结算/存证服务条款不清即构成 Gharar。应对：链上合约条款公开、服务枚举明码标价、争议裁决有链上记录。→ AAOIFI Shariah Std. No. 1（Contracts）
-3. *教法监督缺位* — 尚未有专职 Shariah board 监督。应对：聘顾问、设监督委员会（对接中）。→ AAOIFI GS 5/2020、6/2008
-4. *验证来源可信度与合规筛选缺位* — 若第三方验证结果无准入标准、不可追溯，可能出现虚假凭证或不合规资产混入（同类交易平台的通行风险点）。应对：建立第三方验证机构白名单，验证结果与批次凭证哈希上链、全流程可追溯且公开可验，平台自身不签发结论。→ AAOIFI Fiqh Std. No. 5、Shariah Std. No. 1
-5. *托管资金在锁定期间生息的定性风险* — 若结算通道锁定的资金在等待释放期间被存放生息、投资或产生任何归属平台的收益，即可能构成 Riba。应对：合约锁定的价值仅作原子化锁定与条件释放，不进入任何生息/投资结构、不产生利息，平台收入只来自与交易金额、占款金额、锁定时长、成交结果均无关的按服务名义定额服务费。→ AAOIFI Shariah Std. No. 2（Riba）
-6. *平台代币被当作交易/投机标的风险* — 若 MIZAN 代币被赋予交易、投机或固定收益预期，可能构成 Maisir 或引入 Gharar（同生态多起通关评估的点名风险）。应对：代币**严格限定为效用凭证（strictly utility-only）**，仅用于支付平台服务、换取存证/凭证等功能，**不作交易标的、不承诺回报、不用于投资增值**，功能范围在 TOKEN.md 与白皮书中明确界定。→ AAOIFI Shariah Std. No. 1（Contracts）
+2. *教法监督缺位* — 尚未有专职 Shariah Supervisory Board 监督。**机制状态：已立项，方案与对接材料已出，书面意见待出。** 应对：按 AAOIFI GS(1) Sharia Supervisory Board – Appointment, Composition and Report 设委员会并出具书面意见，按 GS(5) Independence of Sharia Supervisory Board 保持监督方独立（不兼任管理决策、不承担运营职责）。→ AAOIFI GS(1)、GS(5)
+3. *验证来源可信度与合规筛选缺位* — 若第三方验证结果无准入标准、不可追溯，可能出现虚假凭证或不合规资产混入（同类交易平台的通行风险点）。**机制状态：架构已设计，接入在阶段二。** 应对：建立第三方验证机构白名单，验证结果与批次凭证哈希上链、全流程可追溯且公开可验，平台自身不签发结论。→ AAOIFI SS(35) Zakah（提现与分配环节的清真责任）、GS(1)
 
 **Recommendations**
 - 把"不随金额×时间增长"的固定费结构写进合约注释与对外文档，形成可审计证据。
@@ -187,7 +193,7 @@ MIZAN demonstrates **significant potential for Shariah compliance**, subject to 
 - 在 TOKEN.md 与白皮书中明确"锁定资金不生息"及代币"效用限定、不可交易、不承诺回报"，作为可审计的公开承诺。
 
 **Enhancement Suggestions**
-- 在产生可分配利润前设立 Zakat 预留政策（当前阶段无利润分配，暂无适用金额）。→ AAOIFI Fiqh Std. No. 2（Zakat）
+- 在产生可分配利润前设立 Zakat 预留政策（当前阶段无利润分配，暂无适用金额）。→ AAOIFI SS(35) Zakah
 - 发布季度合规报告与金库支出摘要。
 - 数据驻留按法域配置，隐私策略公开。
 

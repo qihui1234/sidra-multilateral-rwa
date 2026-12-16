@@ -93,11 +93,11 @@ These gaps are especially visible in fast-moving categories such as 3C products 
 
 **填这段（可直接抄）/ Copy as-is:**
 ```
-As a fully digital settlement and trust infrastructure, MIZAN faces risks around custody, verification integrity, Shariah oversight, fee characterization, smart-contract security, data privacy and market adoption. Custody risk is mitigated because the platform never holds deal value — value moves directly between counterparties and smart contracts; service fees are conditionally held before delivery (not deal-value custody), and contracts are open-source and auditable. Verification fraud is mitigated by anchoring third-party attestations on-chain with human review; AI is assistive only. Shariah oversight will be addressed by appointing a qualified advisor and establishing a supervisory committee (AAOIFI GS 5/2020, 6/2008). The risk that fees are characterized as Riba is mitigated by published nominal fees per named service that do not scale with transaction value, occupied amount, duration or settlement outcome, with tariffs referenced to documented service costs; fee payment is reserved on-chain and released only after a named role confirms delivery, with a 48h dispute window and refund if undelivered (service-fee escrow, not deal-value custody). Smart-contract risk is mitigated by a UUPS proxy design, 140 passing unit tests, 97.78% line and 83.74% branch coverage enforced in CI, and a planned external audit in phase 4. PII leakage is mitigated by keeping personal data off-chain and encrypted, with KYC handled through KYCPort. Market adoption risk is mitigated by validating first with a small-scale 3C products and everyday practical goods template and publishing digital progress each phase.
+As a fully digital settlement and trust infrastructure, MIZAN faces risks around custody, verification integrity, Shariah oversight, fee characterization, smart-contract security, data privacy and market adoption. Custody risk is mitigated because the platform never holds deal value — value moves directly between counterparties and smart contracts; service fees are conditionally held before delivery (not deal-value custody), and contracts are open-source and auditable. Verification fraud is mitigated by anchoring third-party attestations on-chain with human review; AI is assistive only. Shariah oversight will be addressed by appointing a qualified advisor and establishing a supervisory committee (AAOIFI GS(1) Sharia Supervisory Board - Appointment, Composition and Report, and GS(5) Independence of Sharia Supervisory Board). The risk that fees are characterized as Riba is mitigated by published nominal fees per named service that do not scale with transaction value, occupied amount, duration or settlement outcome, with tariffs referenced to documented service costs; fee payment is reserved on-chain and released only after a named role confirms delivery, with a 48h dispute window and refund if undelivered (service-fee escrow, not deal-value custody). Smart-contract risk is mitigated by a UUPS proxy design, 140 passing unit tests, 97.78% line and 83.74% branch coverage enforced in CI, and a planned external audit in phase 4. PII leakage is mitigated by keeping personal data off-chain and encrypted, with KYC handled through KYCPort. Market adoption risk is mitigated by validating first with a small-scale 3C products and everyday practical goods template and publishing digital progress each phase. Any ROI, breakeven-point or funding-requirement figures shown in platform-generated investor reports are template values and are not project commitments; the binding budget is the 5-phase milestone budget of USD 22,500 stated in the project description.
 ```
 
 **中文对照 / Translation:**
-> 作为纯数字化的结算与信任基础设施，MIZAN 面临托管、验证真实性、教法监督、费用定性、智能合约安全、数据隐私与市场采用七类风险。托管风险：平台从不持有交易货款，价值直接在参与方与智能合约间流转；服务费在交付确认前由合约条件托管（≠ 货款托管），合约开源可审计。验证造假：第三方验证结果上链锚定并辅以人工审核，AI 仅作辅助。教法监督：聘请合格顾问并设监督委员会（AAOIFI GS 5/2020、6/2008）。费用被定性为 Riba：采用按服务名目的名义定额明码标价，不随交易金额、占款金额、时长或成交结果增长，非按货值加成，费率参照服务成本基准；收费与交付已链上绑定：预存 → 交付确认 → 48h 争议窗口 → 放行，未交付超期原路退回（服务费条件托管，非货款托管）。合约漏洞：UUPS 代理设计 + 140 个单元测试全过 + CI 强制行覆盖 97.78%/分支 83.74% + 阶段 4 外部审计。隐私泄露：个人数据不上链且加密，KYC 走 KYCPort。市场采用不足：先用 3C 产品与日常实用好物模板做小范围验证，每阶段公开数字化进展。
+> 作为纯数字化的结算与信任基础设施，MIZAN 面临托管、验证真实性、教法监督、费用定性、智能合约安全、数据隐私与市场采用七类风险。托管风险：平台从不持有交易货款，价值直接在参与方与智能合约间流转；服务费在交付确认前由合约条件托管（≠ 货款托管），合约开源可审计。验证造假：第三方验证结果上链锚定并辅以人工审核，AI 仅作辅助。教法监督：聘请合格顾问并设监督委员会（AAOIFI GS(1) 教法监督委员会设立与组成、GS(5) 教法监督委员会独立性）。费用被定性为 Riba：采用按服务名目的名义定额明码标价，不随交易金额、占款金额、时长或成交结果增长，非按货值加成，费率参照服务成本基准；收费与交付已链上绑定：预存 → 交付确认 → 48h 争议窗口 → 放行，未交付超期原路退回（服务费条件托管，非货款托管）。合约漏洞：UUPS 代理设计 + 140 个单元测试全过 + CI 强制行覆盖 97.78%/分支 83.74% + 阶段 4 外部审计。隐私泄露：个人数据不上链且加密，KYC 走 KYCPort。市场采用不足：先用 3C 产品与日常实用好物模板做小范围验证，每阶段公开数字化进展。
 
 ---
 
@@ -241,13 +241,13 @@ MIZAN demonstrates significant potential for Shariah compliance, subject to revi
 
 ### Violations & Reasoning / 潜在违规点与理由（可直接抄，三条 / Copy as-is, three items）
 ```
-1. Potential characterization of service fees as Riba. Reasoning: fees that scale with the amount or duration of funds held may constitute interest. Mitigation: the contract implements a flat fee, documented in the whitepaper and SHARIAH.md, independent of amount and time. Reference: AAOIFI Fiqh Standard No. 5 (Financing).
+1. Contractual uncertainty (Gharar) and interest-based fee characterisation. Reasoning: unclear settlement or attestation terms, or fees that scale with the amount or duration of funds held, create ambiguity and may constitute Gharar and Riba. Mitigation (implemented): on-chain contract terms are public, services are enumerated with published prices, dispute resolutions are recorded on-chain through named arbitration, and the contract implements a flat fee per named service (flatFee + require(msg.value == fee)) independent of amount, duration and outcome, referenced to documented service costs. Reference: AAOIFI SS(31) Controls on Gharar in Financial Transactions; AAOIFI SS(32) Arbitration.
 
-2. Contractual uncertainty (Gharar). Reasoning: unclear settlement or attestation terms create ambiguity. Mitigation: on-chain contract terms are public, services are enumerated with published prices, and dispute resolutions are recorded on-chain. Reference: AAOIFI Shariah Standard No. 1 (Contracts).
+2. Absence of dedicated Shariah supervision. Reasoning: without an independent supervisory board, ongoing compliance review is limited. Mitigation (scheme issued, engagement in progress, written opinion pending): establish a Shariah Supervisory Board per AAOIFI GS(1) Sharia Supervisory Board - Appointment, Composition and Report, and maintain its independence per GS(5) Independence of Sharia Supervisory Board.
 
-3. Absence of dedicated Shariah supervision. Reasoning: without a supervisory board, ongoing compliance review is limited. Mitigation: appoint a qualified advisor and establish a supervisory committee. Reference: AAOIFI GS 5/2020 and 6/2008.
+3. Absence of an admission standard for third-party verification providers. Reasoning: without a whitelist and traceability, unverifiable attestations or non-compliant assets could enter the registry. Mitigation (architecture defined, provider onboarding scheduled for phase two): a whitelist of verification providers, with attestation and batch-credential hashes anchored on-chain, publicly verifiable end to end; the platform does not issue verification conclusions itself. Reference: AAOIFI SS(35) Zakah; AAOIFI GS(1).
 ```
-**中文对照 / Translation:** ①服务费可能被定性为 Riba——若费用随占款金额或时长增长即构成利息；应对：合约实现固定费（flatFee），写入白皮书与 SHARIAH.md，不随金额/时间变化。②合同不确定性 Gharar——结算/存证条款不清带来模糊；应对：链上合约条款公开、服务明码标价、争议裁决链上留痕。③教法监督缺位——无监督委员会则持续合规审查受限；应对：聘顾问、设监督委员会。
+**中文对照 / Translation:** ①合同不确定性（Gharar）与费用按金额/时长加成的利息定性风险——结算/存证条款不清、或费用随占款金额与占用时长增长，均可能构成 Gharar 与 Riba；**机制状态：已落地**。应对：链上合约条款公开、服务明码标价、争议裁决以具名仲裁留痕；合约实现按服务名目计价的名义定额（`flatFee` + `require(msg.value == fee)`），与金额、占款时长、成交结果均无关，费率参照已记录的服务与运营成本。→ AAOIFI SS(31)、SS(32)。②教法监督缺位——无独立监督委员会则持续合规审查受限；**机制状态：已立项，方案与对接材料已出，书面意见待出**；应对：按 GS(1) 设 Shariah Supervisory Board，按 GS(5) 保持其独立性。③验证来源可信度与合规筛选缺位——若无白名单与可追溯性，不可核验的存证或不合规资产可能进入登记；**机制状态：架构已设计，机构接入在阶段二**；应对：第三方验证机构白名单 + 存证与批次凭证哈希上链、端到端公开可验，平台自身不签发结论。→ AAOIFI SS(35)、GS(1)。
 
 ### Recommendations / 建议（可直接抄 / Copy as-is）
 ```
@@ -259,11 +259,27 @@ MIZAN demonstrates significant potential for Shariah compliance, subject to revi
 
 ### Enhancement Suggestions / 改进建议（可直接抄 / Copy as-is）
 ```
-- Set a Zakat reserve policy before any distributable profit arises (currently no profit distribution, so no applicable amount). Reference: AAOIFI Fiqh Standard No. 2 (Zakat).
+- Set a Zakat reserve policy before any distributable profit arises (currently no profit distribution, so no applicable amount). Reference: AAOIFI SS(35) Zakah.
 - Publish quarterly compliance reports and treasury expenditure summaries.
 - Introduce a whitelist of third-party verification providers and a hash-attestation standard.
 - Configure data residency by jurisdiction and publish the privacy policy.
 ```
+
+### ⚠️ 平台模板数字口径声明（必须填进英文字段 / Must be added to the English form fields）
+
+**Description 字段末尾追加 / Append to Description:**
+```
+Total project budget is USD 22,500 across 5 phases over 8 months, funded milestone-by-milestone through the platform; no separate external equity round is contemplated.
+```
+
+**Risks 字段末尾追加 / Append to Risks:**
+```
+Any ROI, breakeven-point or funding-requirement figures shown in platform-generated investor reports are template values and are not project commitments; the binding budget is the 5-phase milestone budget above.
+```
+
+> **为什么必须加 / Why**：生态实测 SGWA 项目页自动生成了 `Funding Required: $5 million`，而它公示预算是 $9,500（相差 500 倍）；Poverty 项目填 `$500,000` 对应 $10,000 预算（相差 50 倍）。MIZAN 真实预算 $22,500，同一模板大概率被填成 $500,000 或 $5 million，出资人会同时看到两个矛盾的数字。
+>
+> **语气红线 / Tone limit**：写 "template values, not project commitments"，**不要写"平台填错了"**。
 **中文对照 / Translation:** 在产生可分配利润前设立 Zakat 预留政策（当前无利润分配，暂无适用金额）；发布季度合规报告与金库支出摘要；引入第三方验证机构白名单与哈希存证标准；数据驻留按法域配置并公开隐私策略。
 
 **语气红线 / Wording red lines:** 必须是 `significant potential ... subject to review`，不能写"完全符合"；不要出现 Murabaha；不承诺分红或升值。

@@ -19,14 +19,16 @@
 
 ## 教法监督 / Shariah Governance
 
-- 设教法监督委员会（AAOIFI 标准 5/2020、6/2008 要求）
+- 设教法监督委员会（AAOIFI GS(1) Sharia Supervisory Board – Appointment, Composition and Report 要求；GS(5) Independence of Sharia Supervisory Board 要求独立性——监督方不兼任管理决策、不承担运营职责）
 - 职责：日常运营与认证流程监督、费用结构审查、代币交易教法认定
 - 状态：组织/流程/委托要点/材料包方案已出，待聘顾问落实
 
 ## 对齐标准
-AAOIFI（Shariah Std. No. 2 无息 / 资金隔离 / 按服务名目的名义定额、非按货值加成 / Shariah Std. No. 13 教法委员会；交付绑定已落地，定性待顾问书面意见）
+AAOIFI（SS(31) Controls on Gharar in Financial Transactions：合同不确定性、费用按金额/时长加成的定性；SS(32) Arbitration：链上具名仲裁；SS(35) Zakah：提现与分配环节的清真责任；GS(1) Sharia Supervisory Board – Appointment, Composition and Report + GS(5) Independence of Sharia Supervisory Board：教法监督委员会设立与独立性；交付绑定已落地，定性待顾问书面意见）
 GSO 5.4/6.2/7.3（支付路由、AI 验证透明、数据本地化）
 SMIIC-001/003/009/012/017/004/021（隐含利息、数据、AI 审计、认证审核员、区域法规）
+
+> **引用规范**：AAOIFI 引用一律写 `SS(n)` 或 `GS(n)` 编号 + 官方标题原文，**不写未经核实的年份**。编号对照来源 `https://aaoifi.com/shariah-standards-3/?lang=en`（SS 1–61 全目录）。本文件此前曾将 Riba 误标为 `Shariah Std. No. 2`（实为信用卡标准 SS(2)）、教法委员会误标为 `No. 13`（实为 Mudarabah SS(13)）、Zakat 误标为 `Fiqh Std. No. 2`（正主为 SS(35)），均已更正。
 
 ## 后续对接事项（申请阶段不提出）
 > 以下为成为 SidraStart 平台项目后再对接的事项，申请阶段不作为问题向官方提出：
