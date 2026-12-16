@@ -108,6 +108,7 @@ Smart Contracts (Sidra Chain)
 - 希德拉官方入口（官网 / RPC / 浏览器 / 生态服务）：`docs/SIDRA-LINKS.md`
 - 生态竞争格局实测（11,625 个已发布项目 / 86 个已上线 / 强同构项 0 个已上线）：`docs/COMPETITION-LANDSCAPE.md`
 - 85 个已上线代币持币集中度实测（链上真实持仓 / 模板化控盘结构）：`docs/TOKEN-HOLDER-CONCENTRATION.md`
+- 85 个代币部署模板取证（字节码 100% 相同 / 初始铸造 / owner 可增发可暂停）：`docs/TOKEN-DEPLOYMENT-TEMPLATE-FORENSICS.md`
 - 每阶段 commit / release tag：本仓库 Git 历史
 
 ---
