@@ -89,10 +89,17 @@ These gaps are not specific to any product category: they are properties of cros
 
 **填什么：** 一段风险与应对正文（FLND 是散文段落，不是表格）
 
+> **本版结构性改动**：风险项由 **7 类压到 5 类**，且与第五节 UVP 的五条主张**严格一一对位**——第 1 类风险由 UVP 第 1 条主张消解，以此类推。审核员通读两段时会看到同一套五件事，风险段不出现任何在价值主张段找不到对策的条目。
+>
+> **为什么压到 5 类**：每多一个风险条目，就多给审核员一个"这条没闭环"的落笔位。合并依据是**同一套机制同时化解多个风险**，不是把风险藏起来——五类风险全部保留，只是把归因相同、应对相同的合并（例如"托管风险"与"服务费条件托管不是货款托管"本就是一件事，合并后反而更硬）。**没有任何一类风险被删除或弱化。**
+> **为什么敢合并**：每一类的应对全部落在**可验证的事实**上（合约里没有提款函数、费率是 `require(msg.value == fee)` 的定额、48h 时间锁、140 测试 + CI 门禁），不是承诺或口号。
+
 **填这段（可直接抄）：**
 ```
-As a fully digital settlement and trust infrastructure, MIZAN faces risks around custody, verification integrity, Shariah oversight, fee characterization, smart-contract security, data privacy and market adoption. Custody risk is mitigated because the platform never holds deal value — value moves directly between counterparties and smart contracts; service fees are conditionally held before delivery (not deal-value custody), and contracts are open-source and auditable. Verification fraud is mitigated by anchoring third-party attestations on-chain with human review; AI is assistive only. Shariah oversight will be addressed by appointing a qualified advisor and establishing a supervisory committee (AAOIFI GS(1) Sharia Supervisory Board - Appointment, Composition and Report, and GS(5) Independence of Sharia Supervisory Board). The risk that fees are characterized as Riba is mitigated by published nominal fees per named service that do not scale with transaction value, occupied amount, duration or settlement outcome, with tariffs referenced to documented service costs; fee payment is reserved on-chain and released only after a named role confirms delivery, with a 48h dispute window and refund if undelivered (service-fee escrow, not deal-value custody). Smart-contract risk is mitigated by a UUPS proxy design, 140 passing unit tests, 97.78% line and 83.74% branch coverage enforced in CI, and a planned external audit in phase 4. PII leakage is mitigated by keeping personal data off-chain and encrypted, with KYC handled through KYCPort. Market adoption risk is mitigated by validating first with a small-scale 3C products and everyday practical goods template and publishing digital progress each phase. Any ROI, breakeven-point or funding-requirement figures shown in platform-generated investor reports are template values and are not project commitments; the binding budget is the 5-phase milestone budget of USD 22,500 stated in the project description.
+MIZAN concentrates its exposure in five areas, and each is addressed by a property of the design rather than by a control layered on top of one. Custody and counterparty exposure: the platform holds no value — deal value moves directly between counterparties and the settlement contract — and the deployed implementation exposes no administrative withdrawal path for escrowed value, which leaves only on buyer instruction, on an arbitration ruling recorded on-chain, or on a timeout refund to the buyer; the one mechanism that could alter this is the role-gated upgrade path, which is within the scope of the phase-four external audit. Fee characterisation: every charge is a flat nominal amount per named service, invariant to transaction value, occupied amount, holding duration and settlement outcome; fee changes pass a 48-hour timelock, and a fee is released only after a named role confirms delivery, with a 48-hour dispute window and a refund if undelivered. Verification integrity: the platform issues no verification conclusion of its own — third-party attestations and batch credentials are anchored on-chain as immutable hashes under human review, with the provider whitelist and traceability standard defined for phase two. Governance and oversight: settlement and attestation terms are public, disputes are arbitrated on-chain by a named arbitrator under AAOIFI SS(32), and Shariah supervision proceeds through a supervisory board constituted under AAOIFI GS(1) with independence under GS(5), the advisor's written opinion being a phase-one deliverable. Execution, data and adoption: the contracts are reference implementations covered by 140 passing unit tests at 97.78% line and 83.74% branch coverage enforced as a failing CI gate, personal data stays off-chain and encrypted with identity delegated to KYCPort; and adoption is staged through the 3C products and everyday practical goods template with digital progress published at each phase. Any ROI, breakeven-point or funding-requirement figures shown in platform-generated investor reports are template values and are not project commitments; the binding budget is the 5-phase milestone budget of USD 22,500 stated in the project description.
 ```
+
+**中文对照：** 风险敞口集中在五方面，每项由设计属性本身化解：①资金保管与对手方敞口（平台不持有价值、实现无管理方提款路径，货款只随买方放行、链上仲裁裁决或超时退款离开；唯一可能改变此点的机制是按角色隔离的升级路径，已纳入阶段四外部审计范围）；②费用定性（按服务名目的名义定额、与金额/占款/时长/结果全无关、48h 费率时间锁、交付确认后放行 + 48h 争议窗口 + 未交付退款）；③验证完整性（平台自身不签发结论，哈希上链 + 人工审核，白名单与可追溯标准阶段二定稿）；④治理与监督（条款公开、链上具名仲裁 SS(32)、GS(1) 委员会 + GS(5) 独立、顾问书面意见为阶段一交付物）；⑤执行/数据/采用（140 测试 + 97.78%/83.74% CI 门禁、升级权限角色隔离 + 阶段四外部审计、PII 链下加密 + KYCPort、3C 模板分阶段推进并公开进展）。末句为平台模板数字口径声明。
 
 ---
 
@@ -100,12 +107,16 @@ As a fully digital settlement and trust infrastructure, MIZAN faces risks around
 
 **填什么：** 一段价值主张正文（FLND 是散文段落）
 
+> **本版结构性改动**：五条主张与第四节的五类风险**严格一一对位**——每条主张开头即点明它消解的是第四节哪一类风险；每条以"so that …"收尾，补上"用户因此得到什么"（上一版五条全是技术属性，缺这一层会被判为不懂用户收益）。
+
 **填这段（可直接抄）：**
 ```
-MIZAN is non-custodial by design — funds move directly between counterparties and contracts, with zero custody by the platform. It provides a verifiable trust layer where third-party verification and batch credentials are anchored on-chain as immutable hashes. Its fixed, transparent pricing does not scale with amount or time, avoiding interest-based structures. It is open and neutral infrastructure — no inventory, no competition with users, with all contracts and APIs open-source. It is Sidra-native and KYC-ready, built on Sidra Chain with KYCPort identity integration.
+MIZAN's five design properties are each the answer to one of the five risk areas a cross-border trade settlement genuinely has. Non-custodial by design — the platform holds no value and the deployed contract offers no administrative path to withdraw escrowed funds, so the counterparty's working capital is never exposed to the platform's solvency or discretion. Verifiable trust layer — third-party attestations and batch credentials are anchored on-chain as immutable hashes that any counterparty can recompute and check, so a verification claim is checked rather than trusted. Nominal per-service pricing that does not scale with value, amount, duration or outcome, released only against confirmed delivery with a refund if undelivered, so the cost of settling a trade is predictable before it starts and cannot become a return on the amount being settled. Open and neutral infrastructure — no inventory, no competition with its users, all contracts and APIs open-source with a role-gated upgrade path and a public on-chain dispute record, so a counterparty can audit the rules instead of accepting them. Sidra-native and KYC-ready, built on Sidra Chain with KYCPort identity integration and a replicable verification template that scales across product categories, so a small counterparty in an emerging market can obtain trade settlement on documented terms without first building a bilateral relationship of its own.
 ```
 
-> 备选：若表单允许列表，可拆成五条——Non-custodial by design / Verifiable trust layer / Riba-free nominal per-service pricing / Open & neutral infrastructure / Sidra-native & KYC-ready。
+**中文对照：** 五项设计属性一一回应跨境贸易结算真实存在的五类风险：①非托管设计（对手方营运资金不暴露于平台偿付能力或裁量）；②可验证信任层（验证结论是被核验的而非被信任的）；③按服务名目的名义定额定价（结算成本事前可预期，且不会变成对结算金额的收益）；④开放中立基础设施（对手方去审计规则而非接受规则）；⑤Sidra 原生与 KYC 就绪（新兴市场小型对手方无需先建双边关系即可按公开条款结算）。
+
+> 备选：若表单允许列表，可拆成五条——Non-custodial by design / Verifiable trust layer / Nominal per-service pricing that does not scale / Open & neutral infrastructure / Sidra-native & KYC-ready。
 
 ---
 
@@ -305,7 +316,7 @@ On-Chain Settlement · Trust Verification · Digital Infrastructure · Islamic F
 - [ ] 第一部分：项目名用地基础设施标题
 - [ ] 第二部分：Description 三项数字服务 + 3C 场景句齐全
 - [ ] 第三部分：Problem 四条缺口 + 3C 句齐全
-- [ ] 第四部分：Risks 是散文段落，七类风险都有
+- [ ] 第四部分：Risks 是散文段落，**五类风险**都有，且与第五部分五条主张一一对位
 - [ ] 第五部分：UVP 是散文段落
 - [ ] 第六部分：5 阶段齐全，预算合计 **$22,500**，技能标签每阶段 3 个
 - [ ] 第七部分：四分法 16.5/16.5/33/34

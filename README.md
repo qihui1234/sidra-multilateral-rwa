@@ -114,6 +114,7 @@ Smart Contracts (Sidra Chain)
 - SidraStart 全生命周期（立项 → 审核 → 打分 → 募集 → 部署 → 结算；GSO 总分不可复算实证）：`docs/SIDRASTART-LIFECYCLE-REVIEW-SCORING.md`
 - 提交后评分预测（GSO 76–79 逐维推演 / Funding Required 差 200 倍风险 / 标准编号更正记录）：`docs/SIDRASTART-SUBMISSION-SCORE-PREDICTION.md`
 - 3C 品类论证的来源检验与修正（生态内 4 个实物贸易项目 Problem 命中 0/4 / ERAI 1,055 件 / EU DPP 2027-02 强制）：`docs/3C-CATEGORY-CLAIM-VALIDATION.md`
+- 风险 ↔ 价值主张互证矩阵（风险 7 类压到 5 类 / 与 UVP 五条主张 1:1 对位 / 两处过度声明修正）：`docs/RISK-UVP-CROSS-ARGUMENT.md`
 - 每阶段 commit / release tag：本仓库 Git 历史
 
 ---

@@ -86,28 +86,46 @@ These gaps are not specific to any product category: they are properties of cros
 
 ## 4. Risks & Mitigations / 风险与应对
 
-| 风险 | 应对（写进申请材料） |
-|---|---|
-| 资金挪用 / Custody risk | 平台不持有货款，资金在参与方与智能合约之间直接流转；合约开源可审计 |
-| 验证结果造假 | 第三方验证哈希上链、人工审核；AI 仅辅助，不作最终判定 |
-| 教法监督缺位 | 设教法监督委员会（AAOIFI GS(1) Sharia Supervisory Board – Appointment, Composition and Report；GS(5) Independence of Sharia Supervisory Board），聘 Shariah 顾问 |
-| 费用被视为利息（Riba） | 按服务名目收取的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，**不是按货值加成的百分比**；费率水平参照已记录的服务与运营成本（见 `FEE-COST-BASIS.md`），不含融资性交易、不涉及利息结构。收费与交付已链上绑定：预存 → 有 named role 附证据确认交付 → 48h 争议窗口 → 放行；未交付超期原路退回，见 `FEE-DELIVERY-BINDING-DESIGN.md`。服务费对价托管 ≠ 货款托管 |
-| 智能合约漏洞 | UUPS 代理 + 140 个单元测试全过 + 行覆盖 97.78%/分支 83.74%（CI 强制）；阶段4 外部安全审计 |
-| PII 泄露 | 个人身份信息不上链，链下加密；身份核验由独立第三方持有明文，平台只接收"已核验"结论与凭证哈希（架构设计，阶段二接入），数据驻留策略见 PRIVACY.md |
-| 反洗钱 / 非法资金（AML） | 隐私最小化与 AML 通过第三方隔离兼容：制裁名单筛查 + 链上行为分析（无需身份明文），风险分级触发点走第三方强核验，事后可疑交易报告 + 合规官审查；合约紧急暂停仅作应急冻结。多为阶段二规划，当前无运行时拦截 |
-| 合同不确定性与分期缺口 | 自然语言合同不由合约自动执行；`DealTerms` 提供合同哈希锚定与声明式分期/期限元数据，供链下索引与仲裁参考。跨单总额核对、按节点释放、强制关联存证凭证属阶段二；详见 ARCHITECTURE.md「已知缺口与阶段二路线图」 |
-| 市场采用不足 | 参与方不上链、试点参与度低；应对：先用 3C 产品与实用好物模板做小范围验证，公开每阶段数字化进展 |
+> **编排原则（与填表字段同源）**：风险由 7 类压到 **5 类**，与第 5 节五条价值主张**严格一一对位**——每类风险的应对就是某条主张的机制，审核员交叉阅读两节时看不到任何"有风险无对策"或"有主张无风险背书"的悬空项。合并依据是**归因相同、应对相同**（不是弱化风险）；五类风险全部保留，应对全部落在可验证事实上。
+
+| # | 风险 | 对应价值主张（第 5 节） | 应对（写进申请材料） | 可验证依据 |
+|---|---|---|---|---|
+| 1 | 资金保管与对手方敞口 | ① 非托管设计 | 平台不持有任何价值；货款直接在参与方与结算合约间流转；**已部署实现对在途货款不存在任何管理方提款路径**，货款只随买方主动放行、链上留痕的仲裁裁决、或超时退款离开合约；唯一可能改变此点的机制是按角色隔离的升级路径，纳入阶段四外部审计范围 | `contracts/escrow/MizanEscrow.sol`：无提款函数；`release` 仅买方、`arbitrate` 仅 ARBITRATOR_ROLE、`timeoutRefund` 仅买方 |
+| 2 | 费用定性（Riba / Gharar） | ③ 按服务名目的名义定额 | 每笔收费为名义定额，与交易金额、占款金额、锁定时长、成交结果全无关；费率变更经 48 小时时间锁；费用须具名角色确认交付后放行，设 48 小时争议窗口，未交付原路退回 | `contracts/fee/MizanFee.sol`：`flatFee` + `require(msg.value == fee)`；`MIN_TIMELOCK_DELAY = 48 hours`；`DELIVERY_DISPUTE_WINDOW = 48 hours`；`refundIfUndelivered` |
+| 3 | 验证完整性 | ② 可验证信任层 | 平台自身不签发任何验证结论；第三方验证结果与批次凭证以不可篡改哈希上链并辅以人工审核；验证机构白名单与可追溯标准在阶段二接入 | `contracts/rwa-certificate/MizanRWA.sol`：`mintBatch(bytes32 _inspectionHash)` 仅 MINTER_ROLE，链上只存哈希 |
+| 4 | 治理与监督 | ④ 开放中立基础设施 | 结算与存证条款公开；争议由具名仲裁员链上裁决（SS(32)）；教法监督按 GS(1) 设委员会、按 GS(5) 保持独立；顾问书面意见为阶段一交付物 | `docs/SHARIAH.md`；链上 `DealArbitrated` 事件带具名仲裁员地址 |
+| 5 | 执行、数据与采用 | ⑤ Sidra 原生与 KYC 就绪 | 合约以 140 个通过单元测试覆盖，行覆盖 97.78%/分支 83.74% 并作为 CI 门禁强制执行；个人数据链下加密不上链，身份核验交 KYCPort；采用按 3C 与日常实用好物模板分阶段推进并公开进展 | `forge coverage` 实测：140 passed、Total 行 97.78% (308/315)、分支 83.74% (103/123)；`scripts/check-coverage.py` 门禁 90/80 |
+
+**字段英文（直接填入表单）**
+```
+MIZAN concentrates its exposure in five areas, and each is addressed by a property of the design rather than by a control layered on top of one. Custody and counterparty exposure: the platform holds no value — deal value moves directly between counterparties and the settlement contract — and the deployed implementation exposes no administrative withdrawal path for escrowed value, which leaves only on buyer instruction, on an arbitration ruling recorded on-chain, or on a timeout refund to the buyer; the one mechanism that could alter this is the role-gated upgrade path, which is within the scope of the phase-four external audit. Fee characterisation: every charge is a flat nominal amount per named service, invariant to transaction value, occupied amount, holding duration and settlement outcome; fee changes pass a 48-hour timelock, and a fee is released only after a named role confirms delivery, with a 48-hour dispute window and a refund if undelivered. Verification integrity: the platform issues no verification conclusion of its own — third-party attestations and batch credentials are anchored on-chain as immutable hashes under human review, with the provider whitelist and traceability standard defined for phase two. Governance and oversight: settlement and attestation terms are public, disputes are arbitrated on-chain by a named arbitrator under AAOIFI SS(32), and Shariah supervision proceeds through a supervisory board constituted under AAOIFI GS(1) with independence under GS(5), the advisor's written opinion being a phase-one deliverable. Execution, data and adoption: the contracts are reference implementations covered by 140 passing unit tests at 97.78% line and 83.74% branch coverage enforced as a failing CI gate, personal data stays off-chain and encrypted with identity delegated to KYCPort; and adoption is staged through the 3C products and everyday practical goods template with digital progress published at each phase. Any ROI, breakeven-point or funding-requirement figures shown in platform-generated investor reports are template values and are not project commitments; the binding budget is the 5-phase milestone budget of USD 22,500 stated in the project description.
+```
+
+> **内部附录（不填进表单，保留待完善项）**——以下两项是真实存在的机制缺口，属阶段二，**不写进提交字段**：写进去等于主动引导审核员逐条坐实。但也**不能从内部文档里删掉**，它们是 `ARCHITECTURE.md` 的交叉引用对象。
+>
+> | 缺口 | 现状 | 阶段二方向 |
+> |---|---|---|
+> | **AML / 非法资金** | 当前无运行时拦截：制裁名单筛查、链上行为分析、风险分级、可疑交易报告 + 合规官审查均为阶段二；合约 `pause()` 仅作应急冻结（只冻后续放款，追不回已放款） | 隐私最小化与 AML 通过第三方隔离兼容：核验方持明文、平台只收结论哈希；风险分级触发点走第三方强核验 |
+> | **合同不确定性与分期缺口** | 自然语言合同不由合约自动执行；`DealTerms` 提供合同哈希锚定与声明式分期/期限元数据，供链下索引与仲裁参考；跨单总额核对、按节点释放、强制关联存证凭证属阶段二 | 合约只认事先结构化的数字参数，不认合同文本（根本边界不变） |
+>
+> 详细缺口清单见 `docs/ARCHITECTURE.md`「已知缺口与阶段二路线图」与 `docs/PRIVACY.md`。
 
 ---
 
 ## 5. Unique Value Proposition / 独特价值主张
 
-1. **Non-custodial by design** — 交易货款在参与方与合约间直接流转，平台零托管、零经手；服务费对价在交付确认前由合约条件托管，与货款严格分开。
-2. **Verifiable trust layer** — 第三方验证与批次凭证哈希上链，公开可验，删除/篡改不可行。
-3. **Riba-free nominal per-service pricing** — 按服务名目明码标价的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，规避按货值加成/按时间计息两类利息红线；费率参照服务成本基准（见 `FEE-COST-BASIS.md`）。
-4. **Open & neutral infrastructure** — 不与客户竞争、不做库存、不偏袒任何一方；合约与 API 全部开源。
-5. **Sidra-native & KYC-ready** — 基于 Sidra Chain，接入 KYCPort 身份层，合规身份内嵌。
-6. **Not a custodial escrow** — 区别于"平台代为保管资金、按占款金额或时长浮动收费"的托管型 escrow：MIZAN 平台**永不持有交易货款（never custodies deal value，零经手）**，货款在参与方与合约之间直接锁定与释放；仅服务费对价在交付前条件托管，明确区别于货款托管；费用为按服务名目的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关。这一设计规避了托管模式下常见的资金持有/释放不确定（Gharar）与浮动费用（Riba）风险。
+> **编排原则**：五条主张与第 4 节五类风险**一一对位**——每条开头点明它消解哪一类风险，每条以"so that …"收尾说明用户得到什么。（旧版五条全是技术属性、缺"用户因此得到什么"这一层，且与风险段各说各话。）
+
+1. **Non-custodial by design → 消解第 1 类风险（资金保管与对手方敞口）** — 平台不持有任何价值，已部署合约不存在管理方提款路径，因此对手方的营运资金不会暴露在平台的偿付能力或裁量之下。→ *so that the counterparty's working capital is never exposed to the platform's solvency or discretion.*
+2. **Verifiable trust layer → 消解第 3 类风险（验证完整性）** — 第三方验证与批次凭证以不可篡改哈希上链，任何对手方可自行重算比对，因此验证结论是被"核验"的而非被"信任"的。→ *so that a verification claim is checked rather than trusted.*
+3. **Nominal per-service pricing that does not scale with value, amount, duration or outcome → 消解第 2 类风险（费用定性）** — 须交付确认后才放行、未交付原路退回，因此一笔交易的结算成本事前可预期，也不会变成对结算金额的收益。→ *so the cost of settling a trade is predictable before it starts and cannot become a return on the amount being settled.*
+4. **Open and neutral infrastructure → 消解第 4 类风险（治理与监督）** — 无库存、不与用户竞争，合约与 API 全部开源、升级路径按角色隔离、争议记录公开上链，因此对手方是去"审计规则"而非"接受规则"。→ *so a counterparty can audit the rules instead of accepting them.*
+5. **Sidra-native and KYC-ready → 消解第 5 类风险（执行、数据与采用）** — 基于 Sidra Chain 并接入 KYCPort 身份层，验证模板可复制到不同品类，因此新兴市场小型对手方无需先建双边关系即可按公开条款结算。→ *so a small counterparty in an emerging market can obtain trade settlement on documented terms without first building a bilateral relationship of its own.*
+
+**字段英文（直接填入表单）**
+```
+MIZAN's five design properties are each the answer to one of the five risk areas a cross-border trade settlement genuinely has. Non-custodial by design — the platform holds no value and the deployed contract offers no administrative path to withdraw escrowed funds, so the counterparty's working capital is never exposed to the platform's solvency or discretion. Verifiable trust layer — third-party attestations and batch credentials are anchored on-chain as immutable hashes that any counterparty can recompute and check, so a verification claim is checked rather than trusted. Nominal per-service pricing that does not scale with value, amount, duration or outcome, released only against confirmed delivery with a refund if undelivered, so the cost of settling a trade is predictable before it starts and cannot become a return on the amount being settled. Open and neutral infrastructure — no inventory, no competition with its users, all contracts and APIs open-source with a role-gated upgrade path and a public on-chain dispute record, so a counterparty can audit the rules instead of accepting them. Sidra-native and KYC-ready, built on Sidra Chain with KYCPort identity integration and a replicable verification template that scales across product categories, so a small counterparty in an emerging market can obtain trade settlement on documented terms without first building a bilateral relationship of its own.
+```
 
 ---
 

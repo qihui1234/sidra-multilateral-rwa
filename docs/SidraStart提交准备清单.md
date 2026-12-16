@@ -28,8 +28,8 @@
 | Project Name | 提案第 1 节 | ✅ 已写 |
 | Description | 提案第 2 节 | ✅ 中英双语，含 3C 场景句 |
 | Problem | 提案第 3 节 | ✅ 中英双语 |
-| Risks | 提案第 4 节 | ✅ 7 条风险 + 商业风险补充 |
-| Unique Value Proposition | 提案第 5 节 | ✅ 已写 |
+| Risks | 提案第 4 节 | ✅ **5 类风险**，与 UVP 五条主张一一对位 |
+| Unique Value Proposition | 提案第 5 节 | ✅ 5 条，每条消解一类风险 + 用户收益 |
 | Milestones（5 阶段：名称/预算/描述/周期/技能标签） | 提案第 6 节 + `docs/MILESTONES.md` | ✅ $22,500 / 8 个月，五阶段齐全 |
 | Team 四分法（16.5/16.5/33/34） | 提案第 7.1 节 | ✅ 官方固定值，照抄 |
 | Team Roles（岗位名 / filled 状态 / share% / 技能标签） | 提案第 7.2 节 | ⚠️ 结构与 share 已备，filled 状态待招募 |
