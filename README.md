@@ -111,6 +111,7 @@ Smart Contracts (Sidra Chain)
 - 85 个代币部署模板取证（字节码 100% 相同 / 初始铸造 / owner 可增发可暂停）：`docs/TOKEN-DEPLOYMENT-TEMPLATE-FORENSICS.md`
 - 四分法 × 链上实测差距分析（申报口径 vs 链上执行 / cap 与 vesting 缺口）：`docs/TOKEN-ALLOCATION-GAP-ANALYSIS.md`
 - 四分法与投资者的真实关系（平台公示口径 vs 链上结算 / GDBN 663 出资人 0 到账实证）：`docs/SIDRASTART-ALLOCATION-AND-INVESTORS.md`
+- SidraStart 全生命周期（立项 → 审核 → 打分 → 募集 → 部署 → 结算；GSO 总分不可复算实证）：`docs/SIDRASTART-LIFECYCLE-REVIEW-SCORING.md`
 - 每阶段 commit / release tag：本仓库 Git 历史
 
 ---
