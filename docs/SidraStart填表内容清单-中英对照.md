@@ -56,14 +56,28 @@ MIZAN is a fully digital, on-chain settlement and trust-verification infrastruct
 
 The first verification template targets 3C products (computers, communication and consumer electronics) and everyday practical goods — a replicable model for any category, not a limitation of the platform.
 
+Who it serves: the first users are small and medium-sized trading counterparties in emerging markets — exporters, importers and distributors who currently cannot obtain trust-verified, Shariah-consistent trade settlement without a bilateral relationship of their own. Custody by intermediaries, non-verifiable certificates and opaque fees are what keep them outside formal Shariah-compliant trade finance; MIZAN's non-custodial channel, hash-anchored attestations and published nominal tariffs remove those three barriers at a cost that does not scale with trade value. Every avoided intermediary layer is working capital returned to the trader, and every on-chain dispute record reduces the cost of the unresolved disputes that currently strand small counterparties' funds. The five-country regional team structure reflects where this first user base is.
+
+Engineering status (publicly verifiable in the open repository): the settlement, fee and attestation contracts are implemented with a UUPS upgradeable proxy pattern, role-based permissions, reentrancy guards and emergency pause; the main flow createDeal -> payFee -> release runs end to end. 140 unit tests pass with 97.78% line and 83.74% branch coverage, enforced as a CI gate that fails below threshold. The accompanying web application is a five-language PWA (including Arabic RTL) with EIP-6963 wallet discovery and a read-only mode; the backend provides same-origin Express APIs with address, amount and transaction-hash validation, idempotency, pagination, bearer write-token authentication and rate limiting. An external security audit is scheduled in phase 4.
+
 The platform is infrastructure only: counterparties handle the underlying goods themselves. All deliverables are digital assets — smart contracts, APIs, and on-chain records — publicly verifiable in the open-source repository and on the Sidra Chain explorer.
+
+Budget: total project budget is USD 22,500 across 5 phases over 8 months, funded milestone-by-milestone through the platform; no separate external equity round is contemplated.
 ```
 
 **中文对照 / Translation:**
-> MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，向网络参与方提供三项可验证的数字服务：①链上结算通道——智能合约托管，价值直接在参与方与合约之间锁定和释放，平台从不持有、保管或经手资金；②信任存证登记——第三方验证结果与批次凭证以不可篡改哈希上链，个人数据链下加密；③透明服务层——验证锚定、凭证签发、优先展示、争议裁决记录、结算通道接入均按服务名目明码标价的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，费率参照服务成本基准。首个验证模板面向 3C 产品（计算机、通信与消费电子）与日常实用好物——这是可复制到任意品类的模式，不是平台经营范围的限制。平台仅提供基础设施，底层商品由参与方自行处理；全部交付物均为数字资产——智能合约、API、链上记录——可在公开代码库与 Sidra Chain 区块浏览器验证。
+> MIZAN 是建在 Sidra Chain 上的纯数字化链上结算与信任验证基础设施，向网络参与方提供三项可验证的数字服务：①链上结算通道——智能合约托管，价值直接在参与方与合约之间锁定和释放，平台从不持有、保管或经手资金；②信任存证登记——第三方验证结果与批次凭证以不可篡改哈希上链，个人数据链下加密；③透明服务层——验证锚定、凭证签发、优先展示、争议裁决记录、结算通道接入均按服务名目明码标价的名义定额，与交易金额、占款金额、锁定时长、成交结果均无关，费率参照服务成本基准。首个验证模板面向 3C 产品（计算机、通信与消费电子）与日常实用好物——这是可复制到任意品类的模式，不是平台经营范围的限制。
+>
+> **服务对象（Who it serves）**：首批用户是新兴市场的中小型贸易参与方——出口商、进口商与分销商。他们在没有自有双边关系的前提下，无法获得可信且符合教法原则的贸易结算。正是中介机构代为托管、无法独立核验的凭证、以及不透明的收费这三件事，把他们挡在正规教法兼容贸易融资之外；MIZAN 的非托管通道、哈希锚定存证与公开的名义定额费率，以不随货值增长的成本移除了这三道障碍。每省掉一层中介层，就等于把营运资金还给贸易商；每一条链上争议记录，都在降低那些目前让中小参与方资金悬置的未决争议成本。五国区域代表岗位结构，正是对应该首批用户所在的地域分布。
+>
+> **工程状态（公开仓库可验）**：结算、费用与存证三类合约采用 UUPS 可升级代理模式、基于角色的权限、重入保护与紧急暂停；主流程 `createDeal → payFee → release` 端到端跑通。140 个单元测试全部通过，行覆盖 97.78%、分支覆盖 83.74%，并作为 CI 门禁强制执行——低于阈值即失败。配套 Web 应用为五语言 PWA（含阿拉伯语 RTL），支持 EIP-6963 钱包发现与只读模式；后端提供同源 Express API，具备地址、金额与交易哈希校验、幂等、分页、Bearer 写入令牌鉴权与限流。外部安全审计安排在阶段 4。
+>
+> 平台仅提供基础设施，底层商品由参与方自行交割；全部交付物均为数字资产——智能合约、API、链上记录——可在公开代码库与 Sidra Chain 区块浏览器验证。
+>
+> **预算（Budget）**：项目总预算为 22,500 美元，分 5 个阶段、共 8 个月，通过平台按里程碑分段出资；不考虑单独的外部股权融资轮。
 
-**关键口径 / Key positioning:** 三项数字服务一字不动；3C 场景句必须有；结尾用 "infrastructure only" 收。
-Keep the three services verbatim; keep the 3C sentence; close with "infrastructure only."
+**关键口径 / Key positioning:** 三项数字服务一字不动；3C 场景句必须有；结尾用 "infrastructure only" 收；`Who it serves` 段补 Social Impact 维度，`Engineering status` 段补 Technological Feasibility 维度，`Budget` 末句防平台模板数字失真。
+Keep the three services verbatim; keep the 3C sentence; close with "infrastructure only." The "Who it serves" paragraph covers the Social Impact dimension, "Engineering status" covers Technological Feasibility, and the Budget sentence guards against inflated platform template figures.
 
 ---
 
@@ -97,7 +111,9 @@ As a fully digital settlement and trust infrastructure, MIZAN faces risks around
 ```
 
 **中文对照 / Translation:**
-> 作为纯数字化的结算与信任基础设施，MIZAN 面临托管、验证真实性、教法监督、费用定性、智能合约安全、数据隐私与市场采用七类风险。托管风险：平台从不持有交易货款，价值直接在参与方与智能合约间流转；服务费在交付确认前由合约条件托管（≠ 货款托管），合约开源可审计。验证造假：第三方验证结果上链锚定并辅以人工审核，AI 仅作辅助。教法监督：聘请合格顾问并设监督委员会（AAOIFI GS(1) 教法监督委员会设立与组成、GS(5) 教法监督委员会独立性）。费用被定性为 Riba：采用按服务名目的名义定额明码标价，不随交易金额、占款金额、时长或成交结果增长，非按货值加成，费率参照服务成本基准；收费与交付已链上绑定：预存 → 交付确认 → 48h 争议窗口 → 放行，未交付超期原路退回（服务费条件托管，非货款托管）。合约漏洞：UUPS 代理设计 + 140 个单元测试全过 + CI 强制行覆盖 97.78%/分支 83.74% + 阶段 4 外部审计。隐私泄露：个人数据不上链且加密，KYC 走 KYCPort。市场采用不足：先用 3C 产品与日常实用好物模板做小范围验证，每阶段公开数字化进展。
+> 作为纯数字化的结算与信任基础设施，MIZAN 面临托管、验证真实性、教法监督、费用定性、智能合约安全、数据隐私与市场采用七类风险。**托管风险**：平台从不持有交易货款，价值直接在参与方与智能合约间流转；服务费在交付确认前由合约条件托管（≠ 货款托管），合约开源可审计。**验证造假**：第三方验证结果上链锚定并辅以人工审核，AI 仅作辅助。**教法监督**：聘请合格顾问并设监督委员会（AAOIFI GS(1) 教法监督委员会设立与组成、GS(5) 教法监督委员会独立性）。**费用被定性为 Riba**：采用按服务名目的名义定额明码标价，不随交易金额、占款金额、时长或成交结果增长，非按货值加成，费率参照服务成本基准；收费与交付已链上绑定：预存 → 交付确认 → 48h 争议窗口 → 放行，未交付超期原路退回（服务费条件托管，非货款托管）。**合约漏洞**：UUPS 代理设计 + 140 个单元测试全过 + CI 强制行覆盖 97.78%/分支 83.74% + 阶段 4 外部审计。**隐私泄露**：个人数据不上链且加密，KYC 走 KYCPort。**市场采用不足**：先用 3C 产品与日常实用好物模板做小范围验证，每阶段公开数字化进展。
+>
+> **末句（模板数字口径声明）**：平台自动生成的投资者报告中出现的 ROI、盈亏平衡点、融资额等任何数字，都是模板值，不构成项目承诺；有约束力的是项目描述中写明的 5 阶段里程碑预算 22,500 美元。
 
 ---
 
