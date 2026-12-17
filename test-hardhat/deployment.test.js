@@ -42,7 +42,7 @@ describe("UUPS proxy deployment (Hardhat / ethers v6)", function () {
     expect(await ethers.provider.getBalance(await proxy.getAddress())).to.equal(0);
   });
 
-  it("MizanFee proxy initializes treasury and pays via call", async function () {
+  it("MizanFee proxy reserves fee, then settles to treasury after delivery", async function () {
     const treasuryAddr = await treasury.getAddress();
     const { proxy } = await deployProxy("MizanFeeExample", [treasuryAddr]);
     const fee = await ethers.getContractAt("MizanFeeExample", await proxy.getAddress());
@@ -50,8 +50,22 @@ describe("UUPS proxy deployment (Hardhat / ethers v6)", function () {
     expect(await fee.treasury()).to.equal(treasuryAddr);
     const f = await fee.flatFee(0); // InspectionOnChain
     const before = await ethers.provider.getBalance(treasuryAddr);
+
+    // pay() RESERVES the fee in-contract; it is not paid out before delivery.
     await fee.connect(buyer).pay(0, { value: f });
+    expect(await ethers.provider.getBalance(await proxy.getAddress())).to.equal(f);
+    expect(await ethers.provider.getBalance(treasuryAddr)).to.equal(before);
+
+    // Named delivery confirmer (deployer) marks delivery with an evidence hash,
+    // then the 48h dispute window must elapse before settlement.
+    const evidence = ethers.keccak256(ethers.toUtf8Bytes("report-1"));
+    await fee.connect(deployer).markDelivered(1, evidence);
+    await ethers.provider.send("evm_increaseTime", [48 * 60 * 60 + 1]);
+    await ethers.provider.send("evm_mine", []);
+
+    await fee.connect(deployer).settleServiceFee(1);
     expect(await ethers.provider.getBalance(treasuryAddr)).to.equal(before + f);
+    expect(await ethers.provider.getBalance(await proxy.getAddress())).to.equal(0n);
   });
 
   it("MizanRWA proxy mints and syncs batchOwner on standard transfer", async function () {
