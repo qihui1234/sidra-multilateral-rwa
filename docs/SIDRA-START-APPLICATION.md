@@ -114,10 +114,10 @@ MIZAN concentrates its exposure in five areas, and each is addressed by a proper
 
 ## 5. Unique Value Proposition / 独特价值主张
 
-> **编排原则**：五条主张与第 4 节五类风险**一一对位**——每条开头点明它消解哪一类风险，每条以"so that …"收尾说明用户得到什么。（旧版五条全是技术属性、缺"用户因此得到什么"这一层，且与风险段各说各话。）
+> **编排原则**：五条主张与第 4 节五类风险**一一对位**——每条开头点明它消解哪一类风险，每条以"so …"收尾说明用户得到什么。（旧版五条全是技术属性、缺"用户因此得到什么"这一层，且与风险段各说各话。）
 
-1. **Non-custodial by design → 消解第 1 类风险（资金保管与对手方敞口）** — 平台不持有任何价值，已部署合约不存在管理方提款路径，因此对手方的营运资金不会暴露在平台的偿付能力或裁量之下。→ *so that the counterparty's working capital is never exposed to the platform's solvency or discretion.*
-2. **Verifiable trust layer → 消解第 3 类风险（验证完整性）** — 第三方验证与批次凭证以不可篡改哈希上链，任何对手方可自行重算比对，因此验证结论是被"核验"的而非被"信任"的。→ *so that a verification claim is checked rather than trusted.*
+1. **Non-custodial by design → 消解第 1 类风险（资金保管与对手方敞口）** — 平台不持有任何价值，已部署合约不存在管理方提款路径，因此对手方的营运资金不会暴露在平台的偿付能力或裁量之下。→ *so the counterparty's working capital is never exposed to the platform's solvency or discretion.*
+2. **Verifiable trust layer → 消解第 3 类风险（验证完整性）** — 第三方验证与批次凭证以不可篡改哈希上链，任何对手方可自行重算比对，因此验证结论是被"核验"的而非被"信任"的。→ *so a verification claim is checked rather than trusted.*
 3. **Nominal per-service pricing that does not scale with value, amount, duration or outcome → 消解第 2 类风险（费用定性）** — 须交付确认后才放行、未交付原路退回，因此一笔交易的结算成本事前可预期，也不会变成对结算金额的收益。→ *so the cost of settling a trade is predictable before it starts and cannot become a return on the amount being settled.*
 4. **Open and neutral infrastructure → 消解第 4 类风险（治理与监督）** — 无库存、不与用户竞争，合约与 API 全部开源、升级路径按角色隔离、争议记录公开上链，因此对手方是去"审计规则"而非"接受规则"。→ *so a counterparty can audit the rules instead of accepting them.*
 5. **Sidra-native and KYC-ready → 消解第 5 类风险（执行、数据与采用）** — 基于 Sidra Chain 并接入 KYCPort 身份层，验证模板可复制到不同品类，因此新兴市场小型对手方无需先建双边关系即可按公开条款结算。→ *so a small counterparty in an emerging market can obtain trade settlement on documented terms without first building a bilateral relationship of its own.*

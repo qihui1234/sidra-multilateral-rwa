@@ -82,7 +82,7 @@ The MIZAN token is utility-limited — service-fee credits, eligibility for name
 | `docs/MIZAN-CAPABILITY-ONE-PAGER.md` | 中英特点段的"不作交易标的"改为三层口径 |
 | `docs/FAQ.md` | 新增"代币能交易吗"问答 |
 | `docs/TOKEN.md` | 新增"交易与价值口径"表 + 中英对照 |
-| `docs/SidraStart填表内容清单.md` / `-中英对照.md` | 新增"代币口径防呆"段，附可贴英文 |
+| `docs/SidraStart填表内容清单.md` / `docs/SidraStart填表内容清单-中英对照.md` | 新增"代币口径防呆"段，附可贴英文 |
 | `docs/SIDRASTART-TIMING-ASSESSMENT.md` | 冲突标记为已解决，阶段 A 第 1 项划掉 |
 | `docs/MIZAN-TOKEN-UTILITY-AFTER-APPROVAL.md` | 旧口径引用加注，第五节改为定论 |
 | `docs/TOKEN-HOLDER-CONCENTRATION.md` / `TOKEN-DEPLOYMENT-TEMPLATE-FORENSICS.md` | 澄清"避开的是自留无锁仓，不是持币人自由转让" |
