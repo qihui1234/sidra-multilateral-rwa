@@ -77,7 +77,7 @@ MIZAN 可能被撞车的项目只可能落在这些官方分类里。已完整�
 **6 个 T1，0 个已上线。** 逐个说清它们各自缺什么：
 
 - **HKM EX Global** —— 做的是**去中心化伊斯兰合规交易所**，非托管、费用透明——占了「合规交易所」话术位，但它不做跨境贸易结算，也不做第三方存证与仲裁。15 天前还在更新。
-- **International Digital Trade Coin (IDTC)** —— 做**贸易代币**，方向与我们正相反（我们要 utility-only 不作交易标的）；已被 AAOIFI 点名投机 Gharar。308 天没动。
+- **International Digital Trade Coin (IDTC)** —— 做**贸易代币**，方向与我们正相反（我们是效用限定、项目方不承诺价值也不做市；持币人仍可在 SidraDex 自由转让）；已被 AAOIFI 点名投机 Gharar。308 天没动。
 - **ALMASI‑Compliant Asset & Vehicle Management Platform** —— 做**清真资产/车辆 P2P 融资**，机制是 peer-to-peer loan，已被 AAOIFI 判定「预定期回报即 Riba」——与我们的非托管结算机制不同层。
 - **Online Halal Cross‑Border Payment Platform** —— 做**合规跨境汇款**，12 个岗位全是空壳（成员 0、出资 0），与伊斯兰银行 API 合作，本质是资金通道而非贸易结算基础设施。
 - **E&T Global Procurement Service** —— 做**采购市场 + 供应商验证**，不含资金托管；**募集期 2026-03-10 已过期**，398 天没动，事实上已死。

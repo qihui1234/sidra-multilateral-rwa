@@ -43,4 +43,21 @@
 - 四分法官方固定，项目方不可更改
 - **不承诺固定回报、保本或升值**
 
+## 交易与价值口径 / Tradability and value position
+
+> 统一口径，与 `docs/FAQ.md` 一致。改这一条前先读 `docs/TOKEN-TRADABILITY-POSITION.md`。
+
+| 层面 | 口径 | 为什么这样写 |
+|---|---|---|
+| 代币性质 | **效用限定型（utility-limited）**——服务费抵扣、履约资格（交付确认人/仲裁员质押）、批次凭证锚定 | 有真实消费场景，不靠"承诺升值"支撑需求 |
+| 项目方义务 | **不承诺回报、保本或升值；不主动做市、不设流动性池、不为价格背书** | 规避 Riba / Maisir / Gharar 定性；这是"项目方不做什么"，可在公开仓库逐项核验（无做市合约、无 LP 种子、无回购） |
+| 持币人权利 | **可在 SidraDex 自由转让**，项目方不限制、不禁止 | 平台 `/about` 官方叙事即为"可交易 + 潜在升值"；ERC-20 `transfer` 属持币人函数，项目方无权禁止，写"不可交易"是兑现不了的承诺 |
+
+**中英对照 / Bilingual:**
+
+> 代币可在 SidraDex 自由转让；项目方不承诺回报或升值，不主动做市、不设流动性池、不为价格背书。
+> The token is freely transferable on SidraDex. The project makes no promise of return or appreciation, acts as no market maker, seeds no liquidity pool, and endorses no price.
+
+> ⚠️ 红线：不要把"不承诺价值"写成"不可交易"。前者是我们的可审计义务，后者是对持币人的无权限制，且与平台叙事直接冲突。四分法中出资人的 16.5% 定义为服务费抵扣与履约资格，而非分红权。
+
 > **链上实现状态（2026-12-16 实测）**：四分法目前是**申报口径**，链上尚无强制载体——本仓库现有合约仅 `MizanEscrow` / `MizanFee` / `MizanRWA` 三件，**无 ERC-20、无 vesting、无总量上限（cap）、无分配合约**。生态侧 85 个已上线代币的链上实测显示：单一 EOA 持 61.95%、跨项目复用两个固定归集地址、无上限 `mint`、无里程碑释放；MIZAN 若不设 cap 与 vesting，「官方固定不可更改」在链上不成立。差距分析见 `docs/TOKEN-ALLOCATION-GAP-ANALYSIS.md`。

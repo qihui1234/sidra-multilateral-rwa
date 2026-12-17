@@ -208,7 +208,7 @@ MIZAN demonstrates **significant potential for Shariah compliance**, subject to 
 - 建立 Shariah 监督委员会并对费用结构、代币机制出具书面意见。
 - 争议裁决流程链上留痕，避免任意裁量。
 - 正式发布第三方验证机构准入与审查标准，明确白名单机制与凭证哈希存证流程。
-- 在 TOKEN.md 与白皮书中明确"锁定资金不生息"及代币"效用限定、不可交易、不承诺回报"，作为可审计的公开承诺。
+- 在 TOKEN.md 与白皮书中明确"锁定资金不生息"及代币口径——效用限定、项目方不承诺回报/升值、不主动做市、持币人可在 SidraDex 自由转让（见 `docs/TOKEN-TRADABILITY-POSITION.md`），作为可审计的公开承诺。
 
 **Enhancement Suggestions**
 - 在产生可分配利润前设立 Zakat 预留政策（当前阶段无利润分配，暂无适用金额）。→ AAOIFI SS(35) Zakah

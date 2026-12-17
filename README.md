@@ -117,6 +117,7 @@ Smart Contracts (Sidra Chain)
 - 风险 ↔ 价值主张互证矩阵（风险 7 类压到 5 类 / 与 UVP 五条主张 1:1 对位 / 两处过度声明修正）：`docs/RISK-UVP-CROSS-ARGUMENT.md`
 - 申请成功后代币用途分析（生态 GLNs 实例 / 三层错位 / 阶段二四项落地用途）：`docs/MIZAN-TOKEN-UTILITY-AFTER-APPROVAL.md`
 - 推出时机判断（申请≠上线 / 外部赛道窗口 / 5 门槛只过 1 条 / 建议分三阶段）：`docs/SIDRASTART-TIMING-ASSESSMENT.md`
+- 代币交易口径决议（撤销"不可交易" / 效用限定 + 不承诺价值/不做市 + 可在 SidraDex 自由转让 / 与平台叙事对齐）：`docs/TOKEN-TRADABILITY-POSITION.md`
 - 每阶段 commit / release tag：本仓库 Git 历史
 
 ---

@@ -220,6 +220,20 @@ Deliver a production-ready release, prepare mainnet migration, and publish commu
 
 ---
 
+## 六之后、七之前：代币口径防呆 / Token-position guardrail
+
+> ⚠️ **填表时凡涉及代币，一律用下面这句，不要写"不可交易 / non-tradable / not a trading instrument"。** 平台官方 `/about` 写明代币"可在 SidraDex 交易、长期投资、潜在价值升值"；写"不可交易"会被审核员当成放弃平台核心权益或一句当场可被证伪的话。决议见 `docs/TOKEN-TRADABILITY-POSITION.md`。
+>
+> **EN (若表单有代币用途/性质字段，贴这句 / paste if a token field exists):**
+> ```
+> The MIZAN token is utility-limited — service-fee credits, eligibility for named delivery-confirmation and arbitration roles, and batch-credential anchoring. The project makes no promise of return, principal protection or appreciation, acts as no market maker, seeds no liquidity pool and endorses no price. Tokens are freely transferable on SidraDex; holders decide for themselves whether to sell.
+> ```
+> **中文对照 / Translation:** MIZAN 代币为效用限定型——用于服务费抵扣、具名交付确认与仲裁角色的履约资格、批次凭证锚定。项目方不承诺回报、保本或升值，不主动做市、不设流动性池、不为价格背书。代币可在 SidraDex 自由转让，是否卖出由持币人自行决定。
+>
+> **16.5% 出资人份额的定性**（若被追问 / if asked):SDA Contributors 的 16.5% 是服务费抵扣与履约资格对应的份额，不是分红权。/ The 16.5% SDA Contributor pool represents service-fee credits and eligibility, not a dividend right.
+
+---
+
 ## 七、Team — 四分法　【固定值，照抄 / Fixed values, copy as-is】
 
 **填什么 / What to fill:** 四个池的百分比，官方固定 / four pool percentages, fixed by the platform
@@ -364,6 +378,7 @@ On-Chain Settlement · Trust Verification · Digital Infrastructure · Islamic F
 - [ ] 第四部分：Risks 是散文段落，**五类风险**都有，且与第五部分五条主张一一对位 / Section 4: prose paragraph, **five risk areas**, each paired 1:1 with the five UVP claims
 - [ ] 第五部分：UVP 是散文段落 / Section 5: prose paragraph
 - [ ] 第六部分：5 阶段齐全，预算合计 **$22,500**，每阶段 3 个技能标签 / Section 6: 5 phases, **$22,500**, 3 tags each
+- [ ] **代币口径：全文不出现"不可交易 / non-tradable"，用三层口径（效用限定 + 不承诺价值/不主动做市 + SidraDex 自由转让）/ Token wording: no "non-tradable"; use the three-layer position**
 - [ ] 第七部分：四分法 16.5/16.5/33/34 / Section 7: four pools
 - [ ] 第八部分：14 类岗位、18 人、share 合计 **100%** / Section 8: 14 roles, 18 people, **100%**
 - [ ] 第九部分：AAOIFI 四板块齐全，语气是 `significant potential` / Section 9: four sub-sections, "significant potential"
