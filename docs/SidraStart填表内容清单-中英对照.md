@@ -369,23 +369,48 @@ On-Chain Settlement · Trust Verification · Digital Infrastructure · Islamic F
 
 ---
 
-## 十二、提交前最后核对（逐条打勾）
-## 12. Final Pre-submission Checklist (tick each)
+## 十二、提交台本：现场逐项核对，核对一项勾一项
+## 12. Submission Runbook — verify and tick each item on site
 
-- [ ] 第一部分：项目名用数字基础设施标题 / Section 1: digital-infrastructure title
-- [ ] 第二部分：Description 三项数字服务 + 3C 场景句齐全 / Section 2: three services + 3C sentence
-- [ ] 第三部分：Problem 四条缺口 + 3C 句齐全 / Section 3: four gaps + 3C sentence
-- [ ] 第四部分：Risks 是散文段落，**五类风险**都有，且与第五部分五条主张一一对位 / Section 4: prose paragraph, **five risk areas**, each paired 1:1 with the five UVP claims
-- [ ] 第五部分：UVP 是散文段落 / Section 5: prose paragraph
-- [ ] 第六部分：5 阶段齐全，预算合计 **$22,500**，每阶段 3 个技能标签 / Section 6: 5 phases, **$22,500**, 3 tags each
-- [ ] **代币口径：全文不出现"不可交易 / non-tradable"，用三层口径（效用限定 + 不承诺价值/不主动做市 + SidraDex 自由转让）/ Token wording: no "non-tradable"; use the three-layer position**
-- [ ] 第七部分：四分法 16.5/16.5/33/34 / Section 7: four pools
-- [ ] 第八部分：14 类岗位、18 人、share 合计 **100%** / Section 8: 14 roles, 18 people, **100%**
-- [ ] 第九部分：AAOIFI 四板块齐全，语气是 `significant potential` / Section 9: four sub-sections, "significant potential"
-- [ ] 第十部分：仓库链接 + 5 个数字类标签 / Section 10: repo link + 5 digital tags
-- [ ] 全文不出现"库存/发货/物流/线下业务/股东/分红/保本/升值承诺"/ No "inventory / shipping / logistics / offline business / shareholder / dividend / guaranteed return / appreciation promise"
-- [ ] 全文不写死结算币种 / No fixed settlement currency
-- [ ] 若提交的是提案派生稿，删除第 0 节内部说明 / If derived from the proposal, delete Section 0 internal notes
+> **打勾的纪律 / Ticking discipline**：勾 = "提交现场已逐字核对无误"。**内容此刻已备好 ≠ 可以现在勾**——提前勾是自欺。现场填表时对着本表核一项、勾一项。
+> A tick means "verified word-for-word on site." Having the text ready now is **not** a reason to tick in advance. Verify, then tick.
+
+**图例 / Legend**：🟢 内容已定稿，现场只需确认粘贴无误 / text final, just confirm the paste；🟡 现场动作，做完才勾 / action, tick after doing；🔴 阻塞项，人/钱到位前**不可勾** / blocked, do NOT tick before names/funds land。
+
+### 🟢 内容字段（副本已定稿，现场粘贴后逐项确认）
+### Green — content fields (final text; confirm after pasting)
+
+- [ ] ① 项目名称：数字基础设施标题，非"B2B 撮合平台" / digital-infrastructure title, not "B2B exchange"
+- [ ] ② Description：三项数字服务 + 3C 场景句 + `USD 22,500 / 5 phases / 8 months` 预算句齐全 / three services + 3C sentence + budget sentence
+- [ ] ③ Problem：四条缺口 + 品类中性句（不独指 3C）/ four gaps + category-neutral sentence
+- [ ] ④ Risks：散文段落，**五类风险**，与 UVP 五条主张 1:1 对位 / prose, five risk areas, 1:1 with UVP
+- [ ] ⑤ UVP：散文段落，五条主张每条以用户收益收尾 / prose, five claims each ending in user benefit
+- [ ] ⑥ Milestones：5 阶段齐全，合计 **$22,500**，每阶段 3 技能标签 / 5 phases, **$22,500**, 3 tags each
+- [ ] ⑦ 代币口径：全文无 "不可交易 / non-tradable"，用三层口径（效用限定 + 不承诺价值/不主动做市 + SidraDex 自由转让）/ no "non-tradable"; three-layer position
+- [ ] ⑧ 四分法：16.5 / 16.5 / 33 / 34 官方固定值 / fixed four pools
+- [ ] ⑨ 岗位：14 类、18 人、规划 share 合计 **100%**（filled 状态见 🔴）/ 14 roles, 18 people, planned shares **100%**
+- [ ] ⑩ AAOIFI：四板块齐全，语气 `significant potential ... subject to review` / four sub-sections, "significant potential"
+- [ ] ⑪ Reports：仓库链接 + 5 个数字类标签，无实物/库存类 / repo link + 5 digital tags
+
+### 🟡 现场动作（提交表单时做完才勾）
+### Yellow — actions on site (tick only after doing)
+
+- [ ] ⑫ 若从提案派生稿提交：**删除第 0 节内部说明**（"定位改写说明"不能给审核方看）/ delete Section 0 internal notes
+- [ ] ⑬ 英文字段只贴 EN，中文对照不进表单 / paste EN only, not the Chinese translation
+- [ ] ⑭ 全文禁用词清零：库存/发货/物流/线下业务/股东/分红/保本/升值承诺；结算币种不写死 / no banned words; no fixed settlement currency
+- [ ] ⑮ **融资口径专项核对**：Description 预算句、Milestones 合计、Risks 模板声明三处均为 `$22,500`，无 `$500,000 / $5 million` 残留 / verify the three budget spots all read $22,500
+
+### 🔴 阻塞项（人/钱到位前不可勾——勾了就是虚假陈述）
+### Red — blocked (do NOT tick before names and funds land; ticking is a false statement)
+
+- [ ] ⑯ owner 账号完成 KYCPort 实名 + 绑定钱包，由 owner 提交 / owner KYC-verified with bound wallet
+- [ ] ⑰ 2000 SDA 出资到位（当前 0 / 0 出资人）/ 2000 SDA contributed (currently 0/0)
+- [ ] ⑱ 5 国区域代表实名认领（当前仅规划岗）/ 5-country reps named (planned slots only)
+- [ ] ⑲ 关键岗位 filled 从 0/N 改 Full、share 按实际认领调整 / roles filled 0/N → Full, shares adjusted
+- [ ] ⑳ 测试网地址/交易哈希、审计报告、存证哈希（按里程碑 2–4，非提交前置）/ testnet addresses, audit, attestation hashes (milestones 2–4)
+
+> **提交判据 / Submission gate**：🟢 + 🟡 全勾即可提交（内容与动作闭环）；🔴 全部留空是正常的——它们是**上线门槛**，不是提交门槛。若表单强制填写 🔴 项，只填结构不编人名。
+> Green + Yellow complete = submit. All Red empty is expected — they are launch requirements, not submission requirements. If the form forces a Red field, fill structure only; never invent names.
 
 ---
 
