@@ -28,7 +28,7 @@
 
 | # | Risks 字段（风险面） | 应对机制 | ↔ | UVP 字段（价值主张） | 对应关系说明 |
 |---|---|---|---|---|---|
-| 1 | **Custody and counterparty exposure**<br>资金保管与对手方敞口 | 平台不持有价值；货款在参与方与结算合约间直接流转；**已部署实现对在途货款无任何管理方提款路径**；唯一可能改变此点的机制是按角色隔离的升级路径（纳入阶段四外部审计范围） | ←→ | **Non-custodial by design**<br>非托管设计 | 主张的**机制**就是风险的**应对**：不存在提款路径 ⇒ 营运资金不暴露于平台偿付能力或裁量 |
+| 1 | **Custody and counterparty exposure**<br>资金保管与对手方敞口 | 平台不持有货款价值；货款在参与方与结算合约间直接流转；**当前实现对在途货款无任何管理方提款路径**；服务费在费用合约中单独预存、仅交付确认后放行（费用的条件托管 ≠ 货款托管）；唯一可能改变此点的机制是按角色隔离的升级路径（纳入阶段四外部审计范围） | ←→ | **Non-custodial by design**<br>非托管设计 | 主张的**机制**就是风险的**应对**：不存在提款路径 ⇒ 营运资金不暴露于平台偿付能力或裁量 |
 | 2 | **Fee characterisation**<br>费用定性（Riba / Gharar） | 按服务名目的名义定额，与金额/占款/时长/结果全无关；48h 费率时间锁；交付确认后放行 + 48h 争议窗口 + 未交付退款 | ←→ | **Nominal per-service pricing that does not scale**<br>名义定额定价 | 主张的**属性**就是风险的**约束条件**：不随规模变化 ⇒ 结算成本事前可预期，且不会变成对结算金额的收益 |
 | 3 | **Verification integrity**<br>验证完整性 | 平台自身不签发结论；第三方验证与批次凭证哈希上链 + 人工审核；白名单与可追溯标准阶段二定稿 | ←→ | **Verifiable trust layer**<br>可验证信任层 | 主张的**载体**（可自行重算比对的哈希）就是风险的**解法**：结论被核验而非被信任 |
 | 4 | **Governance and oversight**<br>治理与监督 | 条款公开；链上具名仲裁（SS(32)）；GS(1) 委员会 + GS(5) 独立；顾问书面意见为阶段一交付物 | ←→ | **Open and neutral infrastructure**<br>开放中立基础设施 | 主张的**开放性**就是风险的**治理手段**：可审计 + 无裁量 ⇒ 对手方审计规则而非接受规则 |
@@ -91,7 +91,8 @@
 
 | 断言 | 依据 | 复核方式 |
 |---|---|---|
-| 已部署实现对在途货款无管理方提款路径 | `contracts/escrow/MizanEscrow.sol`：函数全集为 initialize / createDeal / createDealWithTerms / release / dispute / arbitrate / timeoutRefund / setArbitrator / updateDefaultTimeout / pause / unpause；**无 fee / treasury / withdraw** | grep 函数表 + grep `treasury\|withdraw` → 0 命中 |
+| 当前实现对在途货款无管理方提款路径 | `contracts/escrow/MizanEscrow.sol`：函数全集为 initialize / createDeal / createDealWithTerms / release / dispute / arbitrate / timeoutRefund / setArbitrator / updateDefaultTimeout / pause / unpause；**无 fee / treasury / withdraw** | grep 函数表 + grep `treasury\|withdraw` → 0 命中 |
+| 服务费为条件托管、货款非托管，两者不混同 | `contracts/fee/MizanFee.sol`：服务费在 `_reserve` 时预存于合约，`settleServiceFee`（交付确认 + 48h 争议窗口后）或 `refundIfUndelivered`（未交付）才离开合约；与管理方提款路径区分 | 读源码（`MizanFee` 有 `updateTreasury`，但那是服务费收款地址，不是货款提款） |
 | 唯一可能改变该性质的是升级路径 | `_authorizeUpgrade` 仅 `DEFAULT_ADMIN_ROLE`（即按角色隔离，非任意人可升级）；升级后的实现是否引入提款路径，由阶段四外部审计覆盖 | 读源码 |
 | 货款只随买方放行 / 仲裁裁决 / 超时退款离开 | `release` 仅买方、`arbitrate` 仅 ARBITRATOR_ROLE、`timeoutRefund` 仅买方；默认超时 `DEFAULT_TIMEOUT = 30 days` | 读源码 |
 | 费用为定额且与规模无关 | `MizanFee.sol`：`flatFee[Service]` 绝对额 + `require(msg.value == fee)` 精确支付 | 读源码 |
