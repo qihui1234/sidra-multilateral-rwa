@@ -23,7 +23,7 @@
 | 结算托管 `MizanEscrow` | 建单锁资、放款、发起争议、具名仲裁、超时退款、紧急暂停 |
 | 信任存证 `MizanRWA` | 第三方验证哈希上链、批次凭证铸造/转移/销毁、暂停熔断 |
 | 名义定额服务付费 `MizanFee` | 按服务名目明码定额，与货值/时长/结果无关；费率参照成本基准、变更 48 小时时间锁、金库管理 |
-| APP（`app/`，当前演示入口） | 共 10 个页面路由：侧栏导航 8 项（总览 / 结算托管 / 信任存证 / 争议仲裁 / 代币 / 网络 / 设置 / 我的页面）+ 页脚信息页 2 项（隐私保护条款 / 用户须知）；其中 6 项为当前可用栏目，代币 / 网络 / 设置标注"规划中"、我的页面为本地私密页；EIP-6963 钱包发现、无钱包只读、文件 SHA-256、订单状态机与钱包过滤、超时倒计时、五语含阿语 RTL |
+| APP（`app/`，当前演示入口） | 共 10 个页面路由：侧栏导航 8 项（总览 / 结算托管 / 信任存证 / 争议仲裁 / 代币 / 网络 / 设置 / 我的页面）+ 页脚信息页 2 项（隐私保护条款 / 用户须知）；其中 5 项当前可用（总览 / 结算托管 / 信任存证 / 争议仲裁 / 我的页面·私密），代币 / 网络 / 设置 3 项标注"规划中"；EIP-6963 钱包发现、无钱包只读、文件 SHA-256、订单状态机与钱包过滤、超时倒计时、五语含阿语 RTL |
 | 后端（`backend/`） | 同源 Express API + 订单簿；地址/金额/交易哈希校验、幂等、分页、写令牌鉴权、限流 |
 | 工程验证 | 主线 `createDeal → payFee → release` 本地跑通；140 单元测试全过，行覆盖 97.78% / 分支 83.74%；Foundry + Hardhat + CI + Solhint |
 
@@ -36,7 +36,7 @@
 | Settlement `MizanEscrow` | Create/lock deal, release, raise dispute, named arbitration, timeout refund, emergency pause |
 | Attestation `MizanRWA` | Anchor third-party verification hashes, batch credential mint/transfer/burn, circuit breaker |
 | Nominal per-service fee `MizanFee` | Published flat amount per named service, independent of value / duration / outcome; cost-referenced tariff, 48h timelock on changes, treasury management |
-| Web App (`app/`, live demo entry) | 10 page routes in total: 8 sidebar nav items (overview / settlement / attestation / dispute / token / network / settings / mine) + 2 footer information pages (privacy policy / terms of use); 6 are working sections, while token / network / settings are labeled "planned" and mine is a local-private page; EIP-6963 wallet discovery, read-only mode, file SHA-256, order state machine & wallet filter, timeout countdown, five languages incl. Arabic RTL |
+| Web App (`app/`, live demo entry) | 10 page routes in total: 8 sidebar nav items (overview / settlement / attestation / dispute / token / network / settings / mine) + 2 footer information pages (privacy policy / terms of use); 5 are currently usable (overview / settlement / attestation / dispute / mine-local-private) and token / network / settings are labeled "planned"; EIP-6963 wallet discovery, read-only mode, file SHA-256, order state machine & wallet filter, timeout countdown, five languages incl. Arabic RTL |
 | Backend (`backend/`) | Same-origin Express API + order book; address/amount/tx-hash validation, idempotency, pagination, bearer write-token, rate limit |
 | Engineering | Main flow `createDeal → payFee → release` runs locally; 140 unit tests passing, 97.78% line / 83.74% branch coverage; Foundry + Hardhat + CI + Solhint |
 
